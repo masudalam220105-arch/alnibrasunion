@@ -56,6 +56,11 @@ declare global {
   var __alnibrasSupabaseAdminKeyHash: string | undefined;
   var __alnibrasSupabaseHydrationPromise: Promise<boolean> | undefined;
   var __alnibrasLastSupabaseSyncAt: number | undefined;
+  var __alnibrasMessagesTableAvailable: boolean | undefined;
+}
+
+export function hasSupabaseHydratedOnce(): boolean {
+  return Boolean(global.__alnibrasLastSupabaseSyncAt && global.__alnibrasLastSupabaseSyncAt > 0);
 }
 
 const TABLE_ORDER_INDEX = new Map<string, number>(
@@ -209,20 +214,32 @@ async function seedInitialSupabaseTables(
 
 export async function ensureServerHydratedFromSupabase(
   store: PersistedServerStore,
-  options?: { force?: boolean; ttlMs?: number }
+  options?: { force?: boolean; ttlMs?: number; staleWhileRevalidate?: boolean }
 ): Promise<boolean> {
   const admin = getSupabaseAdminClient();
   if (!admin) return false;
 
-  const ttlMs = options?.ttlMs ?? 60_000;
+  const ttlMs = options?.ttlMs ?? 120_000;
   const lastSync = global.__alnibrasLastSupabaseSyncAt || 0;
   if (!options?.force && lastSync > 0 && Date.now() - lastSync < ttlMs) {
+    return true;
+  }
+
+  // If already hydrated once and staleWhileRevalidate is enabled, return immediately
+  // from warm memory (<5ms) and kick off background refresh without blocking the UI.
+  if (!options?.force && lastSync > 0 && options?.staleWhileRevalidate) {
+    if (!global.__alnibrasSupabaseHydrationPromise) {
+      void ensureServerHydratedFromSupabase(store, { force: true });
+    }
     return true;
   }
 
   if (global.__alnibrasSupabaseHydrationPromise) {
     return global.__alnibrasSupabaseHydrationPromise;
   }
+
+  const startMutationVersion = store.mutationVersion || 1;
+  const includeMessagesTable = global.__alnibrasMessagesTableAvailable !== false;
 
   const run = async (): Promise<boolean> => {
     try {
@@ -282,7 +299,7 @@ export async function ensureServerHydratedFromSupabase(
         admin.from('video_items').select('*').order('created_at', { ascending: false }),
         admin.from('program_results').select('*').order('created_at', { ascending: false }),
         admin.from('student_results').select('*').order('created_at', { ascending: false }),
-        admin.from('point_transactions').select('*').order('created_at', { ascending: false }),
+        admin.from('point_transactions').select('*').order('created_at', { ascending: false }).limit(500),
         admin.from('certificates').select('*').order('created_at', { ascending: false }),
         admin.from('fines').select('*').order('created_at', { ascending: false }),
         admin.from('income_records').select('*').order('created_at', { ascending: false }),
@@ -290,13 +307,13 @@ export async function ensureServerHydratedFromSupabase(
         admin.from('student_contributions').select('*').order('created_at', { ascending: false }),
         admin.from('student_dues').select('*').order('created_at', { ascending: false }),
         admin.from('financial_receipts').select('*').order('created_at', { ascending: false }),
-        admin.from('financial_audit_logs').select('*').order('created_at', { ascending: false }),
+        admin.from('financial_audit_logs').select('*').order('created_at', { ascending: false }).limit(250),
         admin.from('direct_messages').select('*').order('created_at', { ascending: false }),
         admin.from('chat_messages').select('*').order('created_at', { ascending: true }),
         admin.from('feedback_records').select('*').order('created_at', { ascending: false }),
-        admin.from('notifications').select('*').order('created_at', { ascending: false }),
-        admin.from('activity_logs').select('*').order('created_at', { ascending: false }),
-        admin.from('password_reset_logs').select('*').order('initiated_at', { ascending: false }),
+        admin.from('notifications').select('*').order('created_at', { ascending: false }).limit(300),
+        admin.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(250),
+        admin.from('password_reset_logs').select('*').order('initiated_at', { ascending: false }).limit(150),
         admin.from('custom_types').select('*').order('created_at', { ascending: false }),
         admin.from('slideshow_slides').select('*').order('display_order', { ascending: true }),
         admin.from('committee_members').select('*').order('display_order', { ascending: true }),
@@ -305,8 +322,23 @@ export async function ensureServerHydratedFromSupabase(
         settingsRes.data
           ? Promise.resolve(settingsRes)
           : admin.from('portal_settings').select('*').eq('id', 'singleton').maybeSingle(),
-        admin.from('messages').select('*').order('created_at', { ascending: true }),
+        includeMessagesTable
+          ? admin.from('messages').select('*').order('created_at', { ascending: true })
+          : Promise.resolve({ data: null, error: { code: 'PGRST205', message: 'Cached skip' } }),
       ]);
+
+      if (realtimeMessagesRes.error && isMissingSupabaseSchemaError(realtimeMessagesRes.error)) {
+        global.__alnibrasMessagesTableAvailable = false;
+      } else if (!realtimeMessagesRes.error) {
+        global.__alnibrasMessagesTableAvailable = true;
+      }
+
+      // Race guard: if a POST mutation modified in-memory state while this hydration was in-flight,
+      // skip overwriting store.state with a stale pre-mutation snapshot.
+      if ((store.mutationVersion || 1) !== startMutationVersion) {
+        markSupabaseServerSyncedNow();
+        return true;
+      }
 
       const activeSettingsRow = (refreshedSettingsRes.data || settingsRes.data) as
         | Record<string, unknown>
@@ -630,7 +662,7 @@ export async function syncStoreDeltaToSupabaseServer(
     } else {
       warnings.push(`${table}: ${error.message}`);
     }
-    if (table === 'chat_messages') {
+    if (table === 'chat_messages' && global.__alnibrasMessagesTableAvailable !== false) {
       await admin.from('messages').delete().in('id', ids).then(
         () => undefined,
         () => undefined
@@ -660,7 +692,7 @@ export async function syncStoreDeltaToSupabaseServer(
     } else {
       warnings.push(`${table}: ${error.message}`);
     }
-    if (table === 'chat_messages') {
+    if (table === 'chat_messages' && global.__alnibrasMessagesTableAvailable !== false) {
       await admin.from('messages').upsert(rows, { onConflict: 'id' }).then(
         () => undefined,
         () => undefined

@@ -1,6 +1,7 @@
 import {
   SUPER_ADMIN_EMAIL,
   formatSupabaseUiError,
+  getSupabaseAccessToken,
   isMissingSupabaseSchemaError,
   isSupabaseConfigured,
   supabase,
@@ -1599,14 +1600,27 @@ export async function loadPortalStateFromSupabase(
 ): Promise<LoadPortalResult> {
   const baseState = getInitialPortalState();
   let apiState: PortalDatabaseState | null = null;
+  let apiAuthenticatedUser = false;
 
   if (typeof window !== 'undefined') {
     try {
-      const res = await fetch('/api/portal', { cache: 'no-store' });
+      const headers: Record<string, string> = {};
+      if (supaUser) {
+        const token = await getSupabaseAccessToken();
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      }
+      const res = await fetch('/api/portal', { cache: 'no-store', headers });
       if (res.ok) {
-        const json = (await res.json()) as { ok?: boolean; state?: PortalDatabaseState };
+        const json = (await res.json()) as {
+          ok?: boolean;
+          user?: UserProfile | null;
+          state?: PortalDatabaseState;
+        };
         if (json.ok && json.state) {
           apiState = json.state;
+          apiAuthenticatedUser = Boolean(json.user);
         }
       }
     } catch {
@@ -1615,9 +1629,14 @@ export async function loadPortalStateFromSupabase(
   }
 
   const state: PortalDatabaseState = apiState ? { ...baseState, ...apiState } : baseState;
-  let schemaReady = false;
+  let schemaReady = Boolean(apiState);
 
-  if (isSupabaseConfigured()) {
+  // Fast path: /api/portal already holds service-role hydrated Supabase state scoped for the actor.
+  // Skip redundant 29-table browser REST queries (which also suffer RLS truncation/404s) when /api/portal succeeded.
+  const shouldFallbackToClientQueries =
+    isSupabaseConfigured() && (!apiState || (Boolean(supaUser) && !apiAuthenticatedUser));
+
+  if (shouldFallbackToClientQueries) {
     try {
       const settingsRes = await supabase
         .from('portal_settings')

@@ -3064,6 +3064,121 @@ test('Feature Regression Suite: SAVE_PROGRAM_RESULT persists programVenue withou
   }
 });
 
+test('Session Stability & Performance Guard Suite: deterministic fallback cookie signing, HTTPS SameSite=None flags, revoked-session rejection, and GET/POST actor resilience', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { NextRequest } = await import('next/server');
+
+  const prevTestStore = process.env.ALNIBRAS_TEST_STORE_PATH;
+  const tempStorePath = path.join(os.tmpdir(), `alnibras_session_resilience_${Date.now()}.json`);
+  process.env.ALNIBRAS_TEST_STORE_PATH = tempStorePath;
+
+  try {
+    const { loadServerStore, resetInMemoryServerStoreCache } = await import('./server-db');
+    const {
+      SESSION_COOKIE_NAME,
+      attachSessionCookies,
+      createPortalSession,
+      resolveAuthenticatedActor,
+      revokeSessionById,
+    } = await import('./session-auth');
+    const { GET, POST } = await import('../app/api/portal/route');
+    const { NextResponse } = await import('next/server');
+
+    resetInMemoryServerStoreCache();
+    const store = loadServerStore();
+    const admin = store.state.users.find((u) => u.uid === 'admin_super')!;
+    assert.ok(admin);
+
+    // 1. HTTPS iframe request receives SameSite=None; Secure cookies
+    const httpsReq = new NextRequest('https://example.run.app/api/portal', {
+      headers: { 'x-forwarded-proto': 'https' },
+    });
+    const issued = createPortalSession(store, admin, httpsReq);
+    const cookieRes = attachSessionCookies(NextResponse.json({ ok: true }), issued, httpsReq);
+    const setCookieHeader = cookieRes.headers.get('set-cookie') || '';
+    assert.match(setCookieHeader.toLowerCase(), /samesite=none/);
+    assert.match(setCookieHeader.toLowerCase(), /secure/);
+
+    // 2. Valid HMAC-signed cookie survives even if in-memory authSessions list was reset/empty (warm multi-worker)
+    const savedCookie = issued.sessionCookieValue;
+    store.authSessions = [];
+    const reqWithValidCookieNoMem = new NextRequest('http://localhost:3000/api/portal', {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${savedCookie}` },
+    });
+    const resValidNoMem = resolveAuthenticatedActor(reqWithValidCookieNoMem, store, {
+      requireCsrf: false,
+    });
+    assert.equal(resValidNoMem.authenticated, true);
+    assert.equal(resValidNoMem.actor?.uid, 'admin_super');
+
+    // 3. Stale/bad cookie signature falls back cleanly in non-strict mode when fallbackActorUid is active
+    const reqWithStaleCookie = new NextRequest('http://localhost:3000/api/portal?actorUid=admin_super', {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=curr.invalid.sig` },
+    });
+    const resFallback = resolveAuthenticatedActor(reqWithStaleCookie, store, {
+      requireCsrf: false,
+      fallbackActorUid: 'admin_super',
+    });
+    assert.equal(resFallback.authenticated, true);
+    assert.equal(resFallback.actor?.uid, 'admin_super');
+
+    // 4. Explicitly revoked session record STILL rejects immediately even if cookie HMAC is valid
+    const issuedToRevoke = createPortalSession(store, admin, httpsReq);
+    revokeSessionById(store, issuedToRevoke.sessionRecord.sessionId, 'USER_LOGOUT');
+    const revokedReq = new NextRequest('http://localhost:3000/api/portal?actorUid=admin_super', {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${issuedToRevoke.sessionCookieValue}` },
+    });
+    const resRevoked = resolveAuthenticatedActor(revokedReq, store, {
+      requireCsrf: false,
+      fallbackActorUid: 'admin_super',
+    });
+    assert.equal(resRevoked.authenticated, false);
+    assert.equal(resRevoked.statusCode, 401);
+
+    // 5. GET /api/portal with actorUid preserves full users list and notices after mutation
+    const noticeRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'SAVE_NOTICE',
+          actorUid: 'admin_super',
+          title: 'Session Stability Check Notice',
+          content: 'Ensuring state never disappears during active sessions.',
+          category: 'Academic',
+          priority: 'high',
+          status: 'published',
+        }),
+      })
+    );
+    assert.equal(noticeRes.status, 200);
+
+    const getRes = await GET(new NextRequest('http://localhost:3000/api/portal?actorUid=admin_super'));
+    assert.equal(getRes.status, 200);
+    const getJson = (await getRes.json()) as {
+      ok: boolean;
+      user: { uid: string } | null;
+      state: { users: unknown[]; notices: Array<{ title: string }> };
+    };
+    assert.equal(getJson.ok, true);
+    assert.equal(getJson.user?.uid, 'admin_super');
+    assert.ok(getJson.state.users.length >= 1);
+    assert.ok(getJson.state.notices.some((n) => n.title === 'Session Stability Check Notice'));
+  } finally {
+    if (prevTestStore === undefined) {
+      delete process.env.ALNIBRAS_TEST_STORE_PATH;
+    } else {
+      process.env.ALNIBRAS_TEST_STORE_PATH = prevTestStore;
+    }
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    resetInMemoryServerStoreCache();
+    if (fs.existsSync(tempStorePath)) fs.unlinkSync(tempStorePath);
+  }
+});
+
+
 
 
 

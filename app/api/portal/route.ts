@@ -13,7 +13,9 @@ import {
 import { emitPortalUpdate } from '@/lib/portal-events';
 import {
   ensureServerHydratedFromSupabase,
+  hasSupabaseHydratedOnce,
   isSupabaseAdminConfigured,
+  resolveSupabaseBearerActor,
   syncStoreDeltaToSupabaseServer,
 } from '@/lib/supabase-server';
 import {
@@ -103,14 +105,17 @@ export async function GET(req: NextRequest) {
     });
   }
   if (isSupabaseAdminConfigured()) {
-    await ensureServerHydratedFromSupabase(store);
+    await ensureServerHydratedFromSupabase(store, { staleWhileRevalidate: true });
   }
   const fallbackActorUid = req.nextUrl.searchParams.get('actorUid') || '';
   const resolved = resolveAuthenticatedActor(req, store, {
     requireCsrf: false,
     fallbackActorUid,
   });
-  const actor = resolved.authenticated ? resolved.actor : null;
+  let actor = resolved.authenticated ? resolved.actor : null;
+  if (!actor) {
+    actor = await resolveSupabaseBearerActor(req.headers.get('authorization'), store);
+  }
 
   return NextResponse.json({
     ok: true,
@@ -123,7 +128,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const store = loadServerStore();
   const useRemoteSync = isSupabaseAdminConfigured();
-  if (useRemoteSync) {
+  if (useRemoteSync && !hasSupabaseHydratedOnce()) {
     await ensureServerHydratedFromSupabase(store);
   }
 
@@ -293,7 +298,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       passwordScheme: verResult.needsUpgrade ? 'upgraded_to_scrypt_v2' : verResult.scheme,
       state: scopeStateForActor(state, user),
     });
-    return attachSessionCookies(response, issuedSession);
+    return attachSessionCookies(response, issuedSession, req);
   }
 
   // 2. GOOGLE_LOGIN (Hardened: Never trusts raw body.email; cryptographically verifies Supabase JWT)
@@ -387,7 +392,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
         csrfToken: issuedSession.csrfToken,
         state: scopeStateForActor(state, matchedUser),
       });
-      return attachSessionCookies(response, issuedSession);
+      return attachSessionCookies(response, issuedSession, req);
     } catch {
       return NextResponse.json(
         {
@@ -506,14 +511,17 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     fallbackActorUid: actorUid,
   });
 
-  if (!authResult.authenticated || !authResult.actor) {
+  let actor = authResult.authenticated ? authResult.actor : null;
+  if (!actor) {
+    actor = await resolveSupabaseBearerActor(req.headers.get('authorization'), store);
+  }
+
+  if (!actor) {
     return NextResponse.json(
       { ok: false, error: authResult.error || 'Unauthorized request. Please log in again.' },
       { status: authResult.statusCode || 401 }
     );
   }
-
-  const actor = authResult.actor;
 
   // 4. LOGOUT
   if (action === 'LOGOUT') {
@@ -533,7 +541,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     );
     saveServerStore(store);
     const res = NextResponse.json({ ok: true, state: scopeStateForActor(state, null) });
-    return clearSessionCookies(res);
+    return clearSessionCookies(res, req);
   }
 
   // 5. CREATE_STUDENT (Admin Only — House Name & Street removed per Part 7)

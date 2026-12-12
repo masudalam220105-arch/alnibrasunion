@@ -9,6 +9,7 @@ const cinzel = Cinzel({
   weight: ['600', '700', '800'],
   variable: '--font-cinzel',
   display: 'swap',
+  preload: false,
 });
 
 const playfair = Playfair_Display({
@@ -17,6 +18,7 @@ const playfair = Playfair_Display({
   style: ['normal', 'italic'],
   variable: '--font-playfair',
   display: 'swap',
+  preload: false,
 });
 
 const poppins = Poppins({

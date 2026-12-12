@@ -17,11 +17,8 @@ interface LoginModalProps {
 }
 
 export function LoginModal(props: LoginModalProps) {
-  return (
-    <AnimatePresence>
-      {props.isOpen && <LoginModalContent key="login-modal-open" {...props} />}
-    </AnimatePresence>
-  );
+  if (!props.isOpen) return null;
+  return <LoginModalContent key="login-modal-open" {...props} />;
 }
 
 function LoginModalContent({

@@ -58,31 +58,82 @@ import { SafeImage } from './SafeImage';
 import { OfficialLogo, OfficialBrandingView } from './OfficialBrandingView';
 import PhotoLightboxModal from './PhotoLightboxModal';
 import PortalHeaderSearch from './PortalHeaderSearch';
-import {
-  AdminSlideshowManager,
-  AdminCommitteeManager,
-  AdminFeedbackManager,
-  AdminDatabaseBackupResetCard,
-  SupabaseRlsDiagnosticCard,
-} from './AdminUpgradeModules';
-import { AdminActivityLogsView } from './AdminActivityLogsView';
-import { AdminFineManagement } from './AdminFineManagement';
-import { ChatWindow } from './ChatWindow';
-import { ProgramResultsView } from './ProgramResultsView';
-import { AdminPointManagement } from './AdminPointManagement';
-import { AdvancedCalendarView } from './AdvancedCalendarView';
-import { AccountPasswordManagement } from './AccountPasswordManagement';
-import { AccountActivityHistoryModal } from './AccountActivityHistoryModal';
-import { ConfirmDeleteModal } from './ConfirmDeleteModal';
-import { DeviceFileUpload } from './DeviceFileUpload';
-import {
-  UnionFinancialManagement,
-  StudentFinancialStatementView,
-  type FinancialSubTab,
-} from './UnionFinancialManagement';
-import { AdminHomepageManagement } from './AdminHomepageManagement';
+import type { FinancialSubTab } from './UnionFinancialManagement';
 import { downloadCertificateAsPdf } from './CertificateModalAndPdf';
 import { SelectWithCustom } from './SelectWithCustom';
+
+const AdminSlideshowManager = dynamic(
+  () => import('./AdminUpgradeModules').then((m) => m.AdminSlideshowManager),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading slideshow manager...</div> }
+);
+const AdminCommitteeManager = dynamic(
+  () => import('./AdminUpgradeModules').then((m) => m.AdminCommitteeManager),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading committee manager...</div> }
+);
+const AdminFeedbackManager = dynamic(
+  () => import('./AdminUpgradeModules').then((m) => m.AdminFeedbackManager),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading feedback hub...</div> }
+);
+const AdminDatabaseBackupResetCard = dynamic(
+  () => import('./AdminUpgradeModules').then((m) => m.AdminDatabaseBackupResetCard),
+  { ssr: false, loading: () => null }
+);
+const SupabaseRlsDiagnosticCard = dynamic(
+  () => import('./AdminUpgradeModules').then((m) => m.SupabaseRlsDiagnosticCard),
+  { ssr: false, loading: () => null }
+);
+const AdminActivityLogsView = dynamic(
+  () => import('./AdminActivityLogsView').then((m) => m.AdminActivityLogsView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading activity logs...</div> }
+);
+const AdminFineManagement = dynamic(
+  () => import('./AdminFineManagement').then((m) => m.AdminFineManagement),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading fines...</div> }
+);
+const ChatWindow = dynamic(
+  () => import('./ChatWindow').then((m) => m.ChatWindow),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading messages...</div> }
+);
+const ProgramResultsView = dynamic(
+  () => import('./ProgramResultsView').then((m) => m.ProgramResultsView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading program results...</div> }
+);
+const AdminPointManagement = dynamic(
+  () => import('./AdminPointManagement').then((m) => m.AdminPointManagement),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading points...</div> }
+);
+const AdvancedCalendarView = dynamic(
+  () => import('./AdvancedCalendarView').then((m) => m.AdvancedCalendarView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading calendar...</div> }
+);
+const AccountPasswordManagement = dynamic(
+  () => import('./AccountPasswordManagement').then((m) => m.AccountPasswordManagement),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading credentials...</div> }
+);
+const AccountActivityHistoryModal = dynamic(
+  () => import('./AccountActivityHistoryModal').then((m) => m.AccountActivityHistoryModal),
+  { ssr: false, loading: () => null }
+);
+const ConfirmDeleteModal = dynamic(
+  () => import('./ConfirmDeleteModal').then((m) => m.ConfirmDeleteModal),
+  { ssr: false, loading: () => null }
+);
+const DeviceFileUpload = dynamic(
+  () => import('./DeviceFileUpload').then((m) => m.DeviceFileUpload),
+  { ssr: false, loading: () => null }
+);
+const UnionFinancialManagement = dynamic(
+  () => import('./UnionFinancialManagement').then((m) => m.UnionFinancialManagement),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading treasury ledger...</div> }
+);
+const StudentFinancialStatementView = dynamic(
+  () => import('./UnionFinancialManagement').then((m) => m.StudentFinancialStatementView),
+  { ssr: false, loading: () => null }
+);
+const AdminHomepageManagement = dynamic(
+  () => import('./AdminHomepageManagement').then((m) => m.AdminHomepageManagement),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading homepage CMS...</div> }
+);
 
 const AdminExportDataView = dynamic(() => import('./AdminExportDataView'), {
   ssr: false,

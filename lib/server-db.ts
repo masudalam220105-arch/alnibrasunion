@@ -400,7 +400,6 @@ export function saveServerStore(
     emitPortalUpdate(store.mutationVersion, options?.topic || 'portal');
   }
 
-  const serialized = JSON.stringify(store, null, 2);
   const isTestPath = activePath !== PERMANENT_DB_FILE_PATH;
 
   if (isTestPath) {
@@ -409,7 +408,7 @@ export function saveServerStore(
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(activePath, serialized, 'utf-8');
+      fs.writeFileSync(activePath, JSON.stringify(store), 'utf-8');
     } catch (err) {
       console.error('Failed to write test store:', err);
     }
@@ -422,14 +421,14 @@ export function saveServerStore(
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
-      fs.writeFileSync(PERMANENT_DB_FILE_PATH, serialized, 'utf-8');
+      fs.writeFileSync(PERMANENT_DB_FILE_PATH, JSON.stringify(store, null, 2), 'utf-8');
     } catch {
       // Fallback if workspace path is read-only
     }
   }
 
   try {
-    fs.writeFileSync(LEGACY_V2_FILE_PATH, serialized, 'utf-8');
+    fs.writeFileSync(LEGACY_V2_FILE_PATH, JSON.stringify(store), 'utf-8');
   } catch (err) {
     console.error('Failed to write persisted store:', err);
   }

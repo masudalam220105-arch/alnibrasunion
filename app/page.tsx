@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import {
   formatSupabaseUiError,
   getCurrentSupabaseSession,
+  getSupabaseAccessToken,
   onSupabaseAuthStateChange,
   provisionStudentSupabaseAccount,
   signInWithSupabaseEmail,
@@ -89,9 +90,11 @@ export default function AlNibrasPortalApp() {
 
   const authModeRef = useRef(authMode);
   const currentUserUidRef = useRef<string | null>(currentUserUid);
+  const viewModeRef = useRef(viewMode);
   const supabaseUserRef = useRef<SupabaseUser | null>(null);
   const serverVersionRef = useRef<number>(1);
   const isRefreshingRef = useRef<boolean>(false);
+  const lastLocalMutationAtRef = useRef<number>(0);
 
   useEffect(() => {
     authModeRef.current = authMode;
@@ -100,6 +103,35 @@ export default function AlNibrasPortalApp() {
   useEffect(() => {
     currentUserUidRef.current = currentUserUid;
   }, [currentUserUid]);
+
+  useEffect(() => {
+    viewModeRef.current = viewMode;
+  }, [viewMode]);
+
+  const computeTotalsFromState = useCallback((st: PortalDatabaseState) => ({
+    totalStudentsCount: (st.users || []).filter(
+      (u) => u.role === 'student' && u.status === 'active'
+    ).length,
+    publicTotalIncome: (st.income || []).reduce(
+      (sum, item) => sum + (Number(item.amount) || 0),
+      0
+    ),
+    publicTotalExpenses: (st.expenses || []).reduce(
+      (sum, item) => sum + (Number(item.amount) || 0),
+      0
+    ),
+  }), []);
+
+  const getAuthHeaders = useCallback(async (extra: Record<string, string> = {}) => {
+    const headers: Record<string, string> = { ...extra };
+    if (supabaseUserRef.current) {
+      const token = await getSupabaseAccessToken().catch(() => null);
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return headers;
+  }, []);
 
   const showToast = useCallback((text: string, type: 'success' | 'error' = 'success') => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -111,10 +143,11 @@ export default function AlNibrasPortalApp() {
 
   const hydrateFromSupabase = useCallback(
     async (supaUser: SupabaseUser | null, switchToPortalIfMatched = false) => {
+      if (authModeRef.current === 'legacy' && !switchToPortalIfMatched) {
+        return;
+      }
       try {
         const result = await loadPortalStateFromSupabase(supaUser);
-        setPortalState(result.state);
-        setPublicTotals(result.publicTotals);
 
         if (supaUser) {
           const isAdmin = await isSupabaseAdminUser(supaUser);
@@ -138,17 +171,29 @@ export default function AlNibrasPortalApp() {
 
           const matched = await resolveMatchedPortalUser(supaUser, result.state.users, isAdmin);
           if (matched) {
+            setPortalState(result.state);
+            setPublicTotals(result.publicTotals);
             setCurrentUserUid(matched.uid);
             setLegacyUser(null);
             setAuthMode('supabase');
             if (switchToPortalIfMatched) {
               setViewMode('portal');
+              try {
+                window.localStorage.setItem('alnibras_portal_view_active', '1');
+              } catch {
+                // Ignore storage quota error
+              }
             }
-          } else if (authModeRef.current !== 'legacy') {
+          } else if (authModeRef.current !== 'legacy' && !currentUserUidRef.current) {
+            // Only apply public state if no active authenticated user exists; never wipe an active session
+            setPortalState(result.state);
+            setPublicTotals(result.publicTotals);
             setCurrentUserUid(null);
             setAuthMode('none');
           }
-        } else if (authModeRef.current !== 'legacy') {
+        } else if (authModeRef.current !== 'legacy' && !currentUserUidRef.current) {
+          setPortalState(result.state);
+          setPublicTotals(result.publicTotals);
           setCurrentUserUid(null);
           setAuthMode('none');
         }
@@ -160,15 +205,19 @@ export default function AlNibrasPortalApp() {
   );
 
   const refreshPortalSilently = useCallback(
-    async (forceFullFetch = true) => {
+    async (forceFullFetch = true, bypassCooldown = false) => {
       if (isRefreshingRef.current) return;
+      // Avoid redundant SSE/Realtime echo reloads immediately after this client's own mutation
+      if (
+        forceFullFetch &&
+        !bypassCooldown &&
+        Date.now() - lastLocalMutationAtRef.current < 1800
+      ) {
+        return;
+      }
+
       isRefreshingRef.current = true;
       try {
-        if (authModeRef.current === 'supabase' && supabaseUserRef.current) {
-          await hydrateFromSupabase(supabaseUserRef.current, false);
-          return;
-        }
-
         if (!forceFullFetch) {
           const verRes = await fetch('/api/portal?versionOnly=1', { cache: 'no-store' });
           if (verRes.ok) {
@@ -182,10 +231,15 @@ export default function AlNibrasPortalApp() {
           }
         }
 
-        const actorParam = currentUserUidRef.current
-          ? `?actorUid=${encodeURIComponent(currentUserUidRef.current)}`
+        const activeActorUid = currentUserUidRef.current;
+        const actorParam = activeActorUid
+          ? `?actorUid=${encodeURIComponent(activeActorUid)}`
           : '';
-        const res = await fetch(`/api/portal${actorParam}`, { cache: 'no-store' });
+        const headers = await getAuthHeaders();
+        const res = await fetch(`/api/portal${actorParam}`, {
+          cache: 'no-store',
+          headers,
+        });
         if (res.ok) {
           const data = (await res.json()) as {
             ok?: boolean;
@@ -194,25 +248,35 @@ export default function AlNibrasPortalApp() {
             state?: PortalDatabaseState;
           };
           if (data.ok && data.state) {
+            // CRITICAL: Never let an unauthenticated/anonymous-scoped server payload overwrite
+            // an actively logged-in user's portalState!
+            if (activeActorUid && !data.user) {
+              return;
+            }
+
             if (typeof data.version === 'number') {
               serverVersionRef.current = data.version;
             }
             setPortalState(data.state);
-            setPublicTotals({
-              totalStudentsCount: (data.state.users || []).filter(
-                (u) => u.role === 'student' && u.status === 'active'
-              ).length,
-              publicTotalIncome: (data.state.income || []).reduce(
-                (sum, item) => sum + (Number(item.amount) || 0),
-                0
-              ),
-              publicTotalExpenses: (data.state.expenses || []).reduce(
-                (sum, item) => sum + (Number(item.amount) || 0),
-                0
-              ),
-            });
-            if (data.user && authModeRef.current === 'legacy') {
-              setLegacyUser(data.user);
+            setPublicTotals(computeTotalsFromState(data.state));
+
+            if (data.user) {
+              if (authModeRef.current === 'legacy') {
+                setLegacyUser(data.user);
+              } else if (authModeRef.current === 'none') {
+                setLegacyUser(data.user);
+                setCurrentUserUid(data.user.uid);
+                setAuthMode('legacy');
+                if (typeof window !== 'undefined') {
+                  try {
+                    if (window.localStorage.getItem('alnibras_portal_view_active') === '1') {
+                      setViewMode('portal');
+                    }
+                  } catch {
+                    // Ignore storage error
+                  }
+                }
+              }
             }
           }
         }
@@ -222,17 +286,17 @@ export default function AlNibrasPortalApp() {
         isRefreshingRef.current = false;
       }
     },
-    [hydrateFromSupabase]
+    [computeTotalsFromState, getAuthHeaders]
   );
 
   useEffect(() => {
-    void refreshPortalSilently(true);
+    void refreshPortalSilently(true, true);
 
     void getCurrentSupabaseSession().then((session) => {
       const user = session?.user ?? null;
       supabaseUserRef.current = user;
       setSupabaseUser(user);
-      if (user) {
+      if (user && authModeRef.current !== 'legacy') {
         void hydrateFromSupabase(user, true);
       }
     });
@@ -242,13 +306,23 @@ export default function AlNibrasPortalApp() {
       supabaseUserRef.current = nextUser;
       setSupabaseUser(nextUser);
 
-      if (nextUser && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
-        void hydrateFromSupabase(nextUser, event === 'SIGNED_IN');
-      } else if (!nextUser && authModeRef.current === 'supabase') {
+      if (authModeRef.current === 'legacy') {
+        return;
+      }
+
+      if (nextUser && event === 'SIGNED_IN') {
+        if (!currentUserUidRef.current) {
+          void hydrateFromSupabase(nextUser, true);
+        } else {
+          void refreshPortalSilently(true, true);
+        }
+      } else if (nextUser && event === 'TOKEN_REFRESHED') {
+        void refreshPortalSilently(true, true);
+      } else if (!nextUser && event === 'SIGNED_OUT' && authModeRef.current === 'supabase') {
         setCurrentUserUid(null);
         setAuthMode('none');
         setViewMode('public');
-        void hydrateFromSupabase(null, false);
+        void refreshPortalSilently(true, true);
       }
     });
 
@@ -354,6 +428,7 @@ export default function AlNibrasPortalApp() {
       const data = (await res.json()) as {
         ok: boolean;
         error?: string;
+        version?: number;
         user?: UserProfile;
         state?: PortalDatabaseState;
       };
@@ -362,23 +437,25 @@ export default function AlNibrasPortalApp() {
         return { ok: false, error: data.error || 'Invalid username or password.' };
       }
 
-      if (data.user.contactEmail && data.user.role !== 'admin') {
-        await signInWithSupabaseEmail(data.user.contactEmail, password).catch(() => undefined);
+      lastLocalMutationAtRef.current = Date.now();
+      if (typeof data.version === 'number') {
+        serverVersionRef.current = data.version;
       }
-
       if (data.state) {
         setPortalState(data.state);
+        setPublicTotals(computeTotalsFromState(data.state));
       }
       if (typeof window !== 'undefined') {
         try {
           window.localStorage.setItem('alnibras_active_session_uid_v1', data.user.uid);
+          window.localStorage.setItem('alnibras_portal_view_active', '1');
         } catch {
           // Ignore storage error
         }
       }
       setLegacyUser(data.user);
       setCurrentUserUid(data.user.uid);
-      setAuthMode(supabaseUserRef.current ? 'supabase' : 'legacy');
+      setAuthMode('legacy');
       setLoginModalOpen(false);
       setViewMode('portal');
       showToast(`Signed in as ${data.user.fullName}`, 'success');
@@ -426,6 +503,15 @@ export default function AlNibrasPortalApp() {
         };
       }
 
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem('alnibras_active_session_uid_v1', matched.uid);
+          window.localStorage.setItem('alnibras_portal_view_active', '1');
+        } catch {
+          // Ignore storage error
+        }
+      }
+
       supabaseUserRef.current = user;
       setSupabaseUser(user);
       setPortalState(loaded.state);
@@ -446,10 +532,11 @@ export default function AlNibrasPortalApp() {
   };
 
   const handleLogout = async () => {
-    await signOutSupabaseUser();
+    const activeUid = currentUserUidRef.current;
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.removeItem('alnibras_active_session_uid_v1');
+        window.localStorage.removeItem('alnibras_portal_view_active');
       } catch {
         // Ignore storage error
       }
@@ -462,6 +549,15 @@ export default function AlNibrasPortalApp() {
     setCloudSyncStatus('idle');
     setViewMode('public');
     showToast('You have been logged out securely', 'success');
+
+    if (activeUid) {
+      void fetch('/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'LOGOUT', actorUid: activeUid }),
+      }).catch(() => undefined);
+    }
+    await signOutSupabaseUser();
   };
 
   const handleMutate = async (
@@ -472,12 +568,14 @@ export default function AlNibrasPortalApp() {
     }
 
     const previousState = portalState;
+    lastLocalMutationAtRef.current = Date.now();
     setCloudSyncStatus('syncing');
 
     try {
+      const headers = await getAuthHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch('/api/portal', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           ...payload,
           actorUid: currentUser.uid,
@@ -497,25 +595,14 @@ export default function AlNibrasPortalApp() {
         return { ok: false, error: data.error || 'Operation failed' };
       }
 
+      lastLocalMutationAtRef.current = Date.now();
       if (typeof data.version === 'number') {
         serverVersionRef.current = data.version;
       }
 
       if (data.state) {
         setPortalState(data.state);
-        setPublicTotals({
-          totalStudentsCount: (data.state.users || []).filter(
-            (u) => u.role === 'student' && u.status === 'active'
-          ).length,
-          publicTotalIncome: (data.state.income || []).reduce(
-            (sum, item) => sum + (Number(item.amount) || 0),
-            0
-          ),
-          publicTotalExpenses: (data.state.expenses || []).reduce(
-            (sum, item) => sum + (Number(item.amount) || 0),
-            0
-          ),
-        });
+        setPublicTotals(computeTotalsFromState(data.state));
       }
 
       if (
@@ -525,7 +612,7 @@ export default function AlNibrasPortalApp() {
         typeof payload.password === 'string' &&
         payload.password.length >= 6
       ) {
-        await provisionStudentSupabaseAccount({
+        void provisionStudentSupabaseAccount({
           email: payload.contactEmail,
           password: payload.password,
           displayName: String(payload.fullName || ''),
@@ -698,69 +785,72 @@ export default function AlNibrasPortalApp() {
         </AnimatePresence>
       </div>
 
-      {/* Main View Switcher with Smooth Page Transitions */}
-      <AnimatePresence mode="wait" initial={false}>
-        {viewMode === 'portal' && currentUser ? (
-          <motion.div
-            key={currentUser.role === 'admin' ? 'portal-admin' : 'portal-student'}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: ALNIBRAS_EASE }}
-          >
-            {currentUser.role === 'admin' ? (
-              <AdminPanel
-                currentUser={currentUser}
-                state={portalState}
-                onMutate={handleMutate}
-                onLogout={handleLogout}
-                onSwitchToPublic={() => setViewMode('public')}
-                onRealtimeSync={() => void refreshPortalSilently(true)}
-                showToast={showToast}
-              />
-            ) : (
-              <StudentPanel
-                currentUser={currentUser}
-                state={portalState}
-                onMutate={handleMutate}
-                onLogout={handleLogout}
-                onSwitchToPublic={() => setViewMode('public')}
-                onRealtimeSync={() => void refreshPortalSilently(true)}
-                showToast={showToast}
-              />
-            )}
-          </motion.div>
+      {/* Main View Switcher (Instant Zero-Delay Switching) */}
+      {viewMode === 'portal' && currentUser ? (
+        currentUser.role === 'admin' ? (
+          <AdminPanel
+            currentUser={currentUser}
+            state={portalState}
+            onMutate={handleMutate}
+            onLogout={handleLogout}
+            onSwitchToPublic={() => {
+              try {
+                window.localStorage.setItem('alnibras_portal_view_active', '0');
+              } catch {
+                // Ignore storage error
+              }
+              setViewMode('public');
+            }}
+            onRealtimeSync={() => void refreshPortalSilently(true, true)}
+            showToast={showToast}
+          />
         ) : (
-          <motion.div
-            key="public-home"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: ALNIBRAS_EASE }}
-          >
-            <PublicHomePage
-              settings={portalState.settings}
-              branding={portalState.branding}
-              homepageConfig={portalState.homepageConfig}
-              slideshow={portalState.slideshow}
-              committeeMembers={portalState.committeeMembers}
-              programResults={portalState.programResults}
-              income={portalState.income}
-              expenses={portalState.expenses}
-              publicTotalIncome={publicTotals.publicTotalIncome}
-              publicTotalExpenses={publicTotals.publicTotalExpenses}
-              announcements={portalState.announcements}
-              notices={portalState.notices}
-              gallery={portalState.gallery}
-              totalStudentsCount={totalStudentsCount}
-              currentUser={currentUser}
-              onOpenLogin={() => setLoginModalOpen(true)}
-              onEnterPortal={() => setViewMode('portal')}
-              onSubmitPublicContact={handlePublicContact}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          <StudentPanel
+            currentUser={currentUser}
+            state={portalState}
+            onMutate={handleMutate}
+            onLogout={handleLogout}
+            onSwitchToPublic={() => {
+              try {
+                window.localStorage.setItem('alnibras_portal_view_active', '0');
+              } catch {
+                // Ignore storage error
+              }
+              setViewMode('public');
+            }}
+            onRealtimeSync={() => void refreshPortalSilently(true, true)}
+            showToast={showToast}
+          />
+        )
+      ) : (
+        <PublicHomePage
+          settings={portalState.settings}
+          branding={portalState.branding}
+          homepageConfig={portalState.homepageConfig}
+          slideshow={portalState.slideshow}
+          committeeMembers={portalState.committeeMembers}
+          programResults={portalState.programResults}
+          income={portalState.income}
+          expenses={portalState.expenses}
+          publicTotalIncome={publicTotals.publicTotalIncome}
+          publicTotalExpenses={publicTotals.publicTotalExpenses}
+          announcements={portalState.announcements}
+          notices={portalState.notices}
+          gallery={portalState.gallery}
+          totalStudentsCount={totalStudentsCount}
+          currentUser={currentUser}
+          onOpenLogin={() => setLoginModalOpen(true)}
+          onEnterPortal={() => {
+            try {
+              window.localStorage.setItem('alnibras_portal_view_active', '1');
+            } catch {
+              // Ignore storage error
+            }
+            setViewMode('portal');
+          }}
+          onSubmitPublicContact={handlePublicContact}
+        />
+      )}
 
       {/* Login Modal */}
       <LoginModal

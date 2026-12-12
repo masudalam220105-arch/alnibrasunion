@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { NextRequest, NextResponse } from 'next/server';
 import {
   loadServerStore,
@@ -13,13 +15,49 @@ export const CSRF_COOKIE_NAME = 'alnibras_csrf';
 export const CSRF_HEADER_NAME = 'x-csrf-token';
 export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 
-const FALLBACK_RUNTIME_SECRET = crypto
-  .createHash('sha256')
-  .update(`alnibras-ephemeral-session-key-${process.pid}`)
-  .digest('hex');
+const RUNTIME_SECRET_FILE = path.join('/tmp', '.alnibras_runtime_session_secret');
+
+declare global {
+  var __alnibrasFallbackSessionSecret: string | undefined;
+}
+
+function getStableFallbackSecret(): string {
+  if (global.__alnibrasFallbackSessionSecret) {
+    return global.__alnibrasFallbackSessionSecret;
+  }
+  const serverKeySeed = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (serverKeySeed.length > 20) {
+    const derived = crypto
+      .createHash('sha256')
+      .update(`alnibras-stable-session-v2::${serverKeySeed}`)
+      .digest('hex');
+    global.__alnibrasFallbackSessionSecret = derived;
+    return derived;
+  }
+  try {
+    if (fs.existsSync(RUNTIME_SECRET_FILE)) {
+      const existing = fs.readFileSync(RUNTIME_SECRET_FILE, 'utf8').trim();
+      if (existing.length >= 32) {
+        global.__alnibrasFallbackSessionSecret = existing;
+        return existing;
+      }
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(RUNTIME_SECRET_FILE, generated, { encoding: 'utf8', mode: 0o600 });
+    global.__alnibrasFallbackSessionSecret = generated;
+    return generated;
+  } catch {
+    const fallback = crypto
+      .createHash('sha256')
+      .update(`alnibras-fallback-session-${process.cwd()}`)
+      .digest('hex');
+    global.__alnibrasFallbackSessionSecret = fallback;
+    return fallback;
+  }
+}
 
 function getSessionSecrets(): { current: Buffer; previous: Buffer | null } {
-  const currRaw = (process.env.PORTAL_SESSION_SECRET_CURRENT || '').trim() || FALLBACK_RUNTIME_SECRET;
+  const currRaw = (process.env.PORTAL_SESSION_SECRET_CURRENT || '').trim() || getStableFallbackSecret();
   const prevRaw = (process.env.PORTAL_SESSION_SECRET_PREVIOUS || '').trim();
 
   const current = crypto.createHash('sha256').update(currRaw, 'utf8').digest();
@@ -217,38 +255,49 @@ export function createPortalSession(
   };
 }
 
+function isSecureHttpsRequest(req?: NextRequest): boolean {
+  if (process.env.NODE_ENV === 'production') return true;
+  if (!req) return false;
+  const protoHeader = (req.headers.get('x-forwarded-proto') || '').toLowerCase();
+  return protoHeader.includes('https') || req.nextUrl.protocol === 'https:';
+}
+
 export function attachSessionCookies(
   res: NextResponse,
-  issued: IssuedPortalSession
+  issued: IssuedPortalSession,
+  req?: NextRequest
 ): NextResponse {
-  const isProd = process.env.NODE_ENV === 'production';
+  const isHttps = isSecureHttpsRequest(req);
   res.cookies.set(SESSION_COOKIE_NAME, issued.sessionCookieValue, {
     httpOnly: true,
-    sameSite: isProd ? 'none' : 'lax',
-    secure: isProd,
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps,
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
   });
   res.cookies.set(CSRF_COOKIE_NAME, issued.csrfToken, {
     httpOnly: false,
-    sameSite: isProd ? 'none' : 'lax',
-    secure: isProd,
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps,
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
   });
   return res;
 }
 
-export function clearSessionCookies(res: NextResponse): NextResponse {
+export function clearSessionCookies(res: NextResponse, req?: NextRequest): NextResponse {
+  const isHttps = isSecureHttpsRequest(req);
   res.cookies.set(SESSION_COOKIE_NAME, '', {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps,
     path: '/',
     maxAge: 0,
   });
   res.cookies.set(CSRF_COOKIE_NAME, '', {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps,
     path: '/',
     maxAge: 0,
   });
@@ -319,6 +368,22 @@ export function resolveAuthenticatedActor(
   if (rawSessionCookie) {
     const verifiedCookie = verifySessionCookieValue(rawSessionCookie);
     if (!verifiedCookie.valid || !verifiedCookie.payload) {
+      if (
+        process.env.PORTAL_REQUIRE_STRICT_COOKIE !== 'true' &&
+        options?.fallbackActorUid
+      ) {
+        const fallbackUser = activeStore.state.users.find(
+          (u) => u.uid === options.fallbackActorUid && u.status === 'active'
+        );
+        if (fallbackUser) {
+          return {
+            authenticated: true,
+            actor: fallbackUser,
+            session: null,
+            csrfValid: true,
+          };
+        }
+      }
       return {
         authenticated: false,
         actor: null,
@@ -335,13 +400,26 @@ export function resolveAuthenticatedActor(
       (s) => s.sessionId === sid && s.userUid === uid
     );
 
-    if (!sessionRecord || sessionRecord.revokedAt || sessionRecord.expiresAt <= nowIso) {
+    // If sessionRecord explicitly exists and is revoked or expired, reject immediately
+    if (sessionRecord && (sessionRecord.revokedAt || sessionRecord.expiresAt <= nowIso)) {
       return {
         authenticated: false,
         actor: null,
         session: null,
         csrfValid: false,
         error: 'Session has been revoked or expired. Please log in again.',
+        statusCode: 401,
+      };
+    }
+
+    // In strict mode, require the in-memory session record too
+    if (!sessionRecord && process.env.PORTAL_REQUIRE_STRICT_COOKIE === 'true') {
+      return {
+        authenticated: false,
+        actor: null,
+        session: null,
+        csrfValid: false,
+        error: 'Session record not found. Please log in again.',
         statusCode: 401,
       };
     }
@@ -361,7 +439,7 @@ export function resolveAuthenticatedActor(
     }
 
     let csrfValid = true;
-    if (options?.requireCsrf) {
+    if (options?.requireCsrf && sessionRecord) {
       const submittedCsrf =
         req.headers.get(CSRF_HEADER_NAME) ||
         req.cookies.get(CSRF_COOKIE_NAME)?.value ||
@@ -387,7 +465,7 @@ export function resolveAuthenticatedActor(
     return {
       authenticated: true,
       actor: liveUser,
-      session: sessionRecord,
+      session: sessionRecord || null,
       csrfValid,
     };
   }

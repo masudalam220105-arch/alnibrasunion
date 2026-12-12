@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   LayoutDashboard,
   User,
@@ -52,11 +53,27 @@ import { OfficialLogo } from './OfficialBrandingView';
 import PhotoLightboxModal from './PhotoLightboxModal';
 import PortalHeaderSearch from './PortalHeaderSearch';
 import type { PortalTopSearchResult } from '@/lib/portal-search';
-import { StudentFinesView } from './StudentFinesView';
-import { ChatWindow } from './ChatWindow';
-import { ProgramResultsView } from './ProgramResultsView';
-import { AdvancedCalendarView } from './AdvancedCalendarView';
-import { StudentResultsAndPointsView } from './StudentResultsAndPointsView';
+
+const StudentFinesView = dynamic(
+  () => import('./StudentFinesView').then((m) => m.StudentFinesView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading fines...</div> }
+);
+const ChatWindow = dynamic(
+  () => import('./ChatWindow').then((m) => m.ChatWindow),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading chat...</div> }
+);
+const ProgramResultsView = dynamic(
+  () => import('./ProgramResultsView').then((m) => m.ProgramResultsView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading results...</div> }
+);
+const AdvancedCalendarView = dynamic(
+  () => import('./AdvancedCalendarView').then((m) => m.AdvancedCalendarView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading calendar...</div> }
+);
+const StudentResultsAndPointsView = dynamic(
+  () => import('./StudentResultsAndPointsView').then((m) => m.StudentResultsAndPointsView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading points...</div> }
+);
 import {
   countUnreadNotifications,
   filterVisibleContent,

@@ -6,8 +6,6 @@ import {
   MotionConfig,
   motion,
   useReducedMotion,
-  useScroll,
-  useSpring,
 } from 'motion/react';
 import { Check, Loader2 } from 'lucide-react';
 
@@ -37,21 +35,13 @@ export function PortalMotionConfig({ children }: { children: React.ReactNode }) 
 }
 
 /**
- * Fixed 2.5px reading progress bar rendered at the top edge of the viewport.
+ * Fixed 2.5px brand accent bar rendered at the top edge of the viewport without continuous scroll listeners.
  */
 export function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
-  });
-
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#064E3B] via-[#D4AF37] to-[#064E3B] origin-left z-[60] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#064E3B] via-[#D4AF37] to-[#064E3B] z-[60] pointer-events-none"
     />
   );
 }
@@ -140,7 +130,7 @@ export function InteractiveCard({
 }
 
 /**
- * Magnetic hover CTA wrapper for hero / primary buttons (fine pointers only).
+ * Lightweight press-responsive CTA wrapper without JS mousemove/spring overhead.
  */
 export function MagneticAction({
   children,
@@ -149,41 +139,10 @@ export function MagneticAction({
   children: React.ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const finePointer = useFinePointer();
-  const x = useSpring(0, { stiffness: 320, damping: 24 });
-  const y = useSpring(0, { stiffness: 320, damping: 24 });
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!finePointer || shouldReduceMotion || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const dx = e.clientX - (rect.left + rect.width / 2);
-    const dy = e.clientY - (rect.top + rect.height / 2);
-    x.set(dx * 0.14);
-    y.set(dy * 0.14);
-  };
-
-  const handleLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  if (shouldReduceMotion || !finePointer) {
-    return <div className={`inline-block ${className}`}>{children}</div>;
-  }
-
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={{ x, y }}
-      whileTap={{ scale: 0.97 }}
-      className={`inline-block ${className}`}
-    >
+    <div className={`inline-block transition-transform duration-150 active:scale-[0.98] ${className}`}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
