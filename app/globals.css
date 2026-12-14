@@ -6,6 +6,10 @@
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+    --font-cinzel: 'Cinzel', Georgia, serif;
+    --font-playfair: 'Playfair Display', Georgia, serif;
+    --font-poppins: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-montserrat: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
     --alnibras-primary: #064E3B;
     --alnibras-secondary: #0B3D32;
     --alnibras-gold: #D4AF37;

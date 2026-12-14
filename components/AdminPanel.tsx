@@ -174,6 +174,7 @@ import type {
   Announcement,
   CertificateRecord,
   ContentStatus,
+  FinancialReceiptRecord,
   MediaDestination,
   PortalDatabaseState,
   PriorityLevel,
@@ -222,7 +223,9 @@ export type AdminTab =
 interface AdminPanelProps {
   currentUser: UserProfile;
   state: PortalDatabaseState;
-  onMutate: (payload: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>;
+  onMutate: (
+    payload: Record<string, unknown>
+  ) => Promise<{ ok: boolean; error?: string; receipt?: FinancialReceiptRecord }>;
   onLogout: () => Promise<void>;
   onSwitchToPublic: () => void;
   onRealtimeSync?: () => void;
@@ -2925,6 +2928,7 @@ export function AdminPanel({
               fines={state.fines || []}
               users={state.users}
               customTypes={state.customTypes || []}
+              branding={state.branding}
               onMutate={onMutate}
               showToast={showToast}
               onAddNewCustomType={(mod, name) => {

@@ -28,7 +28,7 @@ import {
 import { applyPortalMutation } from '@/lib/portal-mutations';
 import { getInitialPortalState } from '@/lib/seed-data';
 import { PublicHomePage } from '@/components/PublicHomePage';
-import type { PortalDatabaseState, UserProfile } from '@/lib/types';
+import type { FinancialReceiptRecord, PortalDatabaseState, UserProfile } from '@/lib/types';
 import { CheckCircle2, AlertCircle, X, Cloud, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ALNIBRAS_EASE } from '@/components/MotionPrimitives';
@@ -562,7 +562,7 @@ export default function AlNibrasPortalApp() {
 
   const handleMutate = async (
     payload: Record<string, unknown>
-  ): Promise<{ ok: boolean; error?: string }> => {
+  ): Promise<{ ok: boolean; error?: string; receipt?: FinancialReceiptRecord }> => {
     if (!currentUser) {
       return { ok: false, error: 'Not authenticated' };
     }
@@ -586,6 +586,7 @@ export default function AlNibrasPortalApp() {
         error?: string;
         version?: number;
         state?: PortalDatabaseState;
+        receipt?: FinancialReceiptRecord;
         syncedToSupabase?: boolean;
         syncWarning?: string;
       };
@@ -641,7 +642,7 @@ export default function AlNibrasPortalApp() {
       const actionStr = String(payload.action || '');
       void broadcastPortalUpdate(actionStr.includes('CHAT') ? 'chat' : 'portal');
 
-      return { ok: true };
+      return { ok: true, receipt: data.receipt };
     } catch (networkErr) {
       // Offline / API fallback when direct Supabase user session is active
       if (supabaseUser) {
@@ -660,7 +661,7 @@ export default function AlNibrasPortalApp() {
           } else {
             setCloudSyncStatus('synced');
           }
-          return { ok: true };
+          return { ok: true, receipt: mutationResult.receipt };
         } catch (err) {
           setPortalState(previousState);
           setCloudSyncStatus('error');

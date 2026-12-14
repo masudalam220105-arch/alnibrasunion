@@ -137,6 +137,36 @@ export function subscribeToSupabaseRealtime(
     )
     .on(
       'postgres_changes',
+      { event: '*', schema: 'public', table: 'fines' },
+      () => onRefresh('portal')
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'student_dues' },
+      () => onRefresh('portal')
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'income_records' },
+      () => onRefresh('portal')
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'expense_records' },
+      () => onRefresh('portal')
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'student_contributions' },
+      () => onRefresh('portal')
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'financial_receipts' },
+      () => onRefresh('portal')
+    )
+    .on(
+      'postgres_changes',
       { event: '*', schema: 'public', table: 'users' },
       () => onRefresh('portal')
     )

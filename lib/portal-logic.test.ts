@@ -3178,7 +3178,195 @@ test('Session Stability & Performance Guard Suite: deterministic fallback cookie
   }
 });
 
+test('Fine Assignment & Partial Payment Suite: ₹20 fine assigned to student, ₹10 partial payment deducted with ₹10 remaining, full settlement, overpayment guard, and Supabase round-trip', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { NextRequest } = await import('next/server');
 
+  const prevTestStore = process.env.ALNIBRAS_TEST_STORE_PATH;
+  const tempStorePath = path.join(os.tmpdir(), `alnibras_fine_partial_${Date.now()}.json`);
+  process.env.ALNIBRAS_TEST_STORE_PATH = tempStorePath;
 
+  try {
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    const { POST, GET } = await import('../app/api/portal/route');
+    const { computeFinancialSummary, getFineAmounts, getStudentFinancialProfile } = await import('./portal-logic');
+    const { toSnakeCaseRow, rowToFine } = await import('./supabase-db');
+    const { applyPortalMutation } = await import('./portal-mutations');
 
+    resetInMemoryServerStoreCache();
 
+    // 1. Admin creates a student scholar
+    const createStudentRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'CREATE_STUDENT',
+          actorUid: 'admin_super',
+          fullName: 'Tariq Fine Test',
+          username: 'tariq.fine.test',
+          studentId: 'AN-2026-991',
+          rollNumber: '991',
+          department: 'Fiqh',
+          contactEmail: 'tariq.fine.test@alnibras.edu',
+          contactPhone: '+91-9000000991',
+          password: 'Password@123',
+        }),
+      })
+    );
+    assert.equal(createStudentRes.status, 200);
+    const createStudentJson = (await createStudentRes.json()) as {
+      ok: boolean;
+      student?: { uid: string };
+      state: { users: Array<{ uid: string; username: string }> };
+    };
+    const studentUid =
+      createStudentJson.student?.uid ||
+      createStudentJson.state.users.find((u) => u.username === 'tariq.fine.test')?.uid ||
+      '';
+    assert.ok(studentUid);
+
+    // 2. Admin assigns a ₹20 fine to the student
+    const createFineRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'CREATE_FINE',
+          actorUid: 'admin_super',
+          targetStudentUids: [studentUid],
+          title: 'Library Late Return Fine',
+          description: 'Overdue book return',
+          amount: 20,
+          category: 'Library',
+          issueDate: '2026-12-10',
+          dueDate: '2026-12-20',
+        }),
+      })
+    );
+    assert.equal(createFineRes.status, 200);
+
+    // Student fetches their scoped portal state -> fine MUST appear in student's account
+    const studentGet1 = await GET(
+      new NextRequest(`http://localhost:3000/api/portal?actorUid=${studentUid}`)
+    );
+    assert.equal(studentGet1.status, 200);
+    const studentJson1 = (await studentGet1.json()) as {
+      state: { fines: import('./types').FineRecord[]; notifications: Array<{ recipientId: string; type: string }> };
+    };
+    assert.equal(studentJson1.state.fines.length, 1);
+    const fineId = studentJson1.state.fines[0].id;
+    assert.deepEqual(getFineAmounts(studentJson1.state.fines[0]), { total: 20, paid: 0, remaining: 20 });
+    assert.ok(
+      studentJson1.state.notifications.some((n) => n.recipientId === studentUid && n.type === 'fine')
+    );
+
+    // 3. Student pays ₹10 out of ₹20 -> ₹10 deducted, ₹10 remaining
+    const partialRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'RECORD_FINE_PAYMENT',
+          actorUid: 'admin_super',
+          fineId,
+          amount: 10,
+          paymentMethod: 'Cash',
+          remarks: 'First installment ₹10',
+        }),
+      })
+    );
+    assert.equal(partialRes.status, 200);
+    const partialJson = (await partialRes.json()) as {
+      ok: boolean;
+      receipt?: { amount: number; type: string; sourceRecordId: string };
+      state: import('./types').PortalDatabaseState;
+    };
+    assert.equal(partialJson.receipt?.amount, 10);
+    assert.equal(partialJson.receipt?.type, 'fine_payment');
+    assert.equal(partialJson.receipt?.sourceRecordId, fineId);
+
+    const fineAfterPartial = partialJson.state.fines.find((f) => f.id === fineId)!;
+    assert.equal(fineAfterPartial.status, 'partial');
+    assert.equal(fineAfterPartial.paidAmount, 10);
+    assert.equal(fineAfterPartial.remainingAmount, 10);
+    assert.equal(fineAfterPartial.payments?.length, 1);
+
+    // Financial summary records ₹10 collected once (no double counting) and ₹10 outstanding
+    const finSummary1 = computeFinancialSummary(partialJson.state);
+    assert.equal(finSummary1.categoryIncomeMap['Fine Collection'], 10);
+    assert.equal(finSummary1.totalIncome, 10);
+    assert.equal(finSummary1.totalOutstandingDues, 10);
+
+    // Student GET sees paid 10 and remaining 10
+    const studentGet2 = await GET(
+      new NextRequest(`http://localhost:3000/api/portal?actorUid=${studentUid}`)
+    );
+    const studentJson2 = (await studentGet2.json()) as {
+      state: import('./types').PortalDatabaseState;
+    };
+    assert.equal(studentJson2.state.fines.length, 1);
+    assert.deepEqual(getFineAmounts(studentJson2.state.fines[0]), { total: 20, paid: 10, remaining: 10 });
+    const stuFin1 = getStudentFinancialProfile(studentUid, studentJson2.state);
+    assert.equal(stuFin1.totalFinesAssigned, 20);
+    assert.equal(stuFin1.totalFinesPaid, 10);
+    assert.equal(stuFin1.totalFinesUnpaid, 10);
+    assert.equal(stuFin1.remainingBalance, 10);
+
+    // 4. Overpayment (> ₹10 remaining) is rejected cleanly
+    const overpayRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'RECORD_FINE_PAYMENT',
+          actorUid: 'admin_super',
+          fineId,
+          amount: 15,
+          paymentMethod: 'Cash',
+        }),
+      })
+    );
+    assert.equal(overpayRes.status, 400);
+
+    // 5. Supabase DB round-trip preserves partial state while keeping Postgres status compatible with fines_status_check
+    const snakeRow = toSnakeCaseRow('fines', fineAfterPartial as unknown as Record<string, unknown>);
+    assert.equal(snakeRow.status, 'unpaid');
+    const restoredFine = rowToFine(snakeRow);
+    assert.equal(restoredFine.status, 'partial');
+    assert.equal(restoredFine.paidAmount, 10);
+    assert.equal(restoredFine.remainingAmount, 10);
+    assert.equal(restoredFine.payments?.length, 1);
+    assert.equal(restoredFine.payments?.[0].amount, 10);
+
+    // 6. Remaining ₹10 settled via client-compatible mutation parity -> status 'paid', remaining 0
+    const adminActor = partialJson.state.users.find((u) => u.uid === 'admin_super')!;
+    const settleResult = applyPortalMutation(
+      partialJson.state,
+      {
+        action: 'RECORD_FINE_PAYMENT',
+        fineId,
+        amount: 10,
+        paymentMethod: 'UPI',
+      },
+      adminActor
+    );
+    assert.equal(settleResult.ok, true);
+    const settledFine = settleResult.state!.fines.find((f) => f.id === fineId)!;
+    assert.equal(settledFine.status, 'paid');
+    assert.equal(settledFine.paidAmount, 20);
+    assert.equal(settledFine.remainingAmount, 0);
+    assert.equal(settledFine.payments?.length, 2);
+  } finally {
+    if (prevTestStore === undefined) {
+      delete process.env.ALNIBRAS_TEST_STORE_PATH;
+    } else {
+      process.env.ALNIBRAS_TEST_STORE_PATH = prevTestStore;
+    }
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    resetInMemoryServerStoreCache();
+    if (fs.existsSync(tempStorePath)) fs.unlinkSync(tempStorePath);
+  }
+});

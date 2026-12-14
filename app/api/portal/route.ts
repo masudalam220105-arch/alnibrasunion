@@ -34,6 +34,7 @@ import {
   calculateResultPoints,
   createSanitizedActivityLog,
   formatINR,
+  getFineAmounts,
   getIndiaDateISO,
   hashPasswordSync,
   recomputeStudentPointSummaries,
@@ -1630,7 +1631,11 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     const targetStudentUids = Array.isArray(body.targetStudentUids) ? (body.targetStudentUids as string[]) : [];
     const title = sanitizeText(String(body.title || ''), 150);
     const description = sanitizeText(String(body.description || ''), 1000);
-    const amount = Number(body.amount) || 25;
+    const parsedAmount = Number(body.amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      return NextResponse.json({ ok: false, error: 'Fine amount must be greater than ₹0.' }, { status: 400 });
+    }
+    const amount = Math.round(parsedAmount * 100) / 100;
     const category = sanitizeText(String(body.category || 'Library'), 80);
     const issueDate = String(body.issueDate || getIndiaDateISO());
     const dueDate = String(body.dueDate || getIndiaDateISO());
@@ -1645,9 +1650,10 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     }
 
     if (!state.fines) state.fines = [];
+    if (!state.notifications) state.notifications = [];
 
     for (const uid of targetStudentUids) {
-      const student = state.users.find((u) => u.uid === uid);
+      const student = state.users.find((u) => u.uid === uid || u.studentId === uid);
       if (student) {
         const fineRecord: FineRecord = {
           id: `fine_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1658,6 +1664,9 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           title,
           description,
           amount,
+          paidAmount: 0,
+          remainingAmount: amount,
+          payments: [],
           category,
           status: 'unpaid',
           issueDate,
@@ -1713,14 +1722,40 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     }
 
     if (body.title) fine.title = sanitizeText(String(body.title), 150);
-    if (body.description) fine.description = sanitizeText(String(body.description), 1000);
-    if (body.amount !== undefined) fine.amount = Number(body.amount);
+    if (body.description !== undefined) fine.description = sanitizeText(String(body.description), 1000);
+    if (body.amount !== undefined) {
+      const nextAmount = Number(body.amount);
+      if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
+        return NextResponse.json({ ok: false, error: 'Fine amount must be greater than ₹0.' }, { status: 400 });
+      }
+      fine.amount = Math.round(nextAmount * 100) / 100;
+    }
     if (body.category) fine.category = sanitizeText(String(body.category), 80);
     if (body.issueDate) fine.issueDate = String(body.issueDate);
     if (body.dueDate) fine.dueDate = String(body.dueDate);
     if (body.status) fine.status = body.status as FineRecord['status'];
     if (body.documentUrl !== undefined) fine.documentUrl = sanitizeMediaUrl(body.documentUrl, '');
     if (body.documentName !== undefined) fine.documentName = sanitizeText(String(body.documentName), 150);
+
+    if (fine.status === 'paid') {
+      fine.paidAmount = fine.amount;
+      fine.remainingAmount = 0;
+      fine.paidAt = fine.paidAt || now;
+    } else if (fine.status === 'cancelled') {
+      fine.remainingAmount = 0;
+      fine.paidAt = undefined;
+    } else {
+      const currentPaid = Math.min(fine.amount, Math.max(0, fine.paidAmount ?? 0));
+      fine.paidAmount = Math.round(currentPaid * 100) / 100;
+      fine.remainingAmount = Math.max(0, Math.round((fine.amount - fine.paidAmount) * 100) / 100);
+      if (fine.remainingAmount === 0) {
+        fine.status = 'paid';
+        fine.paidAt = fine.paidAt || now;
+      } else if (fine.paidAmount > 0) {
+        fine.status = 'partial';
+        fine.paidAt = undefined;
+      }
+    }
     fine.updatedAt = now;
 
     state.activityLogs.unshift(
@@ -1752,6 +1787,8 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     const deletedFine = state.fines[idx];
     state.fines.splice(idx, 1);
     state.notifications = state.notifications.filter((n) => n.relatedId !== fineId);
+    state.income = (state.income || []).filter((inc) => inc.sourceFineId !== fineId);
+    state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== fineId);
     state.activityLogs.unshift(
       createSanitizedActivityLog({
         id: `log_${Date.now()}`,
@@ -1772,17 +1809,25 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       return NextResponse.json({ ok: false, error: 'Only SUPER ADMIN can change fine settlement status.' }, { status: 403 });
     }
     const fineId = String(body.fineId || body.id || '');
-    const newStatus = String(body.status || 'unpaid');
+    const newStatus = String(body.status || 'unpaid') as FineRecord['status'];
     if (!state.fines) state.fines = [];
     const fine = state.fines.find((f) => f.id === fineId);
     if (!fine) {
       return NextResponse.json({ ok: false, error: 'Fine not found.' }, { status: 404 });
     }
 
-    fine.status = newStatus as FineRecord['status'];
+    fine.status = newStatus;
     if (newStatus === 'paid') {
+      fine.paidAmount = fine.amount;
+      fine.remainingAmount = 0;
       fine.paidAt = now;
-    } else {
+    } else if (newStatus === 'cancelled') {
+      fine.remainingAmount = 0;
+      fine.paidAt = undefined;
+    } else if (newStatus === 'unpaid' || newStatus === 'overdue') {
+      fine.paidAmount = 0;
+      fine.remainingAmount = fine.amount;
+      fine.payments = [];
       fine.paidAt = undefined;
     }
     fine.updatedAt = now;
@@ -1801,6 +1846,158 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
 
     saveServerStore(store);
     return NextResponse.json({ ok: true, state });
+  }
+
+  if (action === 'RECORD_FINE_PAYMENT') {
+    if (actor.role !== 'admin') {
+      return NextResponse.json({ ok: false, error: 'Only SUPER ADMIN can record fine payments.' }, { status: 403 });
+    }
+    const fineId = String(body.fineId || body.id || '');
+    if (!state.fines) state.fines = [];
+    if (!state.income) state.income = [];
+    if (!state.financialReceipts) state.financialReceipts = [];
+    if (!state.financialAuditLogs) state.financialAuditLogs = [];
+    if (!state.notifications) state.notifications = [];
+
+    const fine = state.fines.find((f) => f.id === fineId);
+    if (!fine) {
+      return NextResponse.json({ ok: false, error: 'Fine record not found.' }, { status: 404 });
+    }
+    if (fine.status === 'cancelled') {
+      return NextResponse.json({ ok: false, error: 'Cannot record payment for a cancelled fine.' }, { status: 400 });
+    }
+
+    const { total, paid: currentPaid, remaining: currentRemaining } = getFineAmounts(fine);
+    if (currentRemaining <= 0) {
+      return NextResponse.json({ ok: false, error: 'This fine has already been paid in full.' }, { status: 400 });
+    }
+
+    const rawAmount = Number(body.amount);
+    if (!Number.isFinite(rawAmount) || rawAmount <= 0 || rawAmount > currentRemaining + 0.001) {
+      return NextResponse.json(
+        { ok: false, error: `Payment amount must be between ₹1 and ${formatINR(currentRemaining)}.` },
+        { status: 400 }
+      );
+    }
+
+    const payAmount = Math.min(currentRemaining, Math.round(rawAmount * 100) / 100);
+    const date = String(body.date || getIndiaDateISO());
+    const paymentMethod = (body.paymentMethod || 'Cash') as PaymentMethodType;
+    const referenceNumber = sanitizeText(
+      String(body.referenceNumber || `FINE-${Date.now().toString().slice(-6)}`),
+      80
+    );
+    const remarks = sanitizeText(String(body.remarks || ''), 400);
+    const receiptNumber = `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
+
+    const nextPaid = Math.min(total, Math.round((currentPaid + payAmount) * 100) / 100);
+    const nextRemaining = Math.max(0, Math.round((total - nextPaid) * 100) / 100);
+
+    fine.paidAmount = nextPaid;
+    fine.remainingAmount = nextRemaining;
+    fine.status = nextRemaining === 0 ? 'paid' : 'partial';
+    fine.paidAt = nextRemaining === 0 ? now : undefined;
+    fine.updatedAt = now;
+    if (!Array.isArray(fine.payments)) fine.payments = [];
+    fine.payments.unshift({
+      id: `fp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      amount: payAmount,
+      date,
+      paymentMethod,
+      receiptNumber,
+      referenceNumber,
+      remarks,
+      recordedBy: actor.uid,
+      createdAt: now,
+    });
+
+    state.income.unshift({
+      id: `inc_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      receiptNumber,
+      title: `Fine Payment: ${fine.title} — ${fine.studentName}`,
+      category: 'Fine Collection',
+      amount: payAmount,
+      date,
+      receivedFrom: `${fine.studentName} (${fine.studentRoll})`,
+      studentUid: fine.studentUid,
+      studentId: fine.studentRoll,
+      studentName: fine.studentName,
+      paymentMethod,
+      referenceNumber,
+      description:
+        remarks ||
+        `${nextRemaining === 0 ? 'Full' : 'Partial'} settlement towards ${fine.title}`,
+      sourceType: 'DUE_PAYMENT',
+      sourceFineId: fine.id,
+      verified: true,
+      createdBy: actor.uid,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const receipt: FinancialReceiptRecord = {
+      id: `rcp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      receiptNumber,
+      type: 'fine_payment',
+      sourceType: 'FINE_PAYMENT',
+      sourceRecordId: fine.id,
+      studentUid: fine.studentUid,
+      studentId: fine.studentRoll,
+      studentName: fine.studentName,
+      payerOrPayeeName: fine.studentName,
+      title: `${nextRemaining === 0 ? 'Full' : 'Partial'} Fine Payment: ${fine.title}`,
+      category: fine.category,
+      amount: payAmount,
+      date,
+      paymentMethod,
+      referenceNumber,
+      remarks: `Paid: ${formatINR(nextPaid)} / ${formatINR(total)} · Remaining: ${formatINR(nextRemaining)}`,
+      authorizedBy: actor.fullName,
+      createdAt: now,
+    };
+    state.financialReceipts.unshift(receipt);
+
+    state.notifications.unshift({
+      id: `notif_${Date.now()}_${fine.studentUid}`,
+      recipientId: fine.studentUid,
+      title:
+        nextRemaining === 0
+          ? `Fine Settled in Full: ${fine.title}`
+          : `Partial Fine Payment Recorded: ${fine.title}`,
+      message: `Paid ${formatINR(payAmount)}. Total paid: ${formatINR(nextPaid)} of ${formatINR(total)}. Remaining balance: ${formatINR(nextRemaining)}.`,
+      type: 'fine',
+      read: false,
+      readByUids: [],
+      relatedId: fine.id,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    state.financialAuditLogs.unshift({
+      id: `fa_${Date.now()}`,
+      action: 'FINE_PAYMENT_RECORDED',
+      details: `Recorded ${formatINR(payAmount)} fine payment from ${fine.studentName} towards "${fine.title}" (Remaining: ${formatINR(nextRemaining)}, ${receiptNumber})`,
+      amount: payAmount,
+      actorId: actor.uid,
+      actorName: actor.fullName,
+      targetId: fine.id,
+      createdAt: now,
+    });
+
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: `log_${Date.now()}`,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'FINE_STATUS_UPDATED',
+        details: `Recorded ${formatINR(payAmount)} payment on fine "${fine.title}" for ${fine.studentName} (${nextRemaining === 0 ? 'PAID' : `PARTIAL · ${formatINR(nextRemaining)} left`})`,
+        targetId: fine.id,
+        createdAt: now,
+      })
+    );
+
+    saveServerStore(store);
+    return NextResponse.json({ ok: true, state, receipt });
   }
 
   // 15. CHAT MESSAGES (Telegram-Style Personal 1-to-1 Chat across all active accounts)
@@ -3244,13 +3441,14 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
 
     const currentRemaining = due.remainingAmount ?? due.remainingDue ?? Math.max(0, due.totalAmount - (due.paidAmount ?? due.amountPaid ?? 0));
     const currentPaid = due.paidAmount ?? due.amountPaid ?? 0;
-    const payAmount = Math.max(0, Number(body.amount) || 0);
-    if (payAmount <= 0 || payAmount > currentRemaining) {
+    const rawPayAmount = Number(body.amount) || 0;
+    if (!Number.isFinite(rawPayAmount) || rawPayAmount <= 0 || rawPayAmount > currentRemaining + 0.001) {
       return NextResponse.json(
         { ok: false, error: `Payment amount must be between ₹1 and ${formatINR(currentRemaining)}.` },
         { status: 400 }
       );
     }
+    const payAmount = Math.min(currentRemaining, Math.round(rawPayAmount * 100) / 100);
 
     const date = String(body.date || getIndiaDateISO());
     const paymentMethod = (body.paymentMethod || 'UPI') as PaymentMethodType;
@@ -3260,10 +3458,11 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     const dueTitleText = due.dueTitle || due.feeTitle || due.title || 'Union Due';
     const dueCatText = due.dueCategory || due.category || 'Monthly Union Fee';
 
-    due.paidAmount = Math.min(due.totalAmount, currentPaid + payAmount);
-    due.remainingAmount = Math.max(0, due.totalAmount - due.paidAmount);
+    due.paidAmount = Math.min(due.totalAmount, Math.round((currentPaid + payAmount) * 100) / 100);
+    due.remainingAmount = Math.max(0, Math.round((due.totalAmount - due.paidAmount) * 100) / 100);
     due.status = due.remainingAmount === 0 ? 'paid' : 'partial';
     due.updatedAt = now;
+    if (!Array.isArray(due.payments)) due.payments = [];
     due.payments.unshift({
       id: `dp_${Date.now()}`,
       amount: payAmount,
@@ -3291,6 +3490,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       paymentMethod,
       referenceNumber,
       description: remarks || `Settlement towards ${dueTitleText}`,
+      sourceType: 'DUE_PAYMENT',
       sourceDueId: due.id,
       verified: true,
       createdBy: actor.uid,
@@ -3302,6 +3502,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       id: `rcp_${Date.now()}`,
       receiptNumber,
       type: 'due_payment',
+      sourceType: 'DUE_PAYMENT',
       sourceRecordId: due.id,
       studentUid: due.studentUid,
       studentId: due.studentId,
@@ -3319,10 +3520,27 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     };
     state.financialReceipts.unshift(receipt);
 
+    if (!state.notifications) state.notifications = [];
+    state.notifications.unshift({
+      id: `notif_${Date.now()}_${due.studentUid}`,
+      recipientId: due.studentUid,
+      title:
+        due.remainingAmount === 0
+          ? `Union Due Settled: ${dueTitleText}`
+          : `Partial Due Payment Recorded: ${dueTitleText}`,
+      message: `Paid ${formatINR(payAmount)}. Total paid: ${formatINR(due.paidAmount)} of ${formatINR(due.totalAmount)}. Remaining balance: ${formatINR(due.remainingAmount)}.`,
+      type: 'fine',
+      read: false,
+      readByUids: [],
+      relatedId: due.id,
+      createdAt: now,
+      updatedAt: now,
+    });
+
     state.financialAuditLogs.unshift({
       id: `fa_${Date.now()}`,
       action: 'DUE_PAYMENT_RECORDED',
-      details: `Recorded ${formatINR(payAmount)} payment from ${due.studentName} towards "${due.dueTitle}" (${receiptNumber})`,
+      details: `Recorded ${formatINR(payAmount)} payment from ${due.studentName} towards "${dueTitleText}" (${receiptNumber})`,
       amount: payAmount,
       actorId: actor.uid,
       actorName: actor.fullName,

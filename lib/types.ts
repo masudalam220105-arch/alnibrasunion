@@ -2,7 +2,7 @@ export type UserRole = 'admin' | 'student' | 'teacher';
 export type AccountStatus = 'active' | 'inactive';
 export type ContentStatus = 'published' | 'draft';
 export type PriorityLevel = 'normal' | 'high' | 'urgent';
-export type FineStatus = 'unpaid' | 'paid' | 'overdue' | 'cancelled';
+export type FineStatus = 'unpaid' | 'partial' | 'paid' | 'overdue' | 'cancelled';
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
 
 export type ResultPosition = '1st Place' | '2nd Place' | '3rd Place' | 'None';
@@ -216,6 +216,18 @@ export interface UnionSettings {
 }
 
 // 4. FINE MANAGEMENT SYSTEM
+export interface FinePaymentEntry {
+  id: string;
+  amount: number;
+  date: string;
+  paymentMethod: PaymentMethodType;
+  receiptNumber: string;
+  referenceNumber?: string;
+  remarks?: string;
+  recordedBy: string;
+  createdAt: string;
+}
+
 export interface FineRecord {
   id: string;
   studentUid: string;
@@ -225,6 +237,9 @@ export interface FineRecord {
   title: string;
   description: string;
   amount: number;
+  paidAmount?: number;
+  remainingAmount?: number;
+  payments?: FinePaymentEntry[];
   category: string;
   status: FineStatus;
   issueDate: string;
@@ -671,6 +686,7 @@ export interface IncomeRecord {
   sourceType?: 'GENERAL_INCOME' | 'STUDENT_CONTRIBUTION' | 'DUE_PAYMENT';
   sourceContributionId?: string;
   sourceDueId?: string;
+  sourceFineId?: string;
   linkedContributionId?: string;
   linkedDueId?: string;
   verified?: boolean;

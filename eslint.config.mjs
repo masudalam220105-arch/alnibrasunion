@@ -3,7 +3,7 @@ import next from "eslint-config-next";
 
 export default defineConfig([
   {
-    ignores: [".next/**/*", "dist/**/*", "node_modules/**/*"],
+    ignores: [".next/**/*", ".next-dev/**/*", "dist/**/*", "node_modules/**/*"],
   },
   {
     extends: [...next],

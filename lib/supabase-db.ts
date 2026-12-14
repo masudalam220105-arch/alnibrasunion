@@ -499,7 +499,33 @@ export function toSnakeCaseRow(
         updated_at: String(record.updatedAt || now),
       });
 
-    case 'fines':
+    case 'fines': {
+      const amt = Math.max(0, Number(record.amount) || 0);
+      const rawStatus = String(record.status || 'unpaid');
+      const paidAmt =
+        rawStatus === 'paid'
+          ? amt
+          : Math.min(amt, Math.max(0, Number(record.paidAmount) || 0));
+      const remAmt =
+        rawStatus === 'paid' || rawStatus === 'cancelled'
+          ? 0
+          : Math.max(0, Math.round((amt - paidAmt) * 100) / 100);
+      const payments = Array.isArray(record.payments) ? record.payments : [];
+      const dbStatus =
+        rawStatus === 'partial'
+          ? 'unpaid'
+          : clampEnum(rawStatus, ['unpaid', 'paid', 'overdue', 'cancelled'], 'unpaid');
+      const encodedPartialMeta =
+        rawStatus === 'partial' || (paidAmt > 0 && remAmt > 0) || (rawStatus === 'paid' && payments.length > 0)
+          ? `ALN_FINE_V1:${JSON.stringify({
+              st: rawStatus === 'paid' ? 'paid' : 'partial',
+              pa: paidAmt,
+              ra: remAmt,
+              pat: rawStatus === 'paid' ? nullableStr(record.paidAt) : null,
+              p: payments,
+            })}`
+          : nullableStr(record.paidAt);
+
       return sanitizeForSupabase({
         id: String(record.id || ''),
         student_uid: String(record.studentUid || ''),
@@ -508,20 +534,31 @@ export function toSnakeCaseRow(
         student_department: String(record.studentDepartment || '11th Batch of DHBC'),
         title: String(record.title || ''),
         description: String(record.description || ''),
-        amount: Number(record.amount) || 0,
+        amount: amt,
         category: String(record.category || 'Disciplinary'),
-        status: clampEnum(record.status, ['unpaid', 'paid', 'overdue', 'cancelled'], 'unpaid'),
+        status: dbStatus,
         issue_date: String(record.issueDate || getIndiaDateISO()),
         due_date: String(record.dueDate || getIndiaDateISO()),
-        paid_at: nullableStr(record.paidAt),
+        paid_at: encodedPartialMeta,
         document_url: nullableStr(record.documentUrl),
         document_name: nullableStr(record.documentName),
         created_by: nullableStr(record.createdBy),
         created_at: String(record.createdAt || now),
         updated_at: String(record.updatedAt || now),
       });
+    }
 
-    case 'income_records':
+    case 'income_records': {
+      const fineRefId = nullableStr(record.sourceFineId);
+      const effectiveDueId = nullableStr(record.sourceDueId) || (fineRefId ? `fine_ref:${fineRefId}` : null);
+      const effectiveSourceType = fineRefId
+        ? 'DUE_PAYMENT'
+        : clampEnum(
+            record.sourceType,
+            ['GENERAL_INCOME', 'STUDENT_CONTRIBUTION', 'DUE_PAYMENT'],
+            'GENERAL_INCOME'
+          );
+
       return sanitizeForSupabase({
         id: String(record.id || ''),
         receipt_number: nullableStr(record.receiptNumber),
@@ -543,9 +580,9 @@ export function toSnakeCaseRow(
         attachment_name: nullableStr(record.attachmentName),
         receipt_url: nullableStr(record.receiptUrl),
         receipt_name: nullableStr(record.receiptName),
-        source_type: String(record.sourceType || 'GENERAL_INCOME'),
+        source_type: effectiveSourceType,
         source_contribution_id: nullableStr(record.sourceContributionId),
-        source_due_id: nullableStr(record.sourceDueId),
+        source_due_id: effectiveDueId,
         linked_contribution_id: nullableStr(record.linkedContributionId),
         linked_due_id: nullableStr(record.linkedDueId),
         verified: record.verified !== false,
@@ -553,6 +590,7 @@ export function toSnakeCaseRow(
         created_at: String(record.createdAt || now),
         updated_at: String(record.updatedAt || now),
       });
+    }
 
     case 'expense_records':
       return sanitizeForSupabase({
@@ -1261,7 +1299,68 @@ export function rowToCertificate(r: Record<string, unknown>): CertificateRecord 
 }
 
 export function rowToFine(r: Record<string, unknown>): FineRecord {
+  const amount = Math.max(0, Number(r.amount) || 0);
   const statusRaw = String(r.status || 'unpaid');
+  const paidAtRaw = r.paid_at ? String(r.paid_at) : '';
+
+  let status: FineRecord['status'] =
+    statusRaw === 'paid' ||
+    statusRaw === 'partial' ||
+    statusRaw === 'overdue' ||
+    statusRaw === 'cancelled'
+      ? statusRaw
+      : 'unpaid';
+  let paidAmount =
+    r.paid_amount !== undefined && r.paid_amount !== null
+      ? Math.min(amount, Math.max(0, Number(r.paid_amount) || 0))
+      : status === 'paid'
+      ? amount
+      : 0;
+  let remainingAmount =
+    r.remaining_amount !== undefined && r.remaining_amount !== null
+      ? Math.max(0, Number(r.remaining_amount) || 0)
+      : status === 'paid' || status === 'cancelled'
+      ? 0
+      : Math.max(0, Math.round((amount - paidAmount) * 100) / 100);
+  let payments: FineRecord['payments'] = Array.isArray(r.payments)
+    ? (r.payments as FineRecord['payments'])
+    : [];
+  let paidAt: string | undefined = paidAtRaw || undefined;
+
+  if (paidAtRaw.startsWith('ALN_FINE_V1:')) {
+    try {
+      const parsed = JSON.parse(paidAtRaw.slice('ALN_FINE_V1:'.length)) as {
+        st?: string;
+        pa?: number;
+        ra?: number;
+        pat?: string | null;
+        p?: FineRecord['payments'];
+      };
+      if (parsed.st === 'paid') {
+        status = 'paid';
+      } else if (parsed.st === 'partial') {
+        status = 'partial';
+      }
+      if (typeof parsed.pa === 'number') {
+        paidAmount = Math.min(amount, Math.max(0, parsed.pa));
+      }
+      if (typeof parsed.ra === 'number') {
+        remainingAmount = Math.max(0, Math.min(amount, parsed.ra));
+      } else {
+        remainingAmount =
+          status === 'paid' || status === 'cancelled'
+            ? 0
+            : Math.max(0, Math.round((amount - paidAmount) * 100) / 100);
+      }
+      if (Array.isArray(parsed.p)) {
+        payments = parsed.p;
+      }
+      paidAt = parsed.pat ? String(parsed.pat) : undefined;
+    } catch {
+      // Keep base row values on parse error
+    }
+  }
+
   return {
     id: String(r.id || ''),
     studentUid: String(r.student_uid || ''),
@@ -1270,15 +1369,15 @@ export function rowToFine(r: Record<string, unknown>): FineRecord {
     studentDepartment: String(r.student_department || ''),
     title: String(r.title || ''),
     description: String(r.description || ''),
-    amount: Number(r.amount) || 0,
+    amount,
+    paidAmount,
+    remainingAmount,
+    payments,
     category: String(r.category || 'Disciplinary'),
-    status:
-      statusRaw === 'paid' || statusRaw === 'overdue' || statusRaw === 'cancelled'
-        ? statusRaw
-        : 'unpaid',
+    status,
     issueDate: String(r.issue_date || ''),
     dueDate: String(r.due_date || ''),
-    paidAt: r.paid_at ? String(r.paid_at) : undefined,
+    paidAt,
     documentUrl: r.document_url ? String(r.document_url) : undefined,
     documentName: r.document_name ? String(r.document_name) : undefined,
     createdBy: String(r.created_by || 'admin_super'),
@@ -1288,6 +1387,8 @@ export function rowToFine(r: Record<string, unknown>): FineRecord {
 }
 
 export function rowToIncome(r: Record<string, unknown>): IncomeRecord {
+  const rawSourceDueId = r.source_due_id ? String(r.source_due_id) : undefined;
+  const isFineRef = Boolean(rawSourceDueId && rawSourceDueId.startsWith('fine_ref:'));
   return {
     id: String(r.id || ''),
     receiptNumber: r.receipt_number ? String(r.receipt_number) : undefined,
@@ -1314,7 +1415,8 @@ export function rowToIncome(r: Record<string, unknown>): IncomeRecord {
         ? r.source_type
         : 'GENERAL_INCOME',
     sourceContributionId: r.source_contribution_id ? String(r.source_contribution_id) : undefined,
-    sourceDueId: r.source_due_id ? String(r.source_due_id) : undefined,
+    sourceDueId: isFineRef ? undefined : rawSourceDueId,
+    sourceFineId: isFineRef ? rawSourceDueId!.slice('fine_ref:'.length) : undefined,
     linkedContributionId: r.linked_contribution_id ? String(r.linked_contribution_id) : undefined,
     linkedDueId: r.linked_due_id ? String(r.linked_due_id) : undefined,
     verified: r.verified !== false,

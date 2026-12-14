@@ -427,10 +427,22 @@ export function computeDashboardMetrics(params: {
   const unresolvedInquiries = messages.filter((m) => m.status !== 'replied');
 
   const fines = params.fines || [];
-  const unpaidFines = fines.filter((f) => f.status === 'unpaid' || f.status === 'overdue');
-  const paidFines = fines.filter((f) => f.status === 'paid');
-  const totalUnpaidFineAmount = unpaidFines.reduce((sum, f) => sum + (f.amount || 0), 0);
-  const totalPaidFineAmount = paidFines.reduce((sum, f) => sum + (f.amount || 0), 0);
+  let totalUnpaidFines = 0;
+  let totalPaidFines = 0;
+  let totalUnpaidFineAmount = 0;
+  let totalPaidFineAmount = 0;
+  for (const f of fines) {
+    if (f.status === 'cancelled') continue;
+    const { paid, remaining } = getFineAmounts(f);
+    if (remaining > 0) {
+      totalUnpaidFines += 1;
+      totalUnpaidFineAmount += remaining;
+    }
+    if (f.status === 'paid' && paid > 0) {
+      totalPaidFines += 1;
+    }
+    totalPaidFineAmount += paid;
+  }
 
   const programResults = params.programResults || [];
   const publishedProgramResults = programResults.filter((p) => p.status === 'published');
@@ -462,8 +474,8 @@ export function computeDashboardMetrics(params: {
     totalStudents: students.length,
     totalActiveAccounts,
     unresolvedInquiriesCount: unresolvedInquiries.length,
-    totalUnpaidFines: unpaidFines.length,
-    totalPaidFines: paidFines.length,
+    totalUnpaidFines,
+    totalPaidFines,
     totalUnpaidFineAmount,
     totalPaidFineAmount,
     upcomingProgramsCount: upcomingPrograms.length,
@@ -817,13 +829,14 @@ export function computeFinancialSummary(
   let totalGeneralIncome = 0;
   let monthlyIncome = 0;
 
-  // 1. General income entries (excluding auto-mirrored STUDENT_CONTRIBUTION / DUE_PAYMENT to prevent double counting)
+  // 1. General income entries (excluding auto-mirrored STUDENT_CONTRIBUTION / DUE_PAYMENT / FINE_PAYMENT to prevent double counting)
   for (const inc of incomeList) {
     if (
       inc.sourceType === 'STUDENT_CONTRIBUTION' ||
       inc.sourceType === 'DUE_PAYMENT' ||
       inc.sourceContributionId ||
-      inc.sourceDueId
+      inc.sourceDueId ||
+      inc.sourceFineId
     ) {
       continue;
     }
@@ -891,20 +904,28 @@ export function computeFinancialSummary(
     }
   }
 
-  // 4. Paid Fines vs Unpaid Fines
+  // 4. Paid Fines vs Partial / Unpaid Fines (only paid portion adds to income; remaining stays outstanding)
   let totalFineIncome = 0;
   for (const f of fines) {
     if (f.status === 'cancelled') continue;
-    const amt = Number(f.amount) || 0;
-    if (f.status === 'paid') {
-      totalFineIncome += amt;
-      categoryIncomeMap['Fine Collection'] = (categoryIncomeMap['Fine Collection'] || 0) + amt;
+    const { paid, remaining } = getFineAmounts(f);
+    if (paid > 0) {
+      totalFineIncome += paid;
+      categoryIncomeMap['Fine Collection'] = (categoryIncomeMap['Fine Collection'] || 0) + paid;
       if (f.studentUid) paidStudentUids.add(f.studentUid);
-      if ((f.paidAt || f.issueDate || '').startsWith(referenceMonthPrefix)) {
-        monthlyIncome += amt;
+      if (Array.isArray(f.payments) && f.payments.length > 0) {
+        for (const p of f.payments) {
+          const pDate = p.date || '';
+          if (pDate.startsWith(referenceMonthPrefix)) {
+            monthlyIncome += Number(p.amount) || 0;
+          }
+        }
+      } else if ((f.paidAt || f.issueDate || '').startsWith(referenceMonthPrefix)) {
+        monthlyIncome += paid;
       }
-    } else {
-      totalOutstandingDues += amt;
+    }
+    if (remaining > 0) {
+      totalOutstandingDues += remaining;
       if (f.studentUid) pendingStudentUids.add(f.studentUid);
     }
   }
@@ -997,12 +1018,13 @@ export function getStudentFinancialProfile(
     0
   );
 
-  const finesPaid = fines
-    .filter((f) => f.status === 'paid')
-    .reduce((acc, f) => acc + (Number(f.amount) || 0), 0);
-  const finesUnpaid = fines
-    .filter((f) => f.status !== 'paid')
-    .reduce((acc, f) => acc + (Number(f.amount) || 0), 0);
+  let finesPaid = 0;
+  let finesUnpaid = 0;
+  for (const f of fines) {
+    const { paid, remaining } = getFineAmounts(f);
+    finesPaid += paid;
+    finesUnpaid += remaining;
+  }
 
   const totalAmountDue = duesTotalAssigned + finesPaid + finesUnpaid;
   const totalAmountPaid = contributionTotal + duesTotalPaid + finesPaid;
@@ -1021,6 +1043,7 @@ export function getStudentFinancialProfile(
     remainingBalance,
     totalDuesRemaining: duesRemaining,
     totalDuesPending: duesRemaining,
+    totalFinesAssigned: finesPaid + finesUnpaid,
     totalFinesPaid: finesPaid,
     totalFinesUnpaid: finesUnpaid,
     contributions,
@@ -1028,6 +1051,29 @@ export function getStudentFinancialProfile(
     fines,
     receipts,
   };
+}
+
+export function getFineAmounts(fine: Pick<FineRecord, 'amount' | 'paidAmount' | 'remainingAmount' | 'status'>): {
+  total: number;
+  paid: number;
+  remaining: number;
+} {
+  const total = Math.max(0, Number(fine.amount) || 0);
+  if (fine.status === 'cancelled') {
+    const paidCancelled = Math.min(total, Math.max(0, Number(fine.paidAmount) || 0));
+    return { total, paid: paidCancelled, remaining: 0 };
+  }
+  if (fine.status === 'paid') {
+    return { total, paid: total, remaining: 0 };
+  }
+  const hasExplicitPaid = fine.paidAmount !== undefined && fine.paidAmount !== null;
+  const rawPaid = hasExplicitPaid ? Math.max(0, Number(fine.paidAmount) || 0) : 0;
+  const paid = Math.min(total, rawPaid);
+  const remaining =
+    !hasExplicitPaid && fine.remainingAmount !== undefined && fine.remainingAmount !== null
+      ? Math.max(0, Math.min(total, Number(fine.remainingAmount) || 0))
+      : Math.max(0, Math.round((total - paid) * 100) / 100);
+  return { total, paid, remaining };
 }
 
 export const INDIA_TIME_ZONE = 'Asia/Kolkata';

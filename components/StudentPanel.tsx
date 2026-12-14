@@ -74,16 +74,21 @@ const StudentResultsAndPointsView = dynamic(
   () => import('./StudentResultsAndPointsView').then((m) => m.StudentResultsAndPointsView),
   { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading points...</div> }
 );
+const StudentFinancialStatementView = dynamic(
+  () => import('./UnionFinancialManagement').then((m) => m.StudentFinancialStatementView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading financial statement...</div> }
+);
 import {
   countUnreadNotifications,
   filterVisibleContent,
   formatIndiaDate,
   formatINR,
+  getFineAmounts,
   isNotificationUnreadForUser,
 } from '@/lib/portal-logic';
 import { SelectWithCustom } from './SelectWithCustom';
 import { uploadImageAsset } from '@/lib/supabase-storage';
-import type { PortalDatabaseState, UserProfile } from '@/lib/types';
+import type { FinancialReceiptRecord, PortalDatabaseState, UserProfile } from '@/lib/types';
 
 export type StudentTab =
   | 'dashboard'
@@ -107,7 +112,9 @@ export type StudentTab =
 interface StudentPanelProps {
   currentUser: UserProfile;
   state: PortalDatabaseState;
-  onMutate: (payload: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>;
+  onMutate: (
+    payload: Record<string, unknown>
+  ) => Promise<{ ok: boolean; error?: string; receipt?: FinancialReceiptRecord }>;
   onLogout: () => Promise<void>;
   onSwitchToPublic: () => void;
   onRealtimeSync?: () => void;
@@ -148,16 +155,50 @@ export function StudentPanel({
 
   const unreadNotifCount = countUnreadNotifications(state.notifications, currentUser.uid);
 
-  // Private student fines (Part 9: Student A ONLY sees fines assigned to Student A)
+  // Private student fines & union dues (accounting for partial payments on both pathways)
   const myFines = useMemo(
     () => (state.fines || []).filter((f) => f.studentUid === currentUser.uid),
     [state.fines, currentUser.uid]
   );
-  const myUnpaidFines = myFines.filter((f) => f.status === 'unpaid' || f.status === 'overdue');
-  const myPaidFines = myFines.filter((f) => f.status === 'paid');
-  const myTotalAssignedFine = myFines.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
-  const myTotalPaidFine = myPaidFines.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
-  const myRemainingFine = myUnpaidFines.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+  const myDues = useMemo(
+    () => (state.studentDues || []).filter((d) => d.studentUid === currentUser.uid),
+    [state.studentDues, currentUser.uid]
+  );
+  const myActiveFines = myFines.filter((f) => f.status !== 'cancelled');
+  const myActiveDues = myDues.filter((d) => d.status !== 'cancelled');
+  const myUnpaidFines = myActiveFines.filter((f) => getFineAmounts(f).remaining > 0);
+  const myOpenDues = myActiveDues.filter(
+    (d) =>
+      Math.max(
+        0,
+        Number(d.remainingAmount ?? d.remainingDue ?? d.totalAmount - (d.paidAmount ?? d.amountPaid ?? 0)) || 0
+      ) > 0
+  );
+  const myFinesAssigned = myActiveFines.reduce((sum, f) => sum + getFineAmounts(f).total, 0);
+  const myFinesPaid = myActiveFines.reduce((sum, f) => sum + getFineAmounts(f).paid, 0);
+  const myFinesRemaining = myActiveFines.reduce((sum, f) => sum + getFineAmounts(f).remaining, 0);
+  const myDuesAssigned = myActiveDues.reduce((sum, d) => sum + (Number(d.totalAmount) || 0), 0);
+  const myDuesPaid = myActiveDues.reduce(
+    (sum, d) => sum + (Number(d.paidAmount ?? d.amountPaid) || 0),
+    0
+  );
+  const myDuesRemaining = myActiveDues.reduce(
+    (sum, d) =>
+      sum +
+      Math.max(
+        0,
+        Number(d.remainingAmount ?? d.remainingDue ?? d.totalAmount - (d.paidAmount ?? d.amountPaid ?? 0)) || 0
+      ),
+    0
+  );
+  const myTotalAssignedFine = myFinesAssigned + myDuesAssigned;
+  const myTotalPaidFine = myFinesPaid + myDuesPaid;
+  const myRemainingFine = myFinesRemaining + myDuesRemaining;
+  const myOpenFinesAndDuesCount = myUnpaidFines.length + myOpenDues.length;
+  const hasPersonalDuesOrReceipts =
+    myDues.length > 0 ||
+    (state.studentContributions || []).some((c) => c.studentUid === currentUser.uid) ||
+    (state.financialReceipts || []).some((r) => r.studentUid === currentUser.uid);
 
   const myUnreadChats = (state.chatMessages || []).filter(
     (m) => m.recipientId === currentUser.uid && !m.read
@@ -266,7 +307,7 @@ export function StudentPanel({
     { id: 'myResults', label: 'My Results & Points', icon: Award },
     { id: 'myCertificates', label: 'My Certificates', icon: FileBadge },
     { id: 'financialSummary', label: 'Union Financial Summary', icon: IndianRupee },
-    { id: 'fines', label: 'My Fines', icon: Receipt, badge: myUnpaidFines.length },
+    { id: 'fines', label: 'My Fines', icon: Receipt, badge: myOpenFinesAndDuesCount },
     { id: 'feedback', label: 'Feedback', icon: ThumbsUp },
     { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifCount },
     { id: 'messages', label: 'Messages', icon: MessageSquareCode, badge: myUnreadChats },
@@ -755,9 +796,11 @@ export function StudentPanel({
                     {formatINR(myRemainingFine)}
                   </div>
                   <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1">
-                    {myUnpaidFines.length === 0
+                    {myOpenFinesAndDuesCount === 0
                       ? 'All clear — no pending fines'
-                      : `${myUnpaidFines.length} pending fine record(s)`}
+                      : myTotalPaidFine > 0
+                      ? `${myOpenFinesAndDuesCount} open · Paid ${formatINR(myTotalPaidFine)} of ${formatINR(myTotalAssignedFine)}`
+                      : `${myOpenFinesAndDuesCount} pending fine / due record(s)`}
                   </div>
                 </button>
 
@@ -1362,13 +1405,13 @@ export function StudentPanel({
             </div>
           )}
 
-          {/* 13. MY FINES (Part 9: Strictly Private Student Fine Management) */}
+          {/* 13. MY FINES & UNION DUES (Part 9: Strictly Private Student Fine & Due Management) */}
           {activeTab === 'fines' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5">
                   <span className="text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6]">
-                    Total Assigned Fine
+                    Total Assigned (Fines &amp; Dues)
                   </span>
                   <div className="text-2xl font-extrabold text-[#17221F] dark:text-white tabular-nums mt-1">
                     {formatINR(myTotalAssignedFine)}
@@ -1376,7 +1419,7 @@ export function StudentPanel({
                 </div>
                 <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5">
                   <span className="text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6]">
-                    Paid Fine
+                    Paid So Far
                   </span>
                   <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
                     {formatINR(myTotalPaidFine)}
@@ -1384,7 +1427,7 @@ export function StudentPanel({
                 </div>
                 <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5">
                   <span className="text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6]">
-                    Remaining Fine Balance
+                    Remaining Balance
                   </span>
                   <div className="text-2xl font-extrabold text-rose-700 dark:text-rose-400 tabular-nums mt-1">
                     {formatINR(myRemainingFine)}
@@ -1397,6 +1440,15 @@ export function StudentPanel({
                 fines={myFines}
                 showToast={showToast}
               />
+
+              {hasPersonalDuesOrReceipts && (
+                <div className="pt-2 space-y-3">
+                  <h2 className="text-lg font-serif-display font-bold text-[#0B192C] dark:text-white">
+                    Union Dues, Installments &amp; Official Receipts
+                  </h2>
+                  <StudentFinancialStatementView student={currentUser} state={state} />
+                </div>
+              )}
             </div>
           )}
 

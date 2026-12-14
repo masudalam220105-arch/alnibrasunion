@@ -431,7 +431,7 @@ export async function uploadFileToSupabaseStorage(
       headers,
       body: formData,
     });
-    const data = (await res.json()) as {
+    const data = (await res.json().catch(() => ({ ok: false }))) as {
       ok: boolean;
       error?: string;
       url?: string;
@@ -445,7 +445,7 @@ export async function uploadFileToSupabaseStorage(
     };
 
     if (!res.ok || !data.ok || !data.url) {
-      throw new Error(data.error || 'Server binary validation rejected the file.');
+      throw new Error(data.error || `Server binary validation rejected the file (HTTP ${res.status}).`);
     }
 
     onProgress?.(100);
@@ -477,7 +477,7 @@ export async function uploadFileToSupabaseStorage(
     }),
   });
 
-  const ticketData = (await ticketRes.json()) as {
+  const ticketData = (await ticketRes.json().catch(() => ({ ok: false }))) as {
     ok: boolean;
     error?: string;
     ticketId?: string;
@@ -485,7 +485,7 @@ export async function uploadFileToSupabaseStorage(
   };
 
   if (!ticketRes.ok || !ticketData.ok || !ticketData.ticketId) {
-    throw new Error(ticketData.error || 'Failed to obtain quarantine upload ticket.');
+    throw new Error(ticketData.error || `Failed to obtain quarantine upload ticket (HTTP ${ticketRes.status}).`);
   }
 
   let quarantineBase64: string | undefined;
@@ -512,7 +512,7 @@ export async function uploadFileToSupabaseStorage(
     }),
   });
 
-  const finalizeData = (await finalizeRes.json()) as {
+  const finalizeData = (await finalizeRes.json().catch(() => ({ ok: false }))) as {
     ok: boolean;
     error?: string;
     url?: string;
@@ -526,7 +526,7 @@ export async function uploadFileToSupabaseStorage(
   };
 
   if (!finalizeRes.ok || !finalizeData.ok || !finalizeData.url) {
-    throw new Error(finalizeData.error || 'Quarantine file validation failed.');
+    throw new Error(finalizeData.error || `Quarantine file validation failed (HTTP ${finalizeRes.status}).`);
   }
 
   onProgress?.(100);

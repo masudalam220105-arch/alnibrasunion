@@ -4,10 +4,8 @@ import React, { useMemo, useState } from 'react';
 import {
   IndianRupee,
   Search,
-  Filter,
   Plus,
   Download,
-  Calendar,
   AlertTriangle,
   CheckCircle,
   Clock,
@@ -16,31 +14,44 @@ import {
   Trash2,
   Edit,
   X,
-  Users,
-  ChevronDown,
+  Wallet,
 } from 'lucide-react';
-import type { CustomTypeRecord, FineRecord, FineStatus, UserProfile } from '@/lib/types';
-import { filterFines, formatINR, getIndiaDateISO } from '@/lib/portal-logic';
+import type {
+  BrandingConfig,
+  CustomTypeRecord,
+  FinancialReceiptRecord,
+  FineRecord,
+  FineStatus,
+  PaymentMethodType,
+  UserProfile,
+} from '@/lib/types';
+import { filterFines, formatINR, getFineAmounts, getIndiaDateISO } from '@/lib/portal-logic';
 import { CustomTypeSelector } from './CustomTypeSelector';
 import { DeviceFileUpload, type UploadedFileMeta } from './DeviceFileUpload';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import SelectWithCustom from './SelectWithCustom';
+import { OfficialReceiptModal } from './UnionFinancialManagement';
 
 export interface AdminFineManagementProps {
   fines: FineRecord[];
   users: UserProfile[];
   customTypes: CustomTypeRecord[];
-  onMutate: (payload: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>;
+  branding?: BrandingConfig;
+  onMutate: (
+    payload: Record<string, unknown>
+  ) => Promise<{ ok: boolean; error?: string; receipt?: FinancialReceiptRecord }>;
   showToast: (message: string, type: 'success' | 'error') => void;
   onAddNewCustomType?: (module: string, name: string) => void;
 }
 
 const DEFAULT_FINE_CATEGORIES = ['Library', 'Administrative', 'Academic', 'Disciplinary', 'Equipment', 'Program'];
+const PAYMENT_METHODS: PaymentMethodType[] = ['Cash', 'UPI', 'Bank Transfer', 'Online Payment', 'Other'];
 
 export function AdminFineManagement({
   fines = [],
   users = [],
   customTypes = [],
+  branding,
   onMutate,
   showToast,
   onAddNewCustomType,
@@ -53,11 +64,21 @@ export function AdminFineManagement({
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [selectedStudentFilter, setSelectedStudentFilter] = useState('all');
 
-  // Modal State
+  // Create/Edit Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingFine, setEditingFine] = useState<FineRecord | null>(null);
   const [pendingDeleteFine, setPendingDeleteFine] = useState<FineRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Partial / Full Payment Modal State
+  const [payingFine, setPayingFine] = useState<FineRecord | null>(null);
+  const [paymentAmount, setPaymentAmount] = useState<string>('');
+  const [paymentDate, setPaymentDate] = useState<string>(getIndiaDateISO());
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('Cash');
+  const [paymentReference, setPaymentReference] = useState<string>('');
+  const [paymentRemarks, setPaymentRemarks] = useState<string>('');
+  const [isRecordingPayment, setIsRecordingPayment] = useState(false);
+  const [activeReceipt, setActiveReceipt] = useState<FinancialReceiptRecord | null>(null);
 
   // Form State
   const [recipientMode, setRecipientMode] = useState<'single' | 'multiple' | 'class'>('single');
@@ -86,27 +107,31 @@ export function AdminFineManagement({
     });
   }, [fines, searchQuery, statusFilter, selectedStudentFilter, categoryFilter]);
 
-  // Summary Metrics
+  // Summary Metrics accounting for partial payments accurately
   const stats = useMemo(() => {
     let unpaidTotal = 0;
     let paidTotal = 0;
     let overdueCount = 0;
     let unpaidCount = 0;
+    let partialCount = 0;
     let paidCount = 0;
 
     for (const f of fines) {
-      if (f.status === 'unpaid') {
-        unpaidTotal += f.amount;
-        unpaidCount += 1;
-      } else if (f.status === 'overdue') {
-        unpaidTotal += f.amount;
-        overdueCount += 1;
-      } else if (f.status === 'paid') {
-        paidTotal += f.amount;
+      if (f.status === 'cancelled') continue;
+      const { paid, remaining } = getFineAmounts(f);
+      unpaidTotal += remaining;
+      paidTotal += paid;
+      if (f.status === 'paid' || remaining === 0) {
         paidCount += 1;
+      } else if (f.status === 'partial' || paid > 0) {
+        partialCount += 1;
+      } else if (f.status === 'overdue') {
+        overdueCount += 1;
+      } else {
+        unpaidCount += 1;
       }
     }
-    return { unpaidTotal, paidTotal, overdueCount, unpaidCount, paidCount };
+    return { unpaidTotal, paidTotal, overdueCount, unpaidCount, partialCount, paidCount };
   }, [fines]);
 
   const openCreateModal = () => {
@@ -146,6 +171,16 @@ export function AdminFineManagement({
     setShowModal(true);
   };
 
+  const openPaymentModal = (fine: FineRecord) => {
+    const { remaining } = getFineAmounts(fine);
+    setPayingFine(fine);
+    setPaymentAmount(String(remaining));
+    setPaymentDate(getIndiaDateISO());
+    setPaymentMethod('Cash');
+    setPaymentReference('');
+    setPaymentRemarks('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fineForm.title.trim()) {
@@ -172,7 +207,6 @@ export function AdminFineManagement({
       return;
     }
 
-    // Determine target students
     let targetStudents: UserProfile[] = [];
     if (recipientMode === 'single') {
       const found = students.find((s) => s.uid === singleStudentUid);
@@ -202,6 +236,49 @@ export function AdminFineManagement({
       setShowModal(false);
     } else {
       showToast(res.error || 'Failed to issue fine.', 'error');
+    }
+  };
+
+  const handleRecordPaymentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!payingFine) return;
+
+    const { remaining } = getFineAmounts(payingFine);
+    const amountVal = Number(paymentAmount);
+    if (!Number.isFinite(amountVal) || amountVal <= 0 || amountVal > remaining + 0.001) {
+      showToast(`Enter an amount between ₹1 and ${formatINR(remaining)}.`, 'error');
+      return;
+    }
+
+    setIsRecordingPayment(true);
+    try {
+      const res = await onMutate({
+        action: 'RECORD_FINE_PAYMENT',
+        fineId: payingFine.id,
+        amount: amountVal,
+        date: paymentDate,
+        paymentMethod,
+        referenceNumber: paymentReference.trim() || undefined,
+        remarks: paymentRemarks.trim() || undefined,
+      });
+      if (res.ok) {
+        const paidNow = Math.min(remaining, Math.round(amountVal * 100) / 100);
+        const leftAfter = Math.max(0, Math.round((remaining - paidNow) * 100) / 100);
+        showToast(
+          leftAfter === 0
+            ? `Recorded ${formatINR(paidNow)} — fine settled in full.`
+            : `Recorded ${formatINR(paidNow)} partial payment · ${formatINR(leftAfter)} remaining.`,
+          'success'
+        );
+        setPayingFine(null);
+        if (res.receipt) {
+          setActiveReceipt(res.receipt);
+        }
+      } else {
+        showToast(res.error || 'Failed to record fine payment.', 'error');
+      }
+    } finally {
+      setIsRecordingPayment(false);
     }
   };
 
@@ -254,26 +331,33 @@ export function AdminFineManagement({
       'Department',
       'Title',
       'Category',
-      'Amount (INR)',
+      'Total Amount (INR)',
+      'Paid Amount (INR)',
+      'Remaining Balance (INR)',
       'Status',
       'Issue Date',
       'Due Date',
       'Settled At',
     ];
 
-    const rows = filtered.map((f) => [
-      f.id,
-      `"${f.studentName.replace(/"/g, '""')}"`,
-      f.studentRoll,
-      `"${f.studentDepartment.replace(/"/g, '""')}"`,
-      `"${f.title.replace(/"/g, '""')}"`,
-      `"${f.category.replace(/"/g, '""')}"`,
-      f.amount,
-      f.status,
-      f.issueDate,
-      f.dueDate,
-      f.paidAt || 'N/A',
-    ]);
+    const rows = filtered.map((f) => {
+      const { total, paid, remaining } = getFineAmounts(f);
+      return [
+        f.id,
+        `"${f.studentName.replace(/"/g, '""')}"`,
+        f.studentRoll,
+        `"${f.studentDepartment.replace(/"/g, '""')}"`,
+        `"${f.title.replace(/"/g, '""')}"`,
+        `"${f.category.replace(/"/g, '""')}"`,
+        total,
+        paid,
+        remaining,
+        f.status,
+        f.issueDate,
+        f.dueDate,
+        f.paidAt || 'N/A',
+      ];
+    });
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -290,6 +374,7 @@ export function AdminFineManagement({
   };
 
   const uniqueDepartments = Array.from(new Set(students.map((s) => s.department)));
+  const activeOutstandingCount = stats.unpaidCount + stats.partialCount + stats.overdueCount;
 
   return (
     <div className="space-y-6">
@@ -300,7 +385,7 @@ export function AdminFineManagement({
             Fine &amp; Dues Management System
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Administer institutional fines, late dues, disciplinary penalties, and receipt issuance
+            Administer institutional fines, partial/full installment payments, and official receipt issuance
           </p>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
@@ -327,26 +412,26 @@ export function AdminFineManagement({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Unpaid Dues</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Remaining Dues</span>
             <AlertTriangle className="w-4 h-4 text-amber-500" />
           </div>
           <p className="text-2xl font-bold text-[#0B192C] font-mono-tabular">
             {formatINR(stats.unpaidTotal)}
             <span className="text-xs font-normal text-slate-400 ml-1.5">
-              ({stats.unpaidCount + stats.overdueCount} notices)
+              ({activeOutstandingCount} open)
             </span>
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Paid Dues</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Collected / Paid</span>
             <CheckCircle className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-bold text-[#0B192C] font-mono-tabular">
+          <p className="text-2xl font-bold text-emerald-700 font-mono-tabular">
             {formatINR(stats.paidTotal)}
             <span className="text-xs font-normal text-slate-400 ml-1.5">
-              ({stats.paidCount} cleared)
+              ({stats.paidCount} full{stats.partialCount > 0 ? `, ${stats.partialCount} partial` : ''})
             </span>
           </p>
         </div>
@@ -393,6 +478,7 @@ export function AdminFineManagement({
             options={[
               { value: 'all', label: 'All Fine Statuses' },
               { value: 'unpaid', label: 'Unpaid' },
+              { value: 'partial', label: 'Partially Paid' },
               { value: 'paid', label: 'Paid' },
               { value: 'overdue', label: 'Overdue' },
               { value: 'cancelled', label: 'Cancelled' },
@@ -451,7 +537,7 @@ export function AdminFineManagement({
                   <th className="py-3 px-4">Student Scholar</th>
                   <th className="py-3 px-4">Fine Title &amp; Details</th>
                   <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Amount</th>
+                  <th className="py-3 px-4">Amount &amp; Balance</th>
                   <th className="py-3 px-4">Due Date</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
@@ -459,6 +545,8 @@ export function AdminFineManagement({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((fine) => {
+                  const { total, paid, remaining } = getFineAmounts(fine);
+                  const canPay = fine.status !== 'cancelled' && remaining > 0;
                   return (
                     <tr key={fine.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-3.5 px-4">
@@ -471,6 +559,11 @@ export function AdminFineManagement({
                       <td className="py-3.5 px-4 max-w-xs">
                         <p className="font-medium text-slate-900">{fine.title}</p>
                         <p className="text-[11px] text-slate-500 truncate">{fine.description}</p>
+                        {fine.payments && fine.payments.length > 0 && (
+                          <p className="text-[10px] text-blue-700 font-medium mt-0.5">
+                            {fine.payments.length} payment installment(s) recorded
+                          </p>
+                        )}
                         {fine.documentUrl && (
                           <a
                             href={fine.documentUrl}
@@ -486,8 +579,18 @@ export function AdminFineManagement({
 
                       <td className="py-3.5 px-4 font-medium text-slate-700">{fine.category}</td>
 
-                      <td className="py-3.5 px-4 font-bold text-[#0B192C] font-mono-tabular">
-                        {formatINR(fine.amount)}
+                      <td className="py-3.5 px-4 font-mono-tabular whitespace-nowrap">
+                        <div className="font-bold text-[#0B192C]">{formatINR(total)}</div>
+                        {(paid > 0 || fine.status === 'partial') && fine.status !== 'cancelled' && (
+                          <div className="text-[11px] space-y-0.5 mt-0.5">
+                            <div className="text-emerald-700 font-semibold">
+                              Paid: {formatINR(paid)}
+                            </div>
+                            <div className={remaining > 0 ? 'text-rose-700 font-semibold' : 'text-slate-400'}>
+                              Left: {formatINR(remaining)}
+                            </div>
+                          </div>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4 font-mono-tabular text-slate-600">
@@ -500,6 +603,8 @@ export function AdminFineManagement({
                           className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
                             fine.status === 'paid'
                               ? 'bg-emerald-100 text-emerald-800'
+                              : fine.status === 'partial'
+                              ? 'bg-blue-100 text-blue-800'
                               : fine.status === 'overdue'
                               ? 'bg-red-100 text-red-800'
                               : fine.status === 'cancelled'
@@ -507,57 +612,85 @@ export function AdminFineManagement({
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {fine.status}
+                          {fine.status === 'partial' ? 'partial' : fine.status}
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
-                        {fine.status !== 'paid' && (
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          {canPay && (
+                            <button
+                              type="button"
+                              onClick={() => openPaymentModal(fine)}
+                              title="Record Partial or Full Payment"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold bg-[#0B192C] text-[#C5A059] hover:bg-[#162944] rounded-md cursor-pointer transition-colors"
+                            >
+                              <Wallet className="w-3 h-3" />
+                              Record Payment
+                            </button>
+                          )}
+                          {canPay && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onMutate({
+                                  action: 'RECORD_FINE_PAYMENT',
+                                  fineId: fine.id,
+                                  amount: remaining,
+                                  date: getIndiaDateISO(),
+                                  paymentMethod: 'Cash',
+                                  remarks: 'Full settlement via quick-settle action',
+                                }).then((r) => {
+                                  if (r.ok) {
+                                    showToast(`Settled ${formatINR(remaining)} in full.`, 'success');
+                                  } else {
+                                    showToast(r.error || 'Failed to settle fine.', 'error');
+                                  }
+                                })
+                              }
+                              title="Settle Full Remaining Balance"
+                              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
+                            >
+                              <CheckCircle className="w-4 h-4" />
+                            </button>
+                          )}
+                          {fine.status === 'paid' && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateStatus(fine, 'unpaid')}
+                              title="Reset to Unpaid"
+                              className="p-1 text-amber-600 hover:bg-amber-50 rounded cursor-pointer"
+                            >
+                              <Clock className="w-4 h-4" />
+                            </button>
+                          )}
+                          {fine.status !== 'cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateStatus(fine, 'cancelled')}
+                              title="Cancel Fine"
+                              className="p-1 text-slate-500 hover:bg-slate-100 rounded cursor-pointer"
+                            >
+                              <Ban className="w-4 h-4" />
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => handleUpdateStatus(fine, 'paid')}
-                            title="Mark as Paid"
-                            className="p-1 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
+                            onClick={() => openEditModal(fine)}
+                            title="Edit Fine"
+                            className="p-1 text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
                           >
-                            <CheckCircle className="w-4 h-4" />
+                            <Edit className="w-4 h-4" />
                           </button>
-                        )}
-                        {fine.status === 'paid' && (
                           <button
                             type="button"
-                            onClick={() => handleUpdateStatus(fine, 'unpaid')}
-                            title="Mark as Unpaid"
-                            className="p-1 text-amber-600 hover:bg-amber-50 rounded cursor-pointer"
+                            onClick={() => handleDelete(fine)}
+                            title="Delete Fine"
+                            className="p-1 text-red-500 hover:bg-red-50 rounded cursor-pointer"
                           >
-                            <Clock className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
-                        )}
-                        {fine.status !== 'cancelled' && (
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateStatus(fine, 'cancelled')}
-                            title="Cancel Fine"
-                            className="p-1 text-slate-500 hover:bg-slate-100 rounded cursor-pointer"
-                          >
-                            <Ban className="w-4 h-4" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(fine)}
-                          title="Edit Fine"
-                          className="p-1 text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(fine)}
-                          title="Delete Fine"
-                          className="p-1 text-red-500 hover:bg-red-50 rounded cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -567,6 +700,183 @@ export function AdminFineManagement({
           </div>
         )}
       </div>
+
+      {/* Record Partial / Full Payment Modal */}
+      {payingFine && (() => {
+        const { total, paid, remaining } = getFineAmounts(payingFine);
+        const halfAmount = Math.max(1, Math.round((remaining / 2) * 100) / 100);
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/75 backdrop-blur-xs p-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden my-8">
+              <div className="bg-[#0B192C] px-6 py-4 text-white flex items-center justify-between border-b border-[#C5A059]/30">
+                <div className="flex items-center gap-2">
+                  <Wallet className="w-5 h-5 text-[#C5A059]" />
+                  <h3 className="font-serif-display font-bold text-lg text-white">
+                    Record Fine Payment (Partial or Full)
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPayingFine(null)}
+                  className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleRecordPaymentSubmit} className="p-6 space-y-4 text-xs">
+                <div className="bg-[#FAF9F5] border border-slate-200 rounded-lg p-3.5 space-y-1.5">
+                  <div className="font-bold text-[#0B192C] text-sm">{payingFine.title}</div>
+                  <div className="text-slate-600">
+                    Student: <span className="font-semibold text-slate-900">{payingFine.studentName}</span> ({payingFine.studentRoll})
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 font-mono-tabular">
+                    <div>
+                      <span className="block text-[10px] uppercase text-slate-500">Total Fine</span>
+                      <span className="font-bold text-[#0B192C]">{formatINR(total)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase text-slate-500">Already Paid</span>
+                      <span className="font-bold text-emerald-700">{formatINR(paid)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase text-slate-500">Remaining</span>
+                      <span className="font-bold text-rose-700">{formatINR(remaining)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label htmlFor="fine-payment-amount" className="font-semibold text-slate-700">
+                      Payment Amount Received (₹ INR)
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      {remaining > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setPaymentAmount(String(halfAmount))}
+                          className="px-2 py-0.5 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        >
+                          50% ({formatINR(halfAmount)})
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPaymentAmount(String(remaining))}
+                        className="px-2 py-0.5 rounded border border-[#C5A059] bg-[#C5A059]/15 text-[10px] font-semibold text-[#0B192C] hover:bg-[#C5A059]/30 cursor-pointer"
+                      >
+                        Full ({formatINR(remaining)})
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    id="fine-payment-amount"
+                    type="number"
+                    min="0.01"
+                    max={remaining}
+                    step="any"
+                    value={paymentAmount}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                    className="w-full px-3.5 py-2 text-sm font-bold bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular focus:outline-none focus:border-[#0B192C]"
+                    required
+                  />
+                  {Number(paymentAmount) > 0 && Number(paymentAmount) <= remaining && (
+                    <p className="text-[11px] text-slate-500 mt-1 font-mono-tabular">
+                      Balance after this payment:{' '}
+                      <span className="font-bold text-[#0B192C]">
+                        {formatINR(Math.max(0, Math.round((remaining - Number(paymentAmount)) * 100) / 100))}
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="fine-payment-date" className="block font-semibold text-slate-700 mb-1">
+                      Payment Date
+                    </label>
+                    <input
+                      id="fine-payment-date"
+                      type="date"
+                      value={paymentDate}
+                      onChange={(e) => setPaymentDate(e.target.value)}
+                      className="w-full px-3 py-2 bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="fine-payment-method" className="block font-semibold text-slate-700 mb-1">
+                      Payment Method
+                    </label>
+                    <select
+                      id="fine-payment-method"
+                      value={paymentMethod}
+                      onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodType)}
+                      className="w-full px-3 py-2 bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    >
+                      {PAYMENT_METHODS.map((pm) => (
+                        <option key={pm} value={pm}>
+                          {pm}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="fine-payment-ref" className="block font-semibold text-slate-700 mb-1">
+                    Reference / Transaction ID (Optional)
+                  </label>
+                  <input
+                    id="fine-payment-ref"
+                    type="text"
+                    value={paymentReference}
+                    onChange={(e) => setPaymentReference(e.target.value)}
+                    placeholder="Auto-generated if left blank"
+                    className="w-full px-3 py-2 bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="fine-payment-remarks" className="block font-semibold text-slate-700 mb-1">
+                    Remarks (Optional)
+                  </label>
+                  <input
+                    id="fine-payment-remarks"
+                    type="text"
+                    value={paymentRemarks}
+                    onChange={(e) => setPaymentRemarks(e.target.value)}
+                    placeholder="e.g. Paid ₹10 cash first installment"
+                    className="w-full px-3 py-2 bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setPayingFine(null)}
+                    className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isRecordingPayment}
+                    className="px-5 py-2 bg-[#0B192C] text-white font-semibold rounded-lg hover:bg-[#162944] disabled:opacity-60 cursor-pointer"
+                  >
+                    {isRecordingPayment ? 'Saving Payment...' : 'Save Payment & Issue Receipt'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Create / Edit Fine Modal */}
       {showModal && (
@@ -762,7 +1072,7 @@ export function AdminFineManagement({
                   <input
                     type="number"
                     min="1"
-                    step="1"
+                    step="any"
                     value={fineForm.amount}
                     onChange={(e) =>
                       setFineForm({ ...fineForm, amount: parseFloat(e.target.value) || 0 })
@@ -813,6 +1123,7 @@ export function AdminFineManagement({
                     onChange={(val) => setFineForm({ ...fineForm, status: val as FineStatus })}
                     options={[
                       { value: 'unpaid', label: 'Unpaid' },
+                      { value: 'partial', label: 'Partially Paid' },
                       { value: 'paid', label: 'Paid' },
                       { value: 'overdue', label: 'Overdue' },
                       { value: 'cancelled', label: 'Cancelled' },
@@ -868,6 +1179,12 @@ export function AdminFineManagement({
           </div>
         </div>
       )}
+
+      <OfficialReceiptModal
+        receipt={activeReceipt}
+        branding={branding}
+        onClose={() => setActiveReceipt(null)}
+      />
 
       <ConfirmDeleteModal
         open={Boolean(pendingDeleteFine)}
