@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { recomputeStudentPointSummaries } from './portal-logic';
+import { computeFinancialSummary, recomputeStudentPointSummaries } from './portal-logic';
 import {
   getInitialBranding,
   getInitialCertificateSettings,
@@ -774,7 +774,10 @@ export function scopeStateForActor(
   actor?: UserProfile | null
 ): PortalDatabaseState {
   if (actor && actor.role === 'admin') {
-    return state;
+    return {
+      ...state,
+      unionFinancialSummary: computeFinancialSummary(state),
+    };
   }
 
   if (actor && actor.role === 'teacher') {
@@ -809,7 +812,7 @@ export function scopeStateForActor(
   }
 
   if (actor && actor.role === 'student') {
-    const finEnabled = Boolean(state.settings?.enableStudentFinancialStatement);
+    const finEnabled = state.settings?.enableStudentFinancialStatement !== false;
     return {
       ...state,
       users: (state.users || [])
@@ -857,7 +860,8 @@ export function scopeStateForActor(
       financialReceipts: (state.financialReceipts || []).filter(
         (r) => r.studentUid === actor.uid
       ),
-      financialAuditLogs: [],
+      financialAuditLogs: finEnabled ? state.financialAuditLogs || [] : [],
+      unionFinancialSummary: finEnabled ? computeFinancialSummary(state) : undefined,
     };
   }
 

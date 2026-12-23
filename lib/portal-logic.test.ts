@@ -3370,3 +3370,602 @@ test('Fine Assignment & Partial Payment Suite: â‚¹20 fine assigned to student, â
     if (fs.existsSync(tempStorePath)) fs.unlinkSync(tempStorePath);
   }
 });
+
+test('Refresh Persistence & Zero-Reload Live Sync Suite: signed x-portal-session header auth, localhost/HTTPS cookie flags, SSE named update emission, and live Student view sync', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { NextRequest } = await import('next/server');
+
+  const prevTestStore = process.env.ALNIBRAS_TEST_STORE_PATH;
+  const tempStorePath = path.join(os.tmpdir(), `alnibras_live_sync_test_${Date.now()}.json`);
+  process.env.ALNIBRAS_TEST_STORE_PATH = tempStorePath;
+
+  try {
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    const { subscribePortalUpdates } = await import('./portal-events');
+    const { attachSessionCookies, SESSION_COOKIE_NAME } = await import('./session-auth');
+    const { GET, POST } = await import('../app/api/portal/route');
+    const { GET: EVENTS_GET } = await import('../app/api/portal/events/route');
+    const { NextResponse } = await import('next/server');
+
+    resetInMemoryServerStoreCache();
+
+    // 1. Admin logs in -> receives both HttpOnly cookie AND signed sessionToken + csrfToken
+    const adminLoginRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', host: 'localhost:3000' },
+        body: JSON.stringify({
+          action: 'LOGIN',
+          username: 'alnibras@admin',
+          password: 'AlNibras@2026',
+        }),
+      })
+    );
+    assert.equal(adminLoginRes.status, 200);
+    const adminSetCookie = (adminLoginRes.headers.get('set-cookie') || '').toLowerCase();
+    // On http://localhost:3000, cookie must NOT require Secure (so HTTP localhost reload always keeps cookie)
+    assert.match(adminSetCookie, /alnibras_session=/);
+    assert.equal(adminSetCookie.includes('samesite=none'), false);
+
+    const adminLoginJson = (await adminLoginRes.json()) as {
+      ok: boolean;
+      sessionToken?: string;
+      csrfToken?: string;
+      version: number;
+      user: { uid: string };
+    };
+    assert.equal(adminLoginJson.ok, true);
+    assert.ok(adminLoginJson.sessionToken);
+    assert.ok(adminLoginJson.csrfToken);
+
+    // 2. HTTPS request receives SameSite=None; Secure cookies
+    const httpsVerify = attachSessionCookies(
+      NextResponse.json({ ok: true }),
+      {
+        sessionRecord: {
+          sessionId: 'sess_https',
+          userUid: 'admin_super',
+          csrfTokenHash: 'abc',
+          ipSubnet: '127.0.0.1',
+          userAgentHash: 'ua',
+          keyId: 'curr',
+          createdAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 60000).toISOString(),
+        },
+        sessionCookieValue: adminLoginJson.sessionToken!,
+        csrfToken: adminLoginJson.csrfToken!,
+      },
+      new NextRequest('https://portal.vercel.app/api/portal', {
+        headers: { 'x-forwarded-proto': 'https', host: 'portal.vercel.app' },
+      })
+    );
+    const httpsCookieHeader = (httpsVerify.headers.get('set-cookie') || '').toLowerCase();
+    assert.match(httpsCookieHeader, /samesite=none/);
+    assert.match(httpsCookieHeader, /secure/);
+
+    // 3. Simulating page refresh WITHOUT cookies (e.g., strict iframe) using signed x-portal-session header restores actor cleanly
+    const refreshNoCookieRes = await GET(
+      new NextRequest('http://localhost:3000/api/portal', {
+        headers: { 'x-portal-session': adminLoginJson.sessionToken! },
+      })
+    );
+    assert.equal(refreshNoCookieRes.status, 200);
+    const refreshNoCookieJson = (await refreshNoCookieRes.json()) as {
+      ok: boolean;
+      user: { uid: string } | null;
+    };
+    assert.equal(refreshNoCookieJson.ok, true);
+    assert.equal(refreshNoCookieJson.user?.uid, 'admin_super');
+
+    // 4. Create student and log in as student using x-portal-session + CSRF
+    const stuCreateRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-portal-session': adminLoginJson.sessionToken!,
+          'x-csrf-token': adminLoginJson.csrfToken!,
+        },
+        body: JSON.stringify({
+          action: 'CREATE_STUDENT',
+          fullName: 'Live Sync Scholar',
+          username: 'livesync.scholar',
+          studentId: 'AN-2026-995',
+          rollNumber: '95',
+          contactPhone: '+91-9000000995',
+          password: 'SyncPassword#1',
+        }),
+      })
+    );
+    assert.equal(stuCreateRes.status, 200);
+
+    const stuLoginRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'LOGIN',
+          username: 'livesync.scholar',
+          password: 'SyncPassword#1',
+        }),
+      })
+    );
+    assert.equal(stuLoginRes.status, 200);
+    const stuLoginJson = (await stuLoginRes.json()) as {
+      ok: boolean;
+      sessionToken: string;
+      csrfToken: string;
+      user: { uid: string };
+      version: number;
+    };
+    assert.ok(stuLoginJson.sessionToken);
+
+    // 5. Subscribe to portal SSE stream and verify named 'ready' & 'update' frames fire on Admin mutation
+    const sseController = new AbortController();
+    const sseRes = await EVENTS_GET(
+      new NextRequest('http://localhost:3000/api/portal/events', { signal: sseController.signal })
+    );
+    assert.equal(sseRes.headers.get('content-type'), 'text/event-stream; charset=utf-8');
+    const reader = sseRes.body!.getReader();
+    const decoder = new TextDecoder();
+    const firstChunk = await reader.read();
+    const readyText = decoder.decode(firstChunk.value);
+    assert.match(readyText, /^event: ready\n/);
+
+    let observedVersion = 0;
+    const unsubBus = subscribePortalUpdates((evt) => {
+      observedVersion = evt.version;
+    });
+
+    // Admin creates a published announcement
+    const annRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-portal-session': adminLoginJson.sessionToken!,
+          'x-csrf-token': adminLoginJson.csrfToken!,
+        },
+        body: JSON.stringify({
+          action: 'SAVE_ANNOUNCEMENT',
+          title: 'Zero Reload Live Broadcast Announcement',
+          content: 'Students logged in see this automatically without page reload.',
+          category: 'Academic',
+          priority: 'urgent',
+          status: 'published',
+        }),
+      })
+    );
+    assert.equal(annRes.status, 200);
+    const annJson = (await annRes.json()) as { version: number };
+    assert.ok(observedVersion >= annJson.version);
+
+    const secondChunk = await reader.read();
+    const updateText = decoder.decode(secondChunk.value);
+    assert.match(updateText, /event: update\n/);
+    sseController.abort();
+    unsubBus();
+
+    // 6. Student version check + silent background fetch receives new announcement while staying authenticated
+    const verRes = await GET(new NextRequest('http://localhost:3000/api/portal?versionOnly=1'));
+    const verJson = (await verRes.json()) as { ok: boolean; version: number };
+    assert.ok(verJson.version > stuLoginJson.version);
+
+    const studentRefreshRes = await GET(
+      new NextRequest('http://localhost:3000/api/portal?fresh=1', {
+        headers: {
+          cookie: `${SESSION_COOKIE_NAME}=${stuLoginJson.sessionToken}`,
+        },
+      })
+    );
+    const studentRefreshJson = (await studentRefreshRes.json()) as {
+      ok: boolean;
+      user: { uid: string } | null;
+      state: { announcements: Array<{ title: string }> };
+    };
+    assert.equal(studentRefreshJson.ok, true);
+    assert.equal(studentRefreshJson.user?.uid, stuLoginJson.user.uid);
+    assert.ok(
+      studentRefreshJson.state.announcements.some(
+        (a) => a.title === 'Zero Reload Live Broadcast Announcement'
+      )
+    );
+
+    // 7. Explicit logout revokes session cleanly (both header & cookie)
+    const logoutRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-portal-session': stuLoginJson.sessionToken,
+          'x-csrf-token': stuLoginJson.csrfToken,
+        },
+        body: JSON.stringify({ action: 'LOGOUT' }),
+      })
+    );
+    assert.equal(logoutRes.status, 200);
+
+    const afterLogoutRes = await GET(
+      new NextRequest('http://localhost:3000/api/portal', {
+        headers: { 'x-portal-session': stuLoginJson.sessionToken },
+      })
+    );
+    const afterLogoutJson = (await afterLogoutRes.json()) as { user: { uid: string } | null };
+    assert.equal(afterLogoutJson.user, null);
+  } finally {
+    if (prevTestStore === undefined) {
+      delete process.env.ALNIBRAS_TEST_STORE_PATH;
+    } else {
+      process.env.ALNIBRAS_TEST_STORE_PATH = prevTestStore;
+    }
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    resetInMemoryServerStoreCache();
+    if (fs.existsSync(tempStorePath)) fs.unlinkSync(tempStorePath);
+  }
+});
+
+test('Post-Publish Financial Editing, Batch Multi-Select Collection, Validation & Student Treasury Transparency Suite', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { NextRequest } = await import('next/server');
+
+  const prevTestStore = process.env.ALNIBRAS_TEST_STORE_PATH;
+  const tempStorePath = path.join(os.tmpdir(), `alnibras_fin_edit_test_${Date.now()}.json`);
+  process.env.ALNIBRAS_TEST_STORE_PATH = tempStorePath;
+
+  try {
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    const { GET, POST } = await import('../app/api/portal/route');
+
+    resetInMemoryServerStoreCache();
+
+    // 1. Admin Login
+    const adminLoginRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', host: 'localhost:3000' },
+        body: JSON.stringify({
+          action: 'LOGIN',
+          username: 'alnibras@admin',
+          password: 'AlNibras@2026',
+        }),
+      })
+    );
+    const adminAuth = (await adminLoginRes.json()) as {
+      ok: boolean;
+      sessionToken: string;
+      csrfToken: string;
+    };
+    assert.equal(adminAuth.ok, true);
+
+    const adminPost = (payload: Record<string, unknown>) =>
+      POST(
+        new NextRequest('http://localhost:3000/api/portal', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-portal-session': adminAuth.sessionToken,
+            'x-csrf-token': adminAuth.csrfToken,
+          },
+          body: JSON.stringify(payload),
+        })
+      );
+
+    // 2. Create two students for batch contribution / due testing & scoping verification
+    const s1Create = await adminPost({
+      action: 'CREATE_STUDENT',
+      fullName: 'Fin Test Student One',
+      username: 'fin.s1',
+      studentId: 'AN-2026-991',
+      rollNumber: '91',
+      contactPhone: '+91-9000000991',
+      password: 'FinPassword#1',
+    });
+    const s1Json = (await s1Create.json()) as { ok: boolean; user?: { uid: string }; state: { users: UserProfile[] } };
+    assert.equal(s1Json.ok, true);
+    const s1Uid = s1Json.state.users.find((u) => u.username === 'fin.s1')!.uid;
+
+    const s2Create = await adminPost({
+      action: 'CREATE_STUDENT',
+      fullName: 'Fin Test Student Two',
+      username: 'fin.s2',
+      studentId: 'AN-2026-992',
+      rollNumber: '92',
+      contactPhone: '+91-9000000992',
+      password: 'FinPassword#2',
+    });
+    const s2Json = (await s2Create.json()) as { ok: boolean; state: { users: UserProfile[] } };
+    assert.equal(s2Json.ok, true);
+    const s2Uid = s2Json.state.users.find((u) => u.username === 'fin.s2')!.uid;
+
+    // 3. Create Income & edit it post-publish
+    const incCreateRes = await adminPost({
+      action: 'SAVE_INCOME',
+      title: 'Annual Grant Alpha',
+      category: 'Donation',
+      amount: 1000,
+      date: '2026-10-01',
+      receivedFrom: 'Alumni Trust',
+      paymentMethod: 'UPI',
+    });
+    const incCreateJson = (await incCreateRes.json()) as {
+      ok: boolean;
+      state: {
+        income: Array<{ id: string; title: string; amount: number }>;
+        unionFinancialSummary?: { totalIncome: number };
+      };
+    };
+    assert.equal(incCreateJson.ok, true);
+    const incId = incCreateJson.state.income.find((i) => i.title === 'Annual Grant Alpha')!.id;
+
+    const incEditRes = await adminPost({
+      action: 'SAVE_INCOME',
+      id: incId,
+      title: 'Annual Grant Alpha Revised',
+      category: 'Donation',
+      amount: 1500,
+      date: '2026-10-02',
+      receivedFrom: 'Alumni Trust',
+      paymentMethod: 'Bank Transfer',
+    });
+    const incEditJson = (await incEditRes.json()) as {
+      ok: boolean;
+      state: {
+        income: Array<{ id: string; title: string; amount: number }>;
+        financialAuditLogs: Array<{ action: string; targetId?: string }>;
+      };
+    };
+    assert.equal(incEditJson.ok, true);
+    const editedInc = incEditJson.state.income.find((i) => i.id === incId)!;
+    assert.equal(editedInc.title, 'Annual Grant Alpha Revised');
+    assert.equal(editedInc.amount, 1500);
+    assert.ok(
+      incEditJson.state.financialAuditLogs.some(
+        (l) => l.action === 'INCOME_UPDATED' && l.targetId === incId
+      )
+    );
+
+    // 4. Create Expense & edit it post-publish
+    const expCreateRes = await adminPost({
+      action: 'SAVE_EXPENSE',
+      title: 'Stage Lighting',
+      category: 'Event Expense',
+      amount: 300,
+      date: '2026-10-02',
+      paidTo: 'Bright Lights',
+      paymentMethod: 'Cash',
+    });
+    const expCreateJson = (await expCreateRes.json()) as {
+      ok: boolean;
+      state: { expenses: Array<{ id: string; title: string; amount: number }> };
+    };
+    assert.equal(expCreateJson.ok, true);
+    const expId = expCreateJson.state.expenses.find((e) => e.title === 'Stage Lighting')!.id;
+
+    const expEditRes = await adminPost({
+      action: 'SAVE_EXPENSE',
+      id: expId,
+      title: 'Stage Lighting & Audio',
+      category: 'Sound System',
+      amount: 450,
+      date: '2026-10-02',
+      paidTo: 'Bright Lights',
+      paymentMethod: 'UPI',
+    });
+    const expEditJson = (await expEditRes.json()) as {
+      ok: boolean;
+      state: {
+        expenses: Array<{ id: string; title: string; amount: number }>;
+        financialAuditLogs: Array<{ action: string; targetId?: string }>;
+      };
+    };
+    assert.equal(expEditJson.ok, true);
+    assert.equal(expEditJson.state.expenses.find((e) => e.id === expId)!.amount, 450);
+    assert.ok(
+      expEditJson.state.financialAuditLogs.some(
+        (l) => l.action === 'EXPENSE_UPDATED' && l.targetId === expId
+      )
+    );
+
+    // 5. Batch multi-student contribution & edit one post-publish (syncing linked income & receipt)
+    const batchContribRes = await adminPost({
+      action: 'SAVE_STUDENT_CONTRIBUTION',
+      targetStudentUids: [s1Uid, s2Uid],
+      purpose: 'Batch Fest Collection',
+      category: 'Event Fee',
+      amount: 200,
+      date: '2026-10-03',
+      paymentMethod: 'UPI',
+    });
+    const batchContribJson = (await batchContribRes.json()) as {
+      ok: boolean;
+      state: {
+        studentContributions: Array<{ id: string; studentUid: string; purpose: string; amount: number; linkedIncomeId?: string }>;
+      };
+    };
+    assert.equal(batchContribJson.ok, true);
+    const s1Contrib = batchContribJson.state.studentContributions.find(
+      (c) => c.studentUid === s1Uid && c.purpose === 'Batch Fest Collection'
+    )!;
+    const s2Contrib = batchContribJson.state.studentContributions.find(
+      (c) => c.studentUid === s2Uid && c.purpose === 'Batch Fest Collection'
+    )!;
+    assert.ok(s1Contrib && s2Contrib);
+
+    const contribEditRes = await adminPost({
+      action: 'SAVE_STUDENT_CONTRIBUTION',
+      id: s1Contrib.id,
+      studentUid: s1Uid,
+      purpose: 'Batch Fest Collection (Adjusted)',
+      category: 'Event Fee',
+      amount: 250,
+      date: '2026-10-03',
+      paymentMethod: 'Cash',
+    });
+    const contribEditJson = (await contribEditRes.json()) as {
+      ok: boolean;
+      state: {
+        studentContributions: Array<{ id: string; purpose: string; amount: number }>;
+        income: Array<{ id: string; amount: number; sourceContributionId?: string }>;
+        financialAuditLogs: Array<{ action: string; targetId?: string }>;
+      };
+    };
+    assert.equal(contribEditJson.ok, true);
+    assert.equal(
+      contribEditJson.state.studentContributions.find((c) => c.id === s1Contrib.id)!.amount,
+      250
+    );
+    const linkedIncome = contribEditJson.state.income.find(
+      (i) => i.sourceContributionId === s1Contrib.id || i.id === s1Contrib.linkedIncomeId
+    );
+    assert.equal(linkedIncome?.amount, 250);
+    assert.ok(
+      contribEditJson.state.financialAuditLogs.some(
+        (l) => l.action === 'CONTRIBUTION_UPDATED' && l.targetId === s1Contrib.id
+      )
+    );
+
+    // 6. Batch multi-student dues + partial payment + post-publish due editing & validation
+    const batchDueRes = await adminPost({
+      action: 'SAVE_STUDENT_DUE',
+      targetStudentUids: [s1Uid, s2Uid],
+      dueTitle: 'Batch Library Fund',
+      dueCategory: 'Monthly Union Fee',
+      totalAmount: 100,
+      dueDate: '2026-10-15',
+    });
+    const batchDueJson = (await batchDueRes.json()) as {
+      ok: boolean;
+      state: { studentDues: Array<{ id: string; studentUid: string; dueTitle: string; totalAmount: number; remainingAmount?: number; status: string }> };
+    };
+    assert.equal(batchDueJson.ok, true);
+    const s1Due = batchDueJson.state.studentDues.find(
+      (d) => d.studentUid === s1Uid && d.dueTitle === 'Batch Library Fund'
+    )!;
+    const s2Due = batchDueJson.state.studentDues.find(
+      (d) => d.studentUid === s2Uid && d.dueTitle === 'Batch Library Fund'
+    )!;
+    assert.ok(s1Due && s2Due);
+
+    // Record partial payment of 60 on s1Due
+    const payRes = await adminPost({
+      action: 'RECORD_DUE_PAYMENT',
+      dueId: s1Due.id,
+      amount: 60,
+      paymentMethod: 'UPI',
+      paymentDate: '2026-10-04',
+    });
+    assert.equal(payRes.status, 200);
+
+    // Attempting to lower totalAmount below paidAmount (60) must be rejected cleanly with 400
+    const badDueEditRes = await adminPost({
+      action: 'SAVE_STUDENT_DUE',
+      id: s1Due.id,
+      dueTitle: 'Batch Library Fund',
+      dueCategory: 'Monthly Union Fee',
+      totalAmount: 40,
+      dueDate: '2026-10-15',
+    });
+    assert.equal(badDueEditRes.status, 400);
+
+    // Raising totalAmount to 120 keeps paid=60 and recalculates remaining=60, status=partial
+    const goodDueEditRes = await adminPost({
+      action: 'SAVE_STUDENT_DUE',
+      id: s1Due.id,
+      dueTitle: 'Batch Library Fund Revised',
+      dueCategory: 'Monthly Union Fee',
+      totalAmount: 120,
+      dueDate: '2026-10-20',
+    });
+    const goodDueEditJson = (await goodDueEditRes.json()) as {
+      ok: boolean;
+      state: {
+        studentDues: Array<{ id: string; dueTitle: string; totalAmount: number; paidAmount?: number; remainingAmount?: number; status: string }>;
+        unionFinancialSummary?: {
+          totalIncome: number;
+          totalExpenses: number;
+          currentUnionBalance: number;
+          totalOutstandingDues: number;
+        };
+        financialAuditLogs: Array<{ action: string; targetId?: string }>;
+      };
+    };
+    assert.equal(goodDueEditJson.ok, true);
+    const updatedS1Due = goodDueEditJson.state.studentDues.find((d) => d.id === s1Due.id)!;
+    assert.equal(updatedS1Due.dueTitle, 'Batch Library Fund Revised');
+    assert.equal(updatedS1Due.totalAmount, 120);
+    assert.equal(updatedS1Due.paidAmount, 60);
+    assert.equal(updatedS1Due.remainingAmount, 60);
+    assert.equal(updatedS1Due.status, 'partial');
+    assert.ok(
+      goodDueEditJson.state.financialAuditLogs.some(
+        (l) => l.action === 'DUE_UPDATED' && l.targetId === s1Due.id
+      )
+    );
+
+    // 7. Student login sees full unionFinancialSummary + financialAuditLogs + income/expenses,
+    // while keeping s2's private dues/contributions filtered out
+    const s1LoginRes = await POST(
+      new NextRequest('http://localhost:3000/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'LOGIN', username: 'fin.s1', password: 'FinPassword#1' }),
+      })
+    );
+    const s1LoginJson = (await s1LoginRes.json()) as { ok: boolean; sessionToken: string };
+    assert.equal(s1LoginJson.ok, true);
+
+    const s1StateRes = await GET(
+      new NextRequest('http://localhost:3000/api/portal?fresh=1', {
+        headers: { 'x-portal-session': s1LoginJson.sessionToken },
+      })
+    );
+    const s1StateJson = (await s1StateRes.json()) as {
+      ok: boolean;
+      state: {
+        studentDues: Array<{ studentUid: string }>;
+        studentContributions: Array<{ studentUid: string }>;
+        financialAuditLogs: Array<{ action: string }>;
+        unionFinancialSummary?: {
+          totalIncome: number;
+          totalExpenses: number;
+          currentUnionBalance: number;
+          totalOutstandingDues: number;
+        };
+      };
+    };
+    assert.equal(s1StateJson.ok, true);
+    assert.ok(s1StateJson.state.unionFinancialSummary);
+    assert.equal(
+      s1StateJson.state.unionFinancialSummary!.totalIncome,
+      goodDueEditJson.state.unionFinancialSummary!.totalIncome
+    );
+    assert.equal(
+      s1StateJson.state.unionFinancialSummary!.totalOutstandingDues,
+      goodDueEditJson.state.unionFinancialSummary!.totalOutstandingDues
+    );
+    assert.ok(s1StateJson.state.financialAuditLogs.some((l) => l.action === 'INCOME_UPDATED'));
+    assert.ok(s1StateJson.state.financialAuditLogs.some((l) => l.action === 'DUE_UPDATED'));
+    assert.equal(
+      s1StateJson.state.studentDues.every((d) => d.studentUid === s1Uid),
+      true
+    );
+    assert.equal(
+      s1StateJson.state.studentContributions.every((c) => c.studentUid === s1Uid),
+      true
+    );
+  } finally {
+    if (prevTestStore === undefined) {
+      delete process.env.ALNIBRAS_TEST_STORE_PATH;
+    } else {
+      process.env.ALNIBRAS_TEST_STORE_PATH = prevTestStore;
+    }
+    const { resetInMemoryServerStoreCache } = await import('./server-db');
+    resetInMemoryServerStoreCache();
+    if (fs.existsSync(tempStorePath)) fs.unlinkSync(tempStorePath);
+  }
+});
+

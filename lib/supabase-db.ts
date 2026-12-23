@@ -477,7 +477,6 @@ export function toSnakeCaseRow(
         program_name: String(record.programName || ''),
         program_category: String(record.programCategory || ''),
         program_date: String(record.programDate || getIndiaDateISO()),
-        program_venue: nullableStr(record.programVenue),
         issue_date: String(record.issueDate || record.publicationDate || getIndiaDateISO()),
         publication_date: nullableStr(record.publicationDate),
         student_uid: String(record.studentUid || ''),

@@ -2222,6 +2222,7 @@ export function applyPortalMutation(
       existingIdx >= 0 && state.income[existingIdx].receiptNumber
         ? state.income[existingIdx].receiptNumber!
         : `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
+    const prevInc = existingIdx >= 0 ? state.income[existingIdx] : undefined;
     const recordId = existingIdx >= 0 ? id : makeUniqueId('inc');
 
     const incomeRecord: IncomeRecord = {
@@ -2232,31 +2233,58 @@ export function applyPortalMutation(
       amount,
       date,
       receivedFrom,
-      studentUid: matchedStudent?.uid || studentUid,
-      studentId: matchedStudent?.studentId,
-      studentName: matchedStudent?.fullName,
+      studentUid: matchedStudent?.uid || studentUid || prevInc?.studentUid,
+      studentId: matchedStudent?.studentId || prevInc?.studentId,
+      studentName: matchedStudent?.fullName || prevInc?.studentName,
       paymentMethod,
       referenceNumber,
       description,
       attachmentUrl,
       attachmentName,
+      sourceType: prevInc?.sourceType,
+      sourceContributionId: prevInc?.sourceContributionId,
+      sourceDueId: prevInc?.sourceDueId,
+      sourceFineId: prevInc?.sourceFineId,
       verified: true,
-      createdBy: actor.uid,
-      createdAt: existingIdx >= 0 ? state.income[existingIdx].createdAt : now,
+      createdBy: prevInc?.createdBy || actor.uid,
+      createdAt: prevInc ? prevInc.createdAt : now,
       updatedAt: now,
     };
-    if (existingIdx >= 0) state.income[existingIdx] = incomeRecord;
-    else state.income.unshift(incomeRecord);
+    if (existingIdx >= 0) {
+      state.income[existingIdx] = incomeRecord;
+      if (incomeRecord.sourceContributionId && state.studentContributions) {
+        const contribIdx = state.studentContributions.findIndex(
+          (c) => c.id === incomeRecord.sourceContributionId
+        );
+        if (contribIdx >= 0) {
+          state.studentContributions[contribIdx] = {
+            ...state.studentContributions[contribIdx],
+            amount,
+            date,
+            paymentMethod,
+            referenceNumber,
+            remarks: description || state.studentContributions[contribIdx].remarks,
+            updatedAt: now,
+          };
+        }
+      }
+    } else {
+      state.income.unshift(incomeRecord);
+    }
 
-    const rcpIdx = state.financialReceipts.findIndex((r) => r.sourceRecordId === recordId);
+    const rcpIdx = state.financialReceipts.findIndex(
+      (r) =>
+        r.sourceRecordId === recordId ||
+        (prevInc?.sourceContributionId && r.sourceRecordId === prevInc.sourceContributionId)
+    );
     const receiptObj: FinancialReceiptRecord = {
       id: rcpIdx >= 0 ? state.financialReceipts[rcpIdx].id : makeUniqueId('rcp'),
       receiptNumber,
-      type: 'income',
-      sourceRecordId: recordId,
-      studentUid: matchedStudent?.uid,
-      studentId: matchedStudent?.studentId,
-      studentName: matchedStudent?.fullName,
+      type: rcpIdx >= 0 ? state.financialReceipts[rcpIdx].type : 'income',
+      sourceRecordId: rcpIdx >= 0 ? state.financialReceipts[rcpIdx].sourceRecordId : recordId,
+      studentUid: matchedStudent?.uid || prevInc?.studentUid,
+      studentId: matchedStudent?.studentId || prevInc?.studentId,
+      studentName: matchedStudent?.fullName || prevInc?.studentName,
       payerOrPayeeName: receivedFrom,
       title,
       category,
@@ -2286,8 +2314,8 @@ export function applyPortalMutation(
         id: makeUniqueId('log'),
         actorId: actor.uid,
         actorName: actor.fullName,
-        actionType: 'CONTENT_PUBLICATION',
-        details: `Recorded union income ${formatINR(amount)}: "${title}" (${receiptNumber})`,
+        actionType: existingIdx >= 0 ? 'CONTENT_EDIT' : 'CONTENT_PUBLICATION',
+        details: `${existingIdx >= 0 ? 'Updated' : 'Recorded'} union income ${formatINR(amount)}: "${title}" (${receiptNumber})`,
         targetId: recordId,
         createdAt: now,
       })
@@ -2309,7 +2337,9 @@ export function applyPortalMutation(
         (c) => c.id !== target.sourceContributionId
       );
     }
-    state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== id);
+    state.financialReceipts = (state.financialReceipts || []).filter(
+      (r) => r.sourceRecordId !== id && (!target.sourceContributionId || r.sourceRecordId !== target.sourceContributionId)
+    );
     state.financialAuditLogs = state.financialAuditLogs || [];
     state.financialAuditLogs.unshift({
       id: makeUniqueId('fa'),
@@ -2439,117 +2469,245 @@ export function applyPortalMutation(
     if (!state.income) state.income = [];
     if (!state.financialReceipts) state.financialReceipts = [];
     if (!state.financialAuditLogs) state.financialAuditLogs = [];
+    if (!state.notifications) state.notifications = [];
+    if (!state.activityLogs) state.activityLogs = [];
 
-    const studentUid = String(body.studentUid || '');
-    const student = state.users.find((u) => u.uid === studentUid);
-    if (!student) return { ok: false, statusCode: 400, error: 'Please select a valid student.' };
-
+    const id = String(body.id || '');
     const purpose = sanitizeText(String(body.purpose || ''), 160);
     const category = sanitizeText(String(body.category || 'Union Membership Fee'), 80);
     const amount = Math.max(0, Number(body.amount) || 0);
     const date = String(body.date || getIndiaDateISO());
     const paymentMethod = (body.paymentMethod || 'UPI') as PaymentMethodType;
-    const referenceNumber = sanitizeText(
-      String(body.referenceNumber || `CNT-${Date.now().toString().slice(-6)}`),
-      80
-    );
+    const referenceNumberInput = body.referenceNumber ? sanitizeText(String(body.referenceNumber), 80) : '';
     const remarks = sanitizeText(String(body.remarks || ''), 500);
     if (!purpose || amount <= 0) {
       return { ok: false, statusCode: 400, error: 'Contribution purpose and positive INR amount are required.' };
     }
 
-    const contribId = makeUniqueId('contrib');
-    const incomeId = makeUniqueId('inc');
-    const receiptNumber = `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
+    const existingIdx = id ? state.studentContributions.findIndex((c) => c.id === id) : -1;
+    if (existingIdx >= 0) {
+      const prev = state.studentContributions[existingIdx];
+      const nextStudentUid = body.studentUid ? String(body.studentUid) : prev.studentUid;
+      const student = state.users.find((u) => u.uid === nextStudentUid);
+      if (!student) return { ok: false, statusCode: 400, error: 'Selected student not found.' };
 
-    const contrib: StudentContributionRecord = {
-      id: contribId,
-      receiptNumber,
-      studentUid: student.uid,
-      studentId: student.studentId,
-      studentName: student.fullName,
-      studentClass: student.classInfo || student.department || '11th Batch of DHBC',
-      purpose,
-      category,
-      amount,
-      date,
-      paymentMethod,
-      paymentStatus: 'paid',
-      referenceNumber,
-      remarks,
-      linkedIncomeId: incomeId,
-      createdBy: actor.uid,
-      createdAt: now,
-      updatedAt: now,
-    };
+      const referenceNumber =
+        referenceNumberInput || prev.referenceNumber || `CNT-${Date.now().toString().slice(-6)}`;
+      state.studentContributions[existingIdx] = {
+        ...prev,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        studentClass: student.classInfo || student.department || prev.studentClass || '11th Batch of DHBC',
+        purpose,
+        category,
+        amount,
+        date,
+        paymentMethod,
+        referenceNumber,
+        remarks,
+        updatedAt: now,
+      };
 
-    const linkedIncome: IncomeRecord = {
-      id: incomeId,
-      receiptNumber,
-      title: `${purpose} — ${student.fullName}`,
-      category: 'Student Contribution',
-      amount,
-      date,
-      receivedFrom: `${student.fullName} (${student.studentId})`,
-      studentUid: student.uid,
-      studentId: student.studentId,
-      studentName: student.fullName,
-      paymentMethod,
-      referenceNumber,
-      description: remarks || purpose,
-      sourceContributionId: contribId,
-      verified: true,
-      createdBy: actor.uid,
-      createdAt: now,
-      updatedAt: now,
-    };
+      const incIdx = state.income.findIndex(
+        (inc) => inc.id === prev.linkedIncomeId || inc.sourceContributionId === id
+      );
+      if (incIdx >= 0) {
+        state.income[incIdx] = {
+          ...state.income[incIdx],
+          title: `${purpose} — ${student.fullName}`,
+          category: 'Student Contribution',
+          amount,
+          date,
+          receivedFrom: `${student.fullName} (${student.studentId})`,
+          studentUid: student.uid,
+          studentId: student.studentId,
+          studentName: student.fullName,
+          paymentMethod,
+          referenceNumber,
+          description: remarks || purpose,
+          updatedAt: now,
+        };
+      }
 
-    const receipt: FinancialReceiptRecord = {
-      id: makeUniqueId('rcp'),
-      receiptNumber,
-      type: 'contribution',
-      sourceRecordId: contribId,
-      studentUid: student.uid,
-      studentId: student.studentId,
-      studentName: student.fullName,
-      payerOrPayeeName: student.fullName,
-      title: purpose,
-      category,
-      amount,
-      date,
-      paymentMethod,
-      referenceNumber,
-      remarks,
-      authorizedBy: actor.fullName,
-      createdAt: now,
-    };
+      const rcpIdx = state.financialReceipts.findIndex(
+        (r) => r.sourceRecordId === id || r.receiptNumber === prev.receiptNumber
+      );
+      let updatedReceipt = rcpIdx >= 0 ? state.financialReceipts[rcpIdx] : undefined;
+      if (rcpIdx >= 0) {
+        updatedReceipt = {
+          ...state.financialReceipts[rcpIdx],
+          studentUid: student.uid,
+          studentId: student.studentId,
+          studentName: student.fullName,
+          payerOrPayeeName: student.fullName,
+          title: purpose,
+          category,
+          amount,
+          date,
+          paymentMethod,
+          referenceNumber,
+          remarks,
+          authorizedBy: actor.fullName,
+        };
+        state.financialReceipts[rcpIdx] = updatedReceipt;
+      }
 
-    state.studentContributions.unshift(contrib);
-    state.income.unshift(linkedIncome);
-    state.financialReceipts.unshift(receipt);
-    state.notifications.unshift({
-      id: makeUniqueId('notif'),
-      recipientId: student.uid,
-      title: `Contribution Receipt Issued: ${receiptNumber}`,
-      message: `Received ${formatINR(amount)} for "${purpose}". Official receipt is available in your Financial Statement.`,
-      type: 'announcement',
-      read: false,
-      readByUids: [],
-      relatedId: contribId,
-      createdAt: now,
-      updatedAt: now,
-    });
+      state.financialAuditLogs.unshift({
+        id: makeUniqueId('fa'),
+        action: 'CONTRIBUTION_UPDATED',
+        details: `Updated ${formatINR(amount)} contribution from ${student.fullName} for "${purpose}" (${prev.receiptNumber})`,
+        amount,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        targetId: id,
+        createdAt: now,
+      });
+      state.activityLogs.unshift(
+        createSanitizedActivityLog({
+          id: makeUniqueId('log'),
+          actorId: actor.uid,
+          actorName: actor.fullName,
+          actionType: 'CONTENT_EDIT',
+          details: `Updated student contribution ${formatINR(amount)} from ${student.fullName}: "${purpose}"`,
+          targetId: id,
+          createdAt: now,
+        })
+      );
+      return { ok: true, state, receipt: updatedReceipt };
+    }
+
+    const rawUids =
+      Array.isArray(body.targetStudentUids) && body.targetStudentUids.length > 0
+        ? (body.targetStudentUids as unknown[]).map((u) => String(u || ''))
+        : body.studentUid
+        ? [String(body.studentUid)]
+        : [];
+    const uniqueTargetUids = Array.from(new Set(rawUids.filter(Boolean)));
+    const targetStudents = uniqueTargetUids
+      .map((uid) => state.users.find((u) => u.uid === uid))
+      .filter((u): u is UserProfile => Boolean(u));
+    if (targetStudents.length === 0) {
+      return { ok: false, statusCode: 400, error: 'Please select at least one valid student.' };
+    }
+
+    const createdReceipts: FinancialReceiptRecord[] = [];
+    for (let idx = 0; idx < targetStudents.length; idx++) {
+      const student = targetStudents[idx];
+      const contribId = makeUniqueId('contrib');
+      const incomeId = makeUniqueId('inc');
+      const receiptNumber = `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
+      const referenceNumber = referenceNumberInput || `CNT-${String(Date.now() + idx).slice(-6)}`;
+
+      const contrib: StudentContributionRecord = {
+        id: contribId,
+        receiptNumber,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        studentClass: student.classInfo || student.department || '11th Batch of DHBC',
+        purpose,
+        category,
+        amount,
+        date,
+        paymentMethod,
+        paymentStatus: 'paid',
+        referenceNumber,
+        remarks,
+        linkedIncomeId: incomeId,
+        createdBy: actor.uid,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const linkedIncome: IncomeRecord = {
+        id: incomeId,
+        receiptNumber,
+        title: `${purpose} — ${student.fullName}`,
+        category: 'Student Contribution',
+        amount,
+        date,
+        receivedFrom: `${student.fullName} (${student.studentId})`,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        paymentMethod,
+        referenceNumber,
+        description: remarks || purpose,
+        sourceType: 'STUDENT_CONTRIBUTION',
+        sourceContributionId: contribId,
+        verified: true,
+        createdBy: actor.uid,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const receipt: FinancialReceiptRecord = {
+        id: makeUniqueId('rcp'),
+        receiptNumber,
+        type: 'contribution',
+        sourceRecordId: contribId,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        payerOrPayeeName: student.fullName,
+        title: purpose,
+        category,
+        amount,
+        date,
+        paymentMethod,
+        referenceNumber,
+        remarks,
+        authorizedBy: actor.fullName,
+        createdAt: now,
+      };
+
+      state.studentContributions.unshift(contrib);
+      state.income.unshift(linkedIncome);
+      state.financialReceipts.unshift(receipt);
+      createdReceipts.push(receipt);
+
+      state.notifications.unshift({
+        id: makeUniqueId('notif'),
+        recipientId: student.uid,
+        title: `Contribution Receipt Issued: ${receiptNumber}`,
+        message: `Received ${formatINR(amount)} for "${purpose}". Official receipt is available in your Financial Statement.`,
+        type: 'announcement',
+        read: false,
+        readByUids: [],
+        relatedId: contribId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    const batchDetails =
+      targetStudents.length === 1
+        ? `Recorded ${formatINR(amount)} contribution from ${targetStudents[0].fullName} for "${purpose}" (${createdReceipts[0].receiptNumber})`
+        : `Recorded ${formatINR(amount)} contribution from ${targetStudents.length} students for "${purpose}"`;
+
     state.financialAuditLogs.unshift({
       id: makeUniqueId('fa'),
       action: 'CONTRIBUTION_RECORDED',
-      details: `Recorded ${formatINR(amount)} contribution from ${student.fullName} for "${purpose}" (${receiptNumber})`,
-      amount,
+      details: batchDetails,
+      amount: amount * targetStudents.length,
       actorId: actor.uid,
       actorName: actor.fullName,
-      targetId: contribId,
+      targetId: createdReceipts[0]?.sourceRecordId || 'student_contributions',
       createdAt: now,
     });
-    return { ok: true, state, receipt };
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'CONTENT_PUBLICATION',
+        details: batchDetails,
+        targetId: createdReceipts[0]?.sourceRecordId || 'student_contributions',
+        createdAt: now,
+      })
+    );
+    return { ok: true, state, receipt: createdReceipts[0] };
   }
 
   if (action === 'DELETE_STUDENT_CONTRIBUTION') {
@@ -2565,6 +2723,17 @@ export function applyPortalMutation(
       (inc) => inc.id !== target.linkedIncomeId && inc.sourceContributionId !== id
     );
     state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== id);
+    state.financialAuditLogs = state.financialAuditLogs || [];
+    state.financialAuditLogs.unshift({
+      id: makeUniqueId('fa'),
+      action: 'CONTRIBUTION_DELETED',
+      details: `Deleted ${formatINR(target.amount)} contribution from ${target.studentName} ("${target.purpose}")`,
+      amount: target.amount,
+      actorId: actor.uid,
+      actorName: actor.fullName,
+      targetId: id,
+      createdAt: now,
+    });
     return { ok: true, state };
   }
 
@@ -2574,28 +2743,97 @@ export function applyPortalMutation(
     }
     if (!state.studentDues) state.studentDues = [];
     if (!state.financialAuditLogs) state.financialAuditLogs = [];
+    if (!state.notifications) state.notifications = [];
+    if (!state.activityLogs) state.activityLogs = [];
 
-    const targetStudentUids = Array.isArray(body.targetStudentUids)
-      ? (body.targetStudentUids as string[])
-      : body.studentUid
-      ? [String(body.studentUid)]
-      : [];
+    const id = String(body.id || '');
     const dueTitle = sanitizeText(String(body.dueTitle || ''), 160);
     const dueCategory = sanitizeText(String(body.dueCategory || 'Monthly Union Fee'), 80);
     const totalAmount = Math.max(0, Number(body.totalAmount) || 0);
     const dueDate = String(body.dueDate || getIndiaDateISO());
     const remarks = sanitizeText(String(body.remarks || ''), 500);
-    if (!dueTitle || totalAmount <= 0 || targetStudentUids.length === 0) {
+    if (!dueTitle || totalAmount <= 0) {
       return {
         ok: false,
         statusCode: 400,
-        error: 'Due title, positive INR amount, and at least one student are required.',
+        error: 'Due title and positive INR amount are required.',
       };
     }
 
-    for (const uid of targetStudentUids) {
-      const student = state.users.find((u) => u.uid === uid);
-      if (!student) continue;
+    const existingDueIdx = id ? state.studentDues.findIndex((d) => d.id === id) : -1;
+    if (existingDueIdx >= 0) {
+      const existingDue = state.studentDues[existingDueIdx];
+      const currentPaid = Number(existingDue.paidAmount ?? existingDue.amountPaid) || 0;
+      if (totalAmount < currentPaid) {
+        return {
+          ok: false,
+          statusCode: 400,
+          error: `Updated total amount cannot be less than already paid amount (${formatINR(currentPaid)}).`,
+        };
+      }
+      const remainingAmount = Math.max(0, Math.round((totalAmount - currentPaid) * 100) / 100);
+      const nextStatus: StudentDueRecord['status'] =
+        existingDue.status === 'cancelled' || existingDue.status === 'Cancelled'
+          ? existingDue.status
+          : remainingAmount === 0
+          ? 'paid'
+          : currentPaid > 0
+          ? 'partial'
+          : 'pending';
+
+      state.studentDues[existingDueIdx] = {
+        ...existingDue,
+        dueTitle,
+        dueCategory,
+        totalAmount,
+        remainingAmount,
+        dueDate,
+        remarks,
+        status: nextStatus,
+        updatedAt: now,
+      };
+      state.financialAuditLogs.unshift({
+        id: makeUniqueId('fa'),
+        action: 'DUE_UPDATED',
+        details: `Updated due "${dueTitle}" for ${existingDue.studentName} to ${formatINR(totalAmount)} (Remaining: ${formatINR(remainingAmount)})`,
+        amount: totalAmount,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        targetId: id,
+        createdAt: now,
+      });
+      state.activityLogs.unshift(
+        createSanitizedActivityLog({
+          id: makeUniqueId('log'),
+          actorId: actor.uid,
+          actorName: actor.fullName,
+          actionType: 'CONTENT_EDIT',
+          details: `Updated student due "${dueTitle}" (${formatINR(totalAmount)}) for ${existingDue.studentName}`,
+          targetId: id,
+          createdAt: now,
+        })
+      );
+      return { ok: true, state };
+    }
+
+    const rawDueUids = Array.isArray(body.targetStudentUids)
+      ? (body.targetStudentUids as unknown[]).map((u) => String(u || ''))
+      : body.studentUid
+      ? [String(body.studentUid)]
+      : [];
+    const targetStudentUids = Array.from(new Set(rawDueUids.filter(Boolean)));
+    const targetStudents = targetStudentUids
+      .map((uid) => state.users.find((u) => u.uid === uid))
+      .filter((u): u is UserProfile => Boolean(u));
+    if (targetStudents.length === 0) {
+      return {
+        ok: false,
+        statusCode: 400,
+        error: 'Please select at least one student for this due.',
+      };
+    }
+
+    for (const student of targetStudents) {
       const dueId = makeUniqueId('due');
       const newDue: StudentDueRecord = {
         id: dueId,
@@ -2633,13 +2871,24 @@ export function applyPortalMutation(
     state.financialAuditLogs.unshift({
       id: makeUniqueId('fa'),
       action: 'DUE_ASSIGNED',
-      details: `Assigned due "${dueTitle}" (${formatINR(totalAmount)}) to ${targetStudentUids.length} student(s)`,
+      details: `Assigned due "${dueTitle}" (${formatINR(totalAmount)}) to ${targetStudents.length} student(s)`,
       amount: totalAmount,
       actorId: actor.uid,
       actorName: actor.fullName,
       targetId: 'student_dues',
       createdAt: now,
     });
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'CONTENT_PUBLICATION',
+        details: `Assigned student due "${dueTitle}" (${formatINR(totalAmount)}) to ${targetStudents.length} student(s)`,
+        targetId: 'student_dues',
+        createdAt: now,
+      })
+    );
     return { ok: true, state };
   }
 
@@ -2777,12 +3026,24 @@ export function applyPortalMutation(
     }
     const id = String(body.dueId || body.id || '');
     if (!state.studentDues) state.studentDues = [];
-    if (!state.studentDues.some((d) => d.id === id)) {
+    const target = state.studentDues.find((d) => d.id === id);
+    if (!target) {
       return { ok: false, statusCode: 404, error: 'Student due record not found.' };
     }
     state.studentDues = state.studentDues.filter((d) => d.id !== id);
     state.income = (state.income || []).filter((inc) => inc.sourceDueId !== id);
     state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== id);
+    state.financialAuditLogs = state.financialAuditLogs || [];
+    state.financialAuditLogs.unshift({
+      id: makeUniqueId('fa'),
+      action: 'DUE_DELETED',
+      details: `Deleted student due "${target.dueTitle}" (${formatINR(target.totalAmount)}) for ${target.studentName}`,
+      amount: target.totalAmount,
+      actorId: actor.uid,
+      actorName: actor.fullName,
+      targetId: id,
+      createdAt: now,
+    });
     return { ok: true, state };
   }
 

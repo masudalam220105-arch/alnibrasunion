@@ -35,6 +35,11 @@ export default function nextConfig(phase: string): NextConfig {
         config.watchOptions = {
           ignored: /.*/,
         };
+      } else if (dev) {
+        config.watchOptions = {
+          ...config.watchOptions,
+          ignored: /(node_modules|\.git|\.next|\.next-dev|data|\.playwright-cli|backups)/,
+        };
       }
       return config;
     },

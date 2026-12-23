@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import {
   formatSupabaseUiError,
@@ -68,6 +68,80 @@ interface ToastMessage {
   type: 'success' | 'error';
 }
 
+interface StoredPortalSessionMeta {
+  uid: string;
+  sessionToken?: string;
+  csrfToken?: string;
+  authMode?: 'legacy' | 'supabase';
+}
+
+const PORTAL_SESSION_STORAGE_KEY = 'alnibras_portal_session_v1';
+const LEGACY_UID_STORAGE_KEY = 'alnibras_active_session_uid_v1';
+const PORTAL_VIEW_STORAGE_KEY = 'alnibras_portal_view_active';
+
+function readStoredPortalSession(): StoredPortalSessionMeta | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(PORTAL_SESSION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as StoredPortalSessionMeta;
+      if (parsed && typeof parsed.uid === 'string' && parsed.uid.trim()) {
+        return parsed;
+      }
+    }
+    const uid = window.localStorage.getItem(LEGACY_UID_STORAGE_KEY);
+    if (uid && uid.trim()) {
+      return { uid: uid.trim(), authMode: 'legacy' };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
+
+function writeStoredPortalSession(meta: StoredPortalSessionMeta): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PORTAL_SESSION_STORAGE_KEY, JSON.stringify(meta));
+    window.localStorage.setItem(LEGACY_UID_STORAGE_KEY, meta.uid);
+    window.localStorage.setItem(PORTAL_VIEW_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function clearStoredPortalSession(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(PORTAL_SESSION_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_UID_STORAGE_KEY);
+    window.localStorage.removeItem(PORTAL_VIEW_STORAGE_KEY);
+    window.localStorage.removeItem('alnibras_admin_active_tab_v1');
+    window.localStorage.removeItem('alnibras_student_active_tab_v1');
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const emptySubscribe = () => () => {};
+
+function getHasSavedPortalSnapshot(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const storedMeta = readStoredPortalSession();
+    return (
+      Boolean(storedMeta?.uid) &&
+      window.localStorage.getItem(PORTAL_VIEW_STORAGE_KEY) !== '0'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getServerPortalSnapshot(): boolean {
+  return false;
+}
+
 export default function AlNibrasPortalApp() {
   const [portalState, setPortalState] = useState<PortalDatabaseState>(getInitialPortalState);
   const [publicTotals, setPublicTotals] = useState<{
@@ -84,6 +158,12 @@ export default function AlNibrasPortalApp() {
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null);
   const [authMode, setAuthMode] = useState<'none' | 'supabase' | 'legacy'>('none');
   const [viewMode, setViewMode] = useState<'public' | 'portal'>('public');
+  const hasSavedPortalMeta = useSyncExternalStore(
+    emptySubscribe,
+    getHasSavedPortalSnapshot,
+    getServerPortalSnapshot
+  );
+  const [sessionRestoredDone, setSessionRestoredDone] = useState<boolean>(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -92,8 +172,10 @@ export default function AlNibrasPortalApp() {
   const currentUserUidRef = useRef<string | null>(currentUserUid);
   const viewModeRef = useRef(viewMode);
   const supabaseUserRef = useRef<SupabaseUser | null>(null);
+  const sessionMetaRef = useRef<StoredPortalSessionMeta | null>(null);
   const serverVersionRef = useRef<number>(1);
   const isRefreshingRef = useRef<boolean>(false);
+  const pendingRefreshRef = useRef<boolean>(false);
   const lastLocalMutationAtRef = useRef<number>(0);
 
   useEffect(() => {
@@ -124,6 +206,13 @@ export default function AlNibrasPortalApp() {
 
   const getAuthHeaders = useCallback(async (extra: Record<string, string> = {}) => {
     const headers: Record<string, string> = { ...extra };
+    const storedMeta = sessionMetaRef.current || readStoredPortalSession();
+    if (storedMeta?.sessionToken) {
+      headers['x-portal-session'] = storedMeta.sessionToken;
+    }
+    if (storedMeta?.csrfToken) {
+      headers['x-csrf-token'] = storedMeta.csrfToken;
+    }
     if (supabaseUserRef.current) {
       const token = await getSupabaseAccessToken().catch(() => null);
       if (token) {
@@ -176,10 +265,16 @@ export default function AlNibrasPortalApp() {
             setCurrentUserUid(matched.uid);
             setLegacyUser(null);
             setAuthMode('supabase');
+            writeStoredPortalSession({
+              ...(sessionMetaRef.current || {}),
+              uid: matched.uid,
+              authMode: 'supabase',
+            });
+            sessionMetaRef.current = readStoredPortalSession();
             if (switchToPortalIfMatched) {
               setViewMode('portal');
               try {
-                window.localStorage.setItem('alnibras_portal_view_active', '1');
+                window.localStorage.setItem(PORTAL_VIEW_STORAGE_KEY, '1');
               } catch {
                 // Ignore storage quota error
               }
@@ -199,104 +294,147 @@ export default function AlNibrasPortalApp() {
         }
       } catch (err) {
         console.error('Supabase hydration failed:', err);
+      } finally {
+        setSessionRestoredDone(true);
       }
     },
     [showToast]
   );
 
   const refreshPortalSilently = useCallback(
-    async (forceFullFetch = true, bypassCooldown = false) => {
-      if (isRefreshingRef.current) return;
+    async (forceFullFetch = true, bypassCooldown = false, isFreshSignal = false) => {
+      if (isRefreshingRef.current) {
+        if (forceFullFetch) {
+          pendingRefreshRef.current = true;
+        }
+        return;
+      }
       // Avoid redundant SSE/Realtime echo reloads immediately after this client's own mutation
       if (
         forceFullFetch &&
         !bypassCooldown &&
-        Date.now() - lastLocalMutationAtRef.current < 1800
+        Date.now() - lastLocalMutationAtRef.current < 1200
       ) {
         return;
       }
 
       isRefreshingRef.current = true;
+      let nextForceFull = forceFullFetch;
+      let nextFreshSignal = isFreshSignal;
+
       try {
-        if (!forceFullFetch) {
-          const verRes = await fetch('/api/portal?versionOnly=1', { cache: 'no-store' });
-          if (verRes.ok) {
-            const verData = (await verRes.json()) as { ok?: boolean; version?: number };
-            if (verData.ok && typeof verData.version === 'number') {
-              if (verData.version === serverVersionRef.current) {
-                return;
-              }
-              serverVersionRef.current = verData.version;
-            }
-          }
-        }
+        while (true) {
+          try {
+            let shouldFetchFull = true;
+            let fetchFreshSignal = nextFreshSignal;
 
-        const activeActorUid = currentUserUidRef.current;
-        const actorParam = activeActorUid
-          ? `?actorUid=${encodeURIComponent(activeActorUid)}`
-          : '';
-        const headers = await getAuthHeaders();
-        const res = await fetch(`/api/portal${actorParam}`, {
-          cache: 'no-store',
-          headers,
-        });
-        if (res.ok) {
-          const data = (await res.json()) as {
-            ok?: boolean;
-            version?: number;
-            user?: UserProfile | null;
-            state?: PortalDatabaseState;
-          };
-          if (data.ok && data.state) {
-            // CRITICAL: Never let an unauthenticated/anonymous-scoped server payload overwrite
-            // an actively logged-in user's portalState!
-            if (activeActorUid && !data.user) {
-              return;
-            }
-
-            if (typeof data.version === 'number') {
-              serverVersionRef.current = data.version;
-            }
-            setPortalState(data.state);
-            setPublicTotals(computeTotalsFromState(data.state));
-
-            if (data.user) {
-              if (authModeRef.current === 'legacy') {
-                setLegacyUser(data.user);
-              } else if (authModeRef.current === 'none') {
-                setLegacyUser(data.user);
-                setCurrentUserUid(data.user.uid);
-                setAuthMode('legacy');
-                if (typeof window !== 'undefined') {
-                  try {
-                    if (window.localStorage.getItem('alnibras_portal_view_active') === '1') {
-                      setViewMode('portal');
-                    }
-                  } catch {
-                    // Ignore storage error
+            if (!nextForceFull) {
+              const verRes = await fetch('/api/portal?versionOnly=1', { cache: 'no-store' });
+              if (verRes.ok) {
+                const verData = (await verRes.json()) as { ok?: boolean; version?: number };
+                if (verData.ok && typeof verData.version === 'number') {
+                  if (verData.version === serverVersionRef.current) {
+                    shouldFetchFull = false;
+                  } else {
+                    serverVersionRef.current = verData.version;
+                    fetchFreshSignal = true;
                   }
                 }
               }
             }
+
+            if (shouldFetchFull) {
+              const storedMeta = sessionMetaRef.current || readStoredPortalSession();
+              const activeActorUid = currentUserUidRef.current || storedMeta?.uid || '';
+              const queryParts: string[] = [];
+              if (activeActorUid) {
+                queryParts.push(`actorUid=${encodeURIComponent(activeActorUid)}`);
+              }
+              if (fetchFreshSignal) {
+                queryParts.push('fresh=1');
+              }
+              const querySuffix = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
+
+              const headers = await getAuthHeaders();
+              const res = await fetch(`/api/portal${querySuffix}`, {
+                cache: 'no-store',
+                headers,
+              });
+              if (res.ok) {
+                const data = (await res.json()) as {
+                  ok?: boolean;
+                  version?: number;
+                  user?: UserProfile | null;
+                  state?: PortalDatabaseState;
+                };
+                if (data.ok && data.state) {
+                  // If an active logged-in user is already mounted and server returned no user (e.g. transient miss),
+                  // do not overwrite their authenticated portalState with public-scoped state.
+                  if (!(currentUserUidRef.current && !data.user)) {
+                    if (typeof data.version === 'number') {
+                      serverVersionRef.current = data.version;
+                    }
+                    setPortalState(data.state);
+                    setPublicTotals(computeTotalsFromState(data.state));
+
+                    if (data.user) {
+                      const effectiveAuthMode = storedMeta?.authMode || 'legacy';
+                      if (authModeRef.current === 'legacy') {
+                        setLegacyUser(data.user);
+                      } else if (authModeRef.current === 'none') {
+                        if (effectiveAuthMode === 'legacy' || !supabaseUserRef.current) {
+                          setLegacyUser(data.user);
+                          setAuthMode('legacy');
+                        }
+                        setCurrentUserUid(data.user.uid);
+                      }
+                      if (typeof window !== 'undefined') {
+                        try {
+                          const viewFlag = window.localStorage.getItem(PORTAL_VIEW_STORAGE_KEY);
+                          if (viewFlag !== '0') {
+                            window.localStorage.setItem(PORTAL_VIEW_STORAGE_KEY, '1');
+                            setViewMode('portal');
+                          }
+                        } catch {
+                          // Ignore storage error
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } catch {
+            // Silent background sync — keep current UI state intact
           }
+
+          if (pendingRefreshRef.current) {
+            pendingRefreshRef.current = false;
+            nextForceFull = true;
+            nextFreshSignal = true;
+            continue;
+          }
+          break;
         }
-      } catch {
-        // Silent background sync — keep current UI state intact
       } finally {
         isRefreshingRef.current = false;
+        setSessionRestoredDone(true);
       }
     },
     [computeTotalsFromState, getAuthHeaders]
   );
 
   useEffect(() => {
-    void refreshPortalSilently(true, true);
+    const storedMeta = readStoredPortalSession();
+    sessionMetaRef.current = storedMeta;
+
+    void refreshPortalSilently(true, true, false);
 
     void getCurrentSupabaseSession().then((session) => {
       const user = session?.user ?? null;
       supabaseUserRef.current = user;
       setSupabaseUser(user);
-      if (user && authModeRef.current !== 'legacy') {
+      if (user && storedMeta?.authMode !== 'legacy' && authModeRef.current !== 'legacy') {
         void hydrateFromSupabase(user, true);
       }
     });
@@ -306,7 +444,7 @@ export default function AlNibrasPortalApp() {
       supabaseUserRef.current = nextUser;
       setSupabaseUser(nextUser);
 
-      if (authModeRef.current === 'legacy') {
+      if (authModeRef.current === 'legacy' || sessionMetaRef.current?.authMode === 'legacy') {
         return;
       }
 
@@ -314,47 +452,58 @@ export default function AlNibrasPortalApp() {
         if (!currentUserUidRef.current) {
           void hydrateFromSupabase(nextUser, true);
         } else {
-          void refreshPortalSilently(true, true);
+          void refreshPortalSilently(true, true, true);
         }
       } else if (nextUser && event === 'TOKEN_REFRESHED') {
-        void refreshPortalSilently(true, true);
+        void refreshPortalSilently(true, true, true);
       } else if (!nextUser && event === 'SIGNED_OUT' && authModeRef.current === 'supabase') {
+        clearStoredPortalSession();
+        sessionMetaRef.current = null;
         setCurrentUserUid(null);
         setAuthMode('none');
         setViewMode('public');
-        void refreshPortalSilently(true, true);
+        void refreshPortalSilently(true, true, false);
       }
     });
 
     const unsubRealtime = subscribeToSupabaseRealtime(() => {
-      void refreshPortalSilently(true);
+      void refreshPortalSilently(true, false, true);
     });
 
     // Server-Sent Events (SSE) for zero-reload automatic updates across all clients
     let eventSource: EventSource | null = null;
     if (typeof window !== 'undefined' && 'EventSource' in window) {
       eventSource = new EventSource('/api/portal/events');
-      eventSource.onmessage = (evt) => {
+      const handleSseUpdate = (evt: MessageEvent) => {
         try {
           const parsed = JSON.parse(evt.data) as { type?: string; version?: number };
-          if (parsed.type === 'update') {
-            if (
-              typeof parsed.version === 'number' &&
-              parsed.version === serverVersionRef.current
-            ) {
-              return;
-            }
-            void refreshPortalSilently(true);
-          } else if (parsed.type === 'ready' && typeof parsed.version === 'number') {
-            if (serverVersionRef.current !== 1 && parsed.version !== serverVersionRef.current) {
-              void refreshPortalSilently(true);
+          if (
+            typeof parsed.version === 'number' &&
+            parsed.version === serverVersionRef.current
+          ) {
+            return;
+          }
+          void refreshPortalSilently(true, false, true);
+        } catch {
+          void refreshPortalSilently(true, false, true);
+        }
+      };
+      const handleSseReady = (evt: MessageEvent) => {
+        try {
+          const parsed = JSON.parse(evt.data) as { version?: number };
+          if (typeof parsed.version === 'number') {
+            if (serverVersionRef.current > 1 && parsed.version !== serverVersionRef.current) {
+              void refreshPortalSilently(true, false, true);
             }
             serverVersionRef.current = parsed.version;
           }
         } catch {
-          // Ignore malformed keepalive/event frame
+          // Ignore malformed ready frame
         }
       };
+      eventSource.addEventListener('update', handleSseUpdate);
+      eventSource.addEventListener('ready', handleSseReady);
+      eventSource.onmessage = handleSseUpdate;
     }
 
     // Same-browser cross-tab BroadcastChannel listener
@@ -362,7 +511,7 @@ export default function AlNibrasPortalApp() {
     if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
       tabChannel = new BroadcastChannel('alnibras_portal_tab_sync');
       tabChannel.onmessage = () => {
-        void refreshPortalSilently(true);
+        void refreshPortalSilently(true, false, true);
       };
     }
 
@@ -378,7 +527,14 @@ export default function AlNibrasPortalApp() {
       if (!document.hidden) {
         void refreshPortalSilently(false);
       }
-    }, 12000);
+    }, 3000);
+
+    const handlePageUnload = () => {
+      eventSource?.close();
+      tabChannel?.close();
+    };
+    window.addEventListener('pagehide', handlePageUnload);
+    window.addEventListener('beforeunload', handlePageUnload);
 
     return () => {
       unsubAuth();
@@ -387,6 +543,8 @@ export default function AlNibrasPortalApp() {
       tabChannel?.close();
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('pagehide', handlePageUnload);
+      window.removeEventListener('beforeunload', handlePageUnload);
       window.clearInterval(versionPollTimer);
     };
   }, [hydrateFromSupabase, refreshPortalSilently]);
@@ -395,21 +553,10 @@ export default function AlNibrasPortalApp() {
     authMode === 'legacy' && legacyUser
       ? portalState.users.find((u) => u.uid === legacyUser.uid) || legacyUser
       : currentUserUid
-      ? portalState.users.find((u) => u.uid === currentUserUid) || null
+      ? portalState.users.find((u) => u.uid === currentUserUid) || legacyUser || null
       : null;
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      if (currentUser?.uid) {
-        window.localStorage.setItem('alnibras_active_session_uid_v1', currentUser.uid);
-      } else {
-        window.localStorage.removeItem('alnibras_active_session_uid_v1');
-      }
-    } catch {
-      // Ignore storage quota / privacy mode errors
-    }
-  }, [currentUser?.uid]);
+  const restoringSession = hasSavedPortalMeta && !sessionRestoredDone && !currentUser;
 
   const handleLoginSubmit = async (
     username: string,
@@ -429,6 +576,8 @@ export default function AlNibrasPortalApp() {
         ok: boolean;
         error?: string;
         version?: number;
+        sessionToken?: string;
+        csrfToken?: string;
         user?: UserProfile;
         state?: PortalDatabaseState;
       };
@@ -445,17 +594,18 @@ export default function AlNibrasPortalApp() {
         setPortalState(data.state);
         setPublicTotals(computeTotalsFromState(data.state));
       }
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem('alnibras_active_session_uid_v1', data.user.uid);
-          window.localStorage.setItem('alnibras_portal_view_active', '1');
-        } catch {
-          // Ignore storage error
-        }
-      }
+      const nextMeta: StoredPortalSessionMeta = {
+        uid: data.user.uid,
+        sessionToken: data.sessionToken,
+        csrfToken: data.csrfToken,
+        authMode: 'legacy',
+      };
+      sessionMetaRef.current = nextMeta;
+      writeStoredPortalSession(nextMeta);
       setLegacyUser(data.user);
       setCurrentUserUid(data.user.uid);
       setAuthMode('legacy');
+      setSessionRestoredDone(true);
       setLoginModalOpen(false);
       setViewMode('portal');
       showToast(`Signed in as ${data.user.fullName}`, 'success');
@@ -485,14 +635,52 @@ export default function AlNibrasPortalApp() {
     password: string
   ): Promise<{ ok: boolean; error?: string }> => {
     try {
-      const { user, error } = await signInWithSupabaseEmail(email, password);
+      const { user, session, error } = await signInWithSupabaseEmail(email, password);
       if (error || !user) {
         return { ok: false, error: error || 'Supabase Email/Password sign-in failed.' };
       }
 
+      // Exchange verified Supabase token for a server portal session token/cookie as well
+      let issuedToken: string | undefined;
+      let issuedCsrf: string | undefined;
+      let serverMatchedUser: UserProfile | undefined;
+      let serverState: PortalDatabaseState | undefined;
+      if (session?.access_token) {
+        try {
+          const exchangeRes = await fetch('/api/portal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'GOOGLE_LOGIN',
+              accessToken: session.access_token,
+            }),
+          });
+          if (exchangeRes.ok) {
+            const exchangeJson = (await exchangeRes.json()) as {
+              ok?: boolean;
+              user?: UserProfile;
+              state?: PortalDatabaseState;
+              sessionToken?: string;
+              csrfToken?: string;
+            };
+            if (exchangeJson.ok && exchangeJson.user) {
+              serverMatchedUser = exchangeJson.user;
+              serverState = exchangeJson.state;
+              issuedToken = exchangeJson.sessionToken;
+              issuedCsrf = exchangeJson.csrfToken;
+            }
+          }
+        } catch {
+          // Non-fatal fallback to Supabase client hydration below
+        }
+      }
+
       const isAdmin = await isSupabaseAdminUser(user);
-      const loaded = await loadPortalStateFromSupabase(user);
-      const matched = await resolveMatchedPortalUser(user, loaded.state.users, isAdmin);
+      const loaded = serverState ? null : await loadPortalStateFromSupabase(user);
+      const activeState = serverState || loaded!.state;
+      const matched =
+        serverMatchedUser ||
+        (await resolveMatchedPortalUser(user, activeState.users, isAdmin));
 
       if (!matched) {
         await signOutSupabaseUser();
@@ -503,22 +691,23 @@ export default function AlNibrasPortalApp() {
         };
       }
 
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem('alnibras_active_session_uid_v1', matched.uid);
-          window.localStorage.setItem('alnibras_portal_view_active', '1');
-        } catch {
-          // Ignore storage error
-        }
-      }
+      const nextMeta: StoredPortalSessionMeta = {
+        uid: matched.uid,
+        sessionToken: issuedToken,
+        csrfToken: issuedCsrf,
+        authMode: 'supabase',
+      };
+      sessionMetaRef.current = nextMeta;
+      writeStoredPortalSession(nextMeta);
 
       supabaseUserRef.current = user;
       setSupabaseUser(user);
-      setPortalState(loaded.state);
-      setPublicTotals(loaded.publicTotals);
+      setPortalState(activeState);
+      setPublicTotals(loaded ? loaded.publicTotals : computeTotalsFromState(activeState));
       setCurrentUserUid(matched.uid);
-      setLegacyUser(null);
+      setLegacyUser(matched);
       setAuthMode('supabase');
+      setSessionRestoredDone(true);
       setLoginModalOpen(false);
       setViewMode('portal');
       showToast(`Signed in to Supabase as ${matched.fullName}`, 'success');
@@ -533,19 +722,15 @@ export default function AlNibrasPortalApp() {
 
   const handleLogout = async () => {
     const activeUid = currentUserUidRef.current;
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.removeItem('alnibras_active_session_uid_v1');
-        window.localStorage.removeItem('alnibras_portal_view_active');
-      } catch {
-        // Ignore storage error
-      }
-    }
+    const authHeaders = await getAuthHeaders({ 'Content-Type': 'application/json' });
+    clearStoredPortalSession();
+    sessionMetaRef.current = null;
     supabaseUserRef.current = null;
     setSupabaseUser(null);
     setLegacyUser(null);
     setCurrentUserUid(null);
     setAuthMode('none');
+    setSessionRestoredDone(true);
     setCloudSyncStatus('idle');
     setViewMode('public');
     showToast('You have been logged out securely', 'success');
@@ -553,7 +738,7 @@ export default function AlNibrasPortalApp() {
     if (activeUid) {
       void fetch('/api/portal', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ action: 'LOGOUT', actorUid: activeUid }),
       }).catch(() => undefined);
     }
@@ -786,8 +971,13 @@ export default function AlNibrasPortalApp() {
         </AnimatePresence>
       </div>
 
-      {/* Main View Switcher (Instant Zero-Delay Switching) */}
-      {viewMode === 'portal' && currentUser ? (
+      {/* Main View Switcher (Instant Zero-Delay Switching & Session Restore Guard) */}
+      {restoringSession && !currentUser ? (
+        <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F8FAF7] dark:bg-[#071713] text-xs font-semibold text-[#064E3B] dark:text-[#D4AF37]">
+          <Loader2 className="w-6 h-6 animate-spin" />
+          <span>Restoring your Al-Nibras portal session...</span>
+        </div>
+      ) : viewMode === 'portal' && currentUser ? (
         currentUser.role === 'admin' ? (
           <AdminPanel
             currentUser={currentUser}
@@ -796,13 +986,13 @@ export default function AlNibrasPortalApp() {
             onLogout={handleLogout}
             onSwitchToPublic={() => {
               try {
-                window.localStorage.setItem('alnibras_portal_view_active', '0');
+                window.localStorage.setItem(PORTAL_VIEW_STORAGE_KEY, '0');
               } catch {
                 // Ignore storage error
               }
               setViewMode('public');
             }}
-            onRealtimeSync={() => void refreshPortalSilently(true, true)}
+            onRealtimeSync={() => void refreshPortalSilently(true, true, true)}
             showToast={showToast}
           />
         ) : (
@@ -813,13 +1003,13 @@ export default function AlNibrasPortalApp() {
             onLogout={handleLogout}
             onSwitchToPublic={() => {
               try {
-                window.localStorage.setItem('alnibras_portal_view_active', '0');
+                window.localStorage.setItem(PORTAL_VIEW_STORAGE_KEY, '0');
               } catch {
                 // Ignore storage error
               }
               setViewMode('public');
             }}
-            onRealtimeSync={() => void refreshPortalSilently(true, true)}
+            onRealtimeSync={() => void refreshPortalSilently(true, true, true)}
             showToast={showToast}
           />
         )

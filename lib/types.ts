@@ -840,6 +840,28 @@ export interface FinancialAuditLog {
   createdAt: string;
 }
 
+export interface UnionFinancialSummary {
+  totalIncome: number;
+  totalExpenses: number;
+  currentUnionBalance: number;
+  currentBalance: number;
+  totalStudentContributions: number;
+  totalDuePaymentsReceived: number;
+  totalGeneralIncome: number;
+  totalOutstandingDues: number;
+  pendingStudentDues: number;
+  totalStudentsWhoPaid: number;
+  studentsPaidCount: number;
+  totalStudentsWithPendingPayments: number;
+  studentsPendingCount: number;
+  monthlyIncome: number;
+  monthlyExpenses: number;
+  categoryIncomeMap: Record<string, number>;
+  categoryExpenseMap: Record<string, number>;
+  incomeByCategory: Record<string, number>;
+  expenseByCategory: Record<string, number>;
+}
+
 export interface PortalDatabaseState {
   users: UserProfile[];
   announcements: Announcement[];
@@ -871,6 +893,7 @@ export interface PortalDatabaseState {
   studentDues?: StudentDueRecord[];
   financialReceipts?: FinancialReceiptRecord[];
   financialAuditLogs?: FinancialAuditLog[];
+  unionFinancialSummary?: UnionFinancialSummary;
   slideshow?: SlideshowSlide[];
   committeeMembers?: CommitteeMember[];
   feedback?: FeedbackRecord[];

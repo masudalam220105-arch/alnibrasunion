@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { subscribePortalUpdates, type PortalPushEvent } from '@/lib/portal-events';
 import { loadServerStore } from '@/lib/server-db';
+import { checkRemoteSupabaseUpdate, isSupabaseAdminConfigured } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -11,6 +12,7 @@ export async function GET(req: NextRequest) {
   let isClosed = false;
   let unsubscribe: (() => void) | null = null;
   let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+  let remotePollTimer: ReturnType<typeof setInterval> | null = null;
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -40,6 +42,14 @@ export async function GET(req: NextRequest) {
         });
       });
 
+      if (isSupabaseAdminConfigured()) {
+        remotePollTimer = setInterval(() => {
+          if (!isClosed) {
+            void checkRemoteSupabaseUpdate(loadServerStore(), { minCheckIntervalMs: 3500 });
+          }
+        }, 4000);
+      }
+
       keepAliveTimer = setInterval(() => {
         safeEnqueue(`: keepalive ${Date.now()}\n\n`);
       }, 25_000);
@@ -50,6 +60,10 @@ export async function GET(req: NextRequest) {
         if (keepAliveTimer) {
           clearInterval(keepAliveTimer);
           keepAliveTimer = null;
+        }
+        if (remotePollTimer) {
+          clearInterval(remotePollTimer);
+          remotePollTimer = null;
         }
         if (unsubscribe) {
           unsubscribe();
@@ -69,6 +83,10 @@ export async function GET(req: NextRequest) {
       if (keepAliveTimer) {
         clearInterval(keepAliveTimer);
         keepAliveTimer = null;
+      }
+      if (remotePollTimer) {
+        clearInterval(remotePollTimer);
+        remotePollTimer = null;
       }
       if (unsubscribe) {
         unsubscribe();

@@ -8,6 +8,7 @@ import {
   Clock,
   CreditCard,
   Download,
+  Edit3,
   FileSpreadsheet,
   IndianRupee,
   Plus,
@@ -24,6 +25,7 @@ import {
 import {
   computeFinancialSummary,
   formatINR,
+  formatIndiaDateTime,
   getIndiaDateISO,
   getStudentFinancialProfile,
 } from '@/lib/portal-logic';
@@ -41,6 +43,7 @@ import type {
 } from '@/lib/types';
 import CustomTypeSelector from './CustomTypeSelector';
 import SelectWithCustom from './SelectWithCustom';
+import StudentMultiSelectChecklist from './StudentMultiSelectChecklist';
 import { OFFICIAL_ALNIBRAS_LOGO_PATH } from './OfficialBrandingView';
 
 export type FinancialSubTab =
@@ -267,67 +270,67 @@ export function StudentFinancialStatementView({
     <div className="space-y-6" data-testid="student-financial-statement-view">
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             Total Contributions Paid
           </div>
-          <div className="font-serif text-2xl font-bold text-emerald-700 mt-1">
+          <div className="font-serif text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
             {formatINR(profile.totalContributionsPaid)}
           </div>
-          <div className="text-xs text-[#64748B] mt-1">
+          <div className="text-xs text-[#64748B] dark:text-[#9AB0A6] mt-1">
             {profile.contributions.length} verified contribution(s)
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             Total Dues Paid
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
+          <div className="font-serif text-2xl font-bold text-[#0C1A2E] dark:text-white tabular-nums mt-1">
             {formatINR(profile.totalDuesPaid)}
           </div>
-          <div className="text-xs text-[#64748B] mt-1">
+          <div className="text-xs text-[#64748B] dark:text-[#9AB0A6] mt-1 tabular-nums">
             Assigned: {formatINR(profile.totalDuesAssigned)}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             Remaining Pending Dues
           </div>
-          <div className="font-serif text-2xl font-bold text-amber-700 mt-1">
+          <div className="font-serif text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-1">
             {formatINR(profile.totalDuesRemaining)}
           </div>
-          <div className="text-xs text-[#64748B] mt-1">
+          <div className="text-xs text-[#64748B] dark:text-[#9AB0A6] mt-1">
             {profile.dues.filter((d) => (d.remainingAmount ?? d.remainingDue ?? 0) > 0).length} open due item(s)
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             Unpaid Fines Balance
           </div>
-          <div className="font-serif text-2xl font-bold text-rose-700 mt-1">
+          <div className="font-serif text-2xl font-bold text-rose-700 dark:text-rose-400 tabular-nums mt-1">
             {formatINR(profile.totalFinesUnpaid)}
           </div>
-          <div className="text-xs text-[#64748B] mt-1">
+          <div className="text-xs text-[#64748B] dark:text-[#9AB0A6] mt-1 tabular-nums">
             Settled Fines: {formatINR(profile.totalFinesPaid)}
           </div>
         </div>
       </div>
 
       {/* Assigned Dues Table */}
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs">
-        <h3 className="font-serif text-lg font-bold text-[#0F172A] mb-4">
+      <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs">
+        <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white mb-4">
           Assigned Union Dues &amp; Installment Status
         </h3>
         {profile.dues.length === 0 ? (
-          <p className="text-xs text-[#64748B] italic">No union dues assigned to this account.</p>
+          <p className="text-xs text-[#64748B] dark:text-[#9AB0A6] italic">No union dues assigned to this account.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#E2DDD2] text-[#64748B] uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[#E2DDD2] dark:border-[#1B3B31] text-[#64748B] dark:text-[#9AB0A6] uppercase tracking-wider text-[10px]">
                   <th className="py-3 px-3">Due Title</th>
                   <th className="py-3 px-3">Category</th>
                   <th className="py-3 px-3">Total (₹)</th>
@@ -337,31 +340,31 @@ export function StudentFinancialStatementView({
                   <th className="py-3 px-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1B3B31]">
                 {profile.dues.map((due) => (
                   <tr key={due.id}>
-                    <td className="py-3 px-3 font-bold text-[#0F172A]">{due.dueTitle}</td>
-                    <td className="py-3 px-3">{due.dueCategory}</td>
-                    <td className="py-3 px-3 font-mono font-semibold">
+                    <td className="py-3 px-3 font-bold text-[#0F172A] dark:text-white">{due.dueTitle}</td>
+                    <td className="py-3 px-3 text-[#334155] dark:text-[#E2ECE7]">{due.dueCategory}</td>
+                    <td className="py-3 px-3 font-mono font-semibold tabular-nums">
                       {formatINR(due.totalAmount)}
                     </td>
-                    <td className="py-3 px-3 font-mono text-emerald-700 font-semibold">
+                    <td className="py-3 px-3 font-mono text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
                       {formatINR(due.paidAmount ?? due.amountPaid ?? 0)}
                     </td>
-                    <td className="py-3 px-3 font-mono text-rose-700 font-bold">
+                    <td className="py-3 px-3 font-mono text-rose-700 dark:text-rose-400 font-bold tabular-nums">
                       {formatINR(due.remainingAmount ?? due.remainingDue ?? 0)}
                     </td>
-                    <td className="py-3 px-3 font-mono">{due.dueDate}</td>
+                    <td className="py-3 px-3 font-mono tabular-nums">{due.dueDate}</td>
                     <td className="py-3 px-3">
                       <span
                         className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${
                           due.status === 'paid'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : due.status === 'partial'
-                            ? 'bg-blue-100 text-blue-800'
+                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
                             : due.status === 'overdue'
-                            ? 'bg-rose-100 text-rose-800'
-                            : 'bg-amber-100 text-amber-800'
+                            ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                         }`}
                       >
                         {due.status}
@@ -376,34 +379,34 @@ export function StudentFinancialStatementView({
       </div>
 
       {/* Official Receipts List */}
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs">
-        <h3 className="font-serif text-lg font-bold text-[#0F172A] mb-4">
+      <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs">
+        <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white mb-4">
           Official Payment Receipts &amp; Contributions
         </h3>
         {profile.receipts.length === 0 ? (
-          <p className="text-xs text-[#64748B] italic">No payment receipts recorded yet.</p>
+          <p className="text-xs text-[#64748B] dark:text-[#9AB0A6] italic">No payment receipts recorded yet.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {profile.receipts.map((rcp) => (
               <div
                 key={rcp.id}
-                className="p-4 rounded-xl border border-[#E2DDD2] bg-[#FDFBF7] flex items-center justify-between gap-3"
+                className="p-4 rounded-xl border border-[#E2DDD2] dark:border-[#1B3B31] bg-[#FDFBF7] dark:bg-[#071713] flex items-center justify-between gap-3"
               >
                 <div>
-                  <span className="font-mono text-[11px] font-bold text-[#9A7515]">
+                  <span className="font-mono text-[11px] font-bold text-[#9A7515] dark:text-[#D4AF37]">
                     {rcp.receiptNumber} · {rcp.date}
                   </span>
-                  <h4 className="font-serif text-sm font-bold text-[#0F172A] mt-0.5">
+                  <h4 className="font-serif text-sm font-bold text-[#0F172A] dark:text-white mt-0.5">
                     {rcp.title}
                   </h4>
-                  <p className="text-xs font-bold text-emerald-700 mt-1">
+                  <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
                     {formatINR(rcp.amount)} ({rcp.paymentMethod})
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedReceipt(rcp)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-xs font-bold cursor-pointer"
                 >
                   <Receipt className="w-3.5 h-3.5" />
                   Receipt
@@ -487,7 +490,13 @@ export function UnionFinancialManagement({
     [state.income, state.expenses, state.studentContributions, state.studentDues]
   );
 
+  const activeStudents = useMemo(
+    () => students.filter((s) => s.status === 'active'),
+    [students]
+  );
+
   // Income Form State
+  const [editingIncomeId, setEditingIncomeId] = useState<string | null>(null);
   const [incTitle, setIncTitle] = useState('');
   const [incCategory, setIncCategory] = useState('Sponsorship');
   const [incAmount, setIncAmount] = useState('');
@@ -498,6 +507,7 @@ export function UnionFinancialManagement({
   const [incDesc, setIncDesc] = useState('');
 
   // Expense Form State
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
   const [expTitle, setExpTitle] = useState('');
   const [expCategory, setExpCategory] = useState('Program Expense');
   const [expAmount, setExpAmount] = useState('');
@@ -509,8 +519,10 @@ export function UnionFinancialManagement({
   const [expBillName, setExpBillName] = useState('');
   const [expBillUrl, setExpBillUrl] = useState('');
 
-  // Student Contribution Form State
-  const [cntStudentUid, setCntStudentUid] = useState(students[0]?.uid || '');
+  // Student Contribution Form State (Batch Multi-Select + Single-Record Edit)
+  const [editingContributionId, setEditingContributionId] = useState<string | null>(null);
+  const [cntSelectedUids, setCntSelectedUids] = useState<string[]>([]);
+  const [cntEditStudentUid, setCntEditStudentUid] = useState(students[0]?.uid || '');
   const [cntPurpose, setCntPurpose] = useState('');
   const [cntCategory, setCntCategory] = useState('Union Membership Fee');
   const [cntAmount, setCntAmount] = useState('');
@@ -518,9 +530,9 @@ export function UnionFinancialManagement({
   const [cntMethod, setCntMethod] = useState<PaymentMethodType>('UPI');
   const [cntRemarks, setCntRemarks] = useState('');
 
-  // Student Due Form State
-  const [dueAssignAll, setDueAssignAll] = useState(false);
-  const [dueStudentUid, setDueStudentUid] = useState(students[0]?.uid || '');
+  // Student Due Form State (Batch Multi-Select + Single-Record Edit)
+  const [editingDueId, setEditingDueId] = useState<string | null>(null);
+  const [dueSelectedUids, setDueSelectedUids] = useState<string[]>([]);
   const [dueTitle, setDueTitle] = useState('');
   const [dueCategory, setDueCategory] = useState('Monthly Union Fee');
   const [dueTotalAmount, setDueTotalAmount] = useState('');
@@ -533,9 +545,105 @@ export function UnionFinancialManagement({
   const [payMethod, setPayMethod] = useState<PaymentMethodType>('UPI');
   const [payRemarks, setPayRemarks] = useState('');
 
+  const resetIncomeForm = () => {
+    setEditingIncomeId(null);
+    setIncTitle('');
+    setIncCategory('Sponsorship');
+    setIncAmount('');
+    setIncDate(getIndiaDateISO());
+    setIncReceivedFrom('');
+    setIncPaymentMethod('UPI');
+    setIncRef('');
+    setIncDesc('');
+  };
+
+  const startEditIncome = (inc: IncomeRecord) => {
+    setEditingIncomeId(inc.id);
+    setIncTitle(inc.title || '');
+    setIncCategory(inc.category || 'Sponsorship');
+    setIncAmount(String(inc.amount || ''));
+    setIncDate(inc.date || getIndiaDateISO());
+    setIncReceivedFrom(inc.receivedFrom || '');
+    setIncPaymentMethod((inc.paymentMethod || 'UPI') as PaymentMethodType);
+    setIncRef(inc.referenceNumber || '');
+    setIncDesc(inc.description || '');
+  };
+
+  const resetExpenseForm = () => {
+    setEditingExpenseId(null);
+    setExpTitle('');
+    setExpCategory('Program Expense');
+    setExpAmount('');
+    setExpDate(getIndiaDateISO());
+    setExpPaidTo('');
+    setExpPaymentMethod('UPI');
+    setExpApprovedBy('SUPER ADMIN');
+    setExpDesc('');
+    setExpBillName('');
+    setExpBillUrl('');
+  };
+
+  const startEditExpense = (exp: ExpenseRecord) => {
+    setEditingExpenseId(exp.id);
+    setExpTitle(exp.title || '');
+    setExpCategory(exp.category || 'Program Expense');
+    setExpAmount(String(exp.amount || ''));
+    setExpDate(exp.date || getIndiaDateISO());
+    setExpPaidTo(exp.paidTo || '');
+    setExpPaymentMethod((exp.paymentMethod || 'UPI') as PaymentMethodType);
+    setExpApprovedBy(exp.approvedBy || 'SUPER ADMIN');
+    setExpDesc(exp.description || '');
+    setExpBillName(exp.billName || '');
+    setExpBillUrl(exp.billUrl || '');
+  };
+
+  const resetContributionForm = () => {
+    setEditingContributionId(null);
+    setCntSelectedUids([]);
+    setCntEditStudentUid(students[0]?.uid || '');
+    setCntPurpose('');
+    setCntCategory('Union Membership Fee');
+    setCntAmount('');
+    setCntDate(getIndiaDateISO());
+    setCntMethod('UPI');
+    setCntRemarks('');
+  };
+
+  const startEditContribution = (cnt: StudentContributionRecord) => {
+    setEditingContributionId(cnt.id);
+    setCntEditStudentUid(cnt.studentUid || students[0]?.uid || '');
+    setCntPurpose(cnt.purpose || '');
+    setCntCategory(cnt.category || 'Union Membership Fee');
+    setCntAmount(String(cnt.amount || ''));
+    setCntDate(cnt.date || getIndiaDateISO());
+    setCntMethod((cnt.paymentMethod || 'UPI') as PaymentMethodType);
+    setCntRemarks(cnt.remarks || '');
+  };
+
+  const resetDueForm = () => {
+    setEditingDueId(null);
+    setDueSelectedUids([]);
+    setDueTitle('');
+    setDueCategory('Monthly Union Fee');
+    setDueTotalAmount('');
+    setDueDate(getIndiaDateISO(new Date(Date.now() + 14 * 86400000)));
+    setDueRemarks('');
+  };
+
+  const startEditDue = (due: StudentDueRecord) => {
+    setEditingDueId(due.id);
+    setDueTitle(due.dueTitle || due.feeTitle || due.title || '');
+    setDueCategory(due.dueCategory || due.category || 'Monthly Union Fee');
+    setDueTotalAmount(String(due.totalAmount || ''));
+    setDueDate(due.dueDate || getIndiaDateISO());
+    setDueRemarks(due.remarks || '');
+  };
+
   const handleCreateIncome = async (e: React.FormEvent) => {
     e.preventDefault();
+    const isEditing = Boolean(editingIncomeId);
     const payload = {
+      ...(editingIncomeId ? { id: editingIncomeId } : {}),
       title: incTitle,
       category: incCategory,
       amount: Number(incAmount),
@@ -549,19 +657,21 @@ export function UnionFinancialManagement({
       await onSaveIncome(payload);
     } else if (onMutate) {
       const res = await onMutate({ action: 'SAVE_INCOME', ...payload });
-      if (res.ok) showToast?.('Income recorded in INR ledger.', 'success');
-      else showToast?.(res.error || 'Could not record income.', 'error');
+      if (res.ok) {
+        showToast?.(isEditing ? 'Income record updated.' : 'Income recorded in INR ledger.', 'success');
+      } else {
+        showToast?.(res.error || 'Could not save income.', 'error');
+        return;
+      }
     }
-    setIncTitle('');
-    setIncAmount('');
-    setIncReceivedFrom('');
-    setIncRef('');
-    setIncDesc('');
+    resetIncomeForm();
   };
 
   const handleCreateExpense = async (e: React.FormEvent) => {
     e.preventDefault();
+    const isEditing = Boolean(editingExpenseId);
     const payload = {
+      ...(editingExpenseId ? { id: editingExpenseId } : {}),
       title: expTitle,
       category: expCategory,
       amount: Number(expAmount),
@@ -577,63 +687,107 @@ export function UnionFinancialManagement({
       await onSaveExpense(payload);
     } else if (onMutate) {
       const res = await onMutate({ action: 'SAVE_EXPENSE', ...payload });
-      if (res.ok) showToast?.('Expense voucher recorded in INR ledger.', 'success');
-      else showToast?.(res.error || 'Could not record expense.', 'error');
+      if (res.ok) {
+        showToast?.(
+          isEditing ? 'Expense voucher updated.' : 'Expense voucher recorded in INR ledger.',
+          'success'
+        );
+      } else {
+        showToast?.(res.error || 'Could not save expense.', 'error');
+        return;
+      }
     }
-    setExpTitle('');
-    setExpAmount('');
-    setExpPaidTo('');
-    setExpDesc('');
-    setExpBillName('');
-    setExpBillUrl('');
+    resetExpenseForm();
   };
 
   const handleCreateContribution = async (e: React.FormEvent) => {
     e.preventDefault();
-    const payload = {
-      studentUid: cntStudentUid,
-      purpose: cntPurpose,
-      category: cntCategory,
-      amount: Number(cntAmount),
-      date: cntDate,
-      paymentMethod: cntMethod,
-      remarks: cntRemarks,
-    };
+    const isEditing = Boolean(editingContributionId);
+    if (!isEditing && cntSelectedUids.length === 0) {
+      showToast?.('Please select at least one student to record contribution.', 'error');
+      return;
+    }
+    const payload = isEditing
+      ? {
+          id: editingContributionId,
+          studentUid: cntEditStudentUid,
+          purpose: cntPurpose,
+          category: cntCategory,
+          amount: Number(cntAmount),
+          date: cntDate,
+          paymentMethod: cntMethod,
+          remarks: cntRemarks,
+        }
+      : {
+          targetStudentUids: cntSelectedUids,
+          studentUid: cntSelectedUids[0],
+          purpose: cntPurpose,
+          category: cntCategory,
+          amount: Number(cntAmount),
+          date: cntDate,
+          paymentMethod: cntMethod,
+          remarks: cntRemarks,
+        };
     if (onSaveContribution) {
       await onSaveContribution(payload);
     } else if (onMutate) {
       const res = await onMutate({ action: 'SAVE_STUDENT_CONTRIBUTION', ...payload });
-      if (res.ok) showToast?.('Student contribution recorded & receipt issued.', 'success');
-      else showToast?.(res.error || 'Could not record contribution.', 'error');
+      if (res.ok) {
+        showToast?.(
+          isEditing
+            ? 'Student contribution updated.'
+            : `Recorded contribution & issued receipt(s) for ${cntSelectedUids.length} student(s).`,
+          'success'
+        );
+      } else {
+        showToast?.(res.error || 'Could not save contribution.', 'error');
+        return;
+      }
     }
-    setCntPurpose('');
-    setCntAmount('');
-    setCntRemarks('');
+    resetContributionForm();
   };
 
   const handleCreateDue = async (e: React.FormEvent) => {
     e.preventDefault();
-    const targetStudentUids = dueAssignAll
-      ? students.filter((s) => s.status === 'active').map((s) => s.uid)
-      : [dueStudentUid];
-    const payload = {
-      targetStudentUids,
-      dueTitle,
-      dueCategory,
-      totalAmount: Number(dueTotalAmount),
-      dueDate,
-      remarks: dueRemarks,
-    };
+    const isEditing = Boolean(editingDueId);
+    if (!isEditing && dueSelectedUids.length === 0) {
+      showToast?.('Please select at least one student for this union due.', 'error');
+      return;
+    }
+    const payload = isEditing
+      ? {
+          id: editingDueId,
+          dueTitle,
+          dueCategory,
+          totalAmount: Number(dueTotalAmount),
+          dueDate,
+          remarks: dueRemarks,
+        }
+      : {
+          targetStudentUids: dueSelectedUids,
+          dueTitle,
+          dueCategory,
+          totalAmount: Number(dueTotalAmount),
+          dueDate,
+          remarks: dueRemarks,
+        };
     if (onSaveStudentDue) {
       await onSaveStudentDue(payload);
     } else if (onMutate) {
       const res = await onMutate({ action: 'SAVE_STUDENT_DUE', ...payload });
-      if (res.ok) showToast?.('Student due assigned.', 'success');
-      else showToast?.(res.error || 'Could not assign student due.', 'error');
+      if (res.ok) {
+        showToast?.(
+          isEditing
+            ? 'Student due updated.'
+            : `Assigned union due to ${dueSelectedUids.length} student(s).`,
+          'success'
+        );
+      } else {
+        showToast?.(res.error || 'Could not save student due.', 'error');
+        return;
+      }
     }
-    setDueTitle('');
-    setDueTotalAmount('');
-    setDueRemarks('');
+    resetDueForm();
   };
 
   const handleConfirmDuePayment = async (e: React.FormEvent) => {
@@ -766,45 +920,45 @@ export function UnionFinancialManagement({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div
           data-testid="fin-kpi-income"
-          className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs"
+          className="hover-lift hover-shine bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs"
         >
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             <span>Total Union Income</span>
-            <ArrowUpRight className="w-4 h-4 text-emerald-600" />
+            <ArrowUpRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="font-serif text-2xl font-extrabold text-emerald-700 mt-1.5">
+          <div className="font-serif text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1.5">
             {formatINR(summary.totalIncome)}
           </div>
-          <div className="text-[11px] text-[#64748B] mt-1">
+          <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6] mt-1 tabular-nums">
             {(state.income || []).length} verified credit entries
           </div>
         </div>
 
         <div
           data-testid="fin-kpi-expenses"
-          className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs"
+          className="hover-lift hover-shine bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs"
         >
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             <span>Total Union Expenses</span>
-            <ArrowDownRight className="w-4 h-4 text-rose-600" />
+            <ArrowDownRight className="w-4 h-4 text-rose-600 dark:text-rose-400" />
           </div>
-          <div className="font-serif text-2xl font-extrabold text-rose-700 mt-1.5">
+          <div className="font-serif text-2xl font-extrabold text-rose-700 dark:text-rose-400 tabular-nums mt-1.5">
             {formatINR(summary.totalExpenses)}
           </div>
-          <div className="text-[11px] text-[#64748B] mt-1">
+          <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6] mt-1 tabular-nums">
             {(state.expenses || []).length} verified voucher entries
           </div>
         </div>
 
         <div
           data-testid="fin-kpi-balance"
-          className="bg-[#0C1A2E] text-white border border-[#C59B27]/50 rounded-2xl p-5 shadow-md"
+          className="hover-lift hover-shine bg-[#0C1A2E] dark:bg-gradient-to-br dark:from-[#064E3B] dark:to-[#092921] text-white border border-[#C59B27]/50 rounded-2xl p-5 shadow-md"
         >
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#E6C665]">
             <span>Current Union Balance</span>
             <Wallet className="w-4 h-4 text-[#E6C665]" />
           </div>
-          <div className="font-serif text-2xl font-extrabold text-white mt-1.5">
+          <div className="font-serif text-2xl font-extrabold text-white tabular-nums mt-1.5">
             {formatINR(summary.currentBalance)}
           </div>
           <div className="text-[11px] text-slate-300 mt-1">
@@ -812,28 +966,28 @@ export function UnionFinancialManagement({
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="hover-lift hover-shine bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs">
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             <span>Student Contributions</span>
-            <TrendingUp className="w-4 h-4 text-[#9A7515]" />
+            <TrendingUp className="w-4 h-4 text-[#9A7515] dark:text-[#D4AF37]" />
           </div>
-          <div className="font-serif text-2xl font-extrabold text-[#0C1A2E] mt-1.5">
+          <div className="font-serif text-2xl font-extrabold text-[#0C1A2E] dark:text-white tabular-nums mt-1.5">
             {formatINR(summary.totalStudentContributions)}
           </div>
-          <div className="text-[11px] text-[#64748B] mt-1">
+          <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6] mt-1 tabular-nums">
             {(state.studentContributions || []).length} member receipts
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="hover-lift hover-shine bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-5 shadow-xs">
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#9AB0A6]">
             <span>Pending Student Dues</span>
-            <Clock className="w-4 h-4 text-amber-600" />
+            <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <div className="font-serif text-2xl font-extrabold text-amber-700 mt-1.5">
+          <div className="font-serif text-2xl font-extrabold text-amber-700 dark:text-amber-400 tabular-nums mt-1.5">
             {formatINR(summary.pendingStudentDues)}
           </div>
-          <div className="text-[11px] text-[#64748B] mt-1">
+          <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6] mt-1">
             Excluded from cash balance until paid
           </div>
         </div>
@@ -843,24 +997,26 @@ export function UnionFinancialManagement({
       {activeTab === 'dashboard' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Category Breakdown */}
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-5">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+          <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-5">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
               Income &amp; Expense Breakdown by Category (₹ INR)
             </h3>
 
             <div className="space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
                 Income Sources
               </div>
               {Object.entries(summary.incomeByCategory).map(([cat, val]) => (
                 <div key={cat} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
+                  <div className="flex justify-between text-xs font-semibold text-[#17221F] dark:text-[#E2ECE7]">
                     <span>{cat}</span>
-                    <span className="font-mono font-bold text-emerald-700">{formatINR(val)}</span>
+                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      {formatINR(val)}
+                    </span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-100 dark:bg-[#071713] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-600 rounded-full"
+                      className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                       style={{
                         width: `${Math.min(100, Math.round((val / Math.max(1, summary.totalIncome)) * 100))}%`,
                       }}
@@ -870,19 +1026,21 @@ export function UnionFinancialManagement({
               ))}
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-[#E2DDD2]">
-              <div className="text-xs font-bold uppercase tracking-wider text-rose-800">
+            <div className="space-y-3 pt-4 border-t border-[#E2DDD2] dark:border-[#1B3B31]">
+              <div className="text-xs font-bold uppercase tracking-wider text-rose-800 dark:text-rose-400">
                 Expense Allocations
               </div>
               {Object.entries(summary.expenseByCategory).map(([cat, val]) => (
                 <div key={cat} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
+                  <div className="flex justify-between text-xs font-semibold text-[#17221F] dark:text-[#E2ECE7]">
                     <span>{cat}</span>
-                    <span className="font-mono font-bold text-rose-700">{formatINR(val)}</span>
+                    <span className="font-mono font-bold text-rose-700 dark:text-rose-400 tabular-nums">
+                      {formatINR(val)}
+                    </span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-100 dark:bg-[#071713] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-rose-600 rounded-full"
+                      className="h-full bg-rose-600 rounded-full transition-all duration-500"
                       style={{
                         width: `${Math.min(100, Math.round((val / Math.max(1, summary.totalExpenses)) * 100))}%`,
                       }}
@@ -894,15 +1052,15 @@ export function UnionFinancialManagement({
           </div>
 
           {/* Recent Official Receipts & Audit Trail */}
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+              <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
                 Recent Official Receipts &amp; Treasury Vouchers
               </h3>
               <button
                 type="button"
                 onClick={handleExportFinancialCsv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-xs font-bold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Export CSV
               </button>
@@ -912,29 +1070,29 @@ export function UnionFinancialManagement({
               {(state.financialReceipts || []).slice(0, 6).map((rcp) => (
                 <div
                   key={rcp.id}
-                  className="p-3.5 rounded-xl border border-[#E2DDD2] bg-[#FDFBF7] flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-xl border border-[#E2DDD2] dark:border-[#1B3B31] bg-[#FDFBF7] dark:bg-[#071713] flex items-center justify-between gap-3"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-[#9A7515]">
+                      <span className="font-mono text-[11px] font-bold text-[#9A7515] dark:text-[#D4AF37]">
                         {rcp.receiptNumber}
                       </span>
-                      <span className="text-[11px] text-[#64748B]">· {rcp.date}</span>
+                      <span className="text-[11px] text-[#64748B] dark:text-[#9AB0A6]">· {rcp.date}</span>
                     </div>
-                    <div className="font-semibold text-xs text-[#0F172A] mt-0.5">{rcp.title}</div>
-                    <div className="text-[11px] text-[#64748B]">
+                    <div className="font-semibold text-xs text-[#0F172A] dark:text-white mt-0.5 truncate">{rcp.title}</div>
+                    <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6] truncate">
                       Payer: {rcp.payerOrPayeeName} ({rcp.paymentMethod})
                     </div>
                   </div>
 
-                  <div className="text-right flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-emerald-700">
+                  <div className="text-right flex items-center gap-2 shrink-0">
+                    <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                       {formatINR(rcp.amount)}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSelectedReceipt(rcp)}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-[11px] font-bold"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-[11px] font-bold cursor-pointer"
                     >
                       Receipt
                     </button>
@@ -951,14 +1109,25 @@ export function UnionFinancialManagement({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form
             onSubmit={handleCreateIncome}
-            className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
+            className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
           >
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
-              Record Union Income (₹ INR)
-            </h3>
+            <div className="flex items-center justify-between border-b border-[#E2DDD2] dark:border-[#1B3B31] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
+                {editingIncomeId ? 'Edit Union Income Entry' : 'Record Union Income (₹ INR)'}
+              </h3>
+              {editingIncomeId && (
+                <button
+                  type="button"
+                  onClick={resetIncomeForm}
+                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Income Title *
               </label>
               <input
@@ -967,7 +1136,8 @@ export function UnionFinancialManagement({
                 onChange={(e) => setIncTitle(e.target.value)}
                 required
                 placeholder="e.g., Symposium Sponsorship Grant"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                data-testid="income-title-input"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
@@ -984,7 +1154,7 @@ export function UnionFinancialManagement({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Amount (₹ INR) *
                 </label>
                 <input
@@ -994,11 +1164,12 @@ export function UnionFinancialManagement({
                   onChange={(e) => setIncAmount(e.target.value)}
                   required
                   placeholder="5000"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm font-mono"
+                  data-testid="income-amount-input"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm font-mono tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Date *
                 </label>
                 <input
@@ -1006,13 +1177,13 @@ export function UnionFinancialManagement({
                   value={incDate}
                   onChange={(e) => setIncDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Received From (Payer / Sponsor) *
               </label>
               <input
@@ -1021,13 +1192,14 @@ export function UnionFinancialManagement({
                 onChange={(e) => setIncReceivedFrom(e.target.value)}
                 required
                 placeholder="e.g., Alumni Patronage Committee"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                data-testid="income-payer-input"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Payment Method
                 </label>
                 <SelectWithCustom
@@ -1040,11 +1212,11 @@ export function UnionFinancialManagement({
                     .map((ct) => ct.name)}
                   onCustomValueCommit={(val) => handleAddFinCustomType('paymentMethods', val)}
                   customPlaceholder="Type payment method..."
-                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm bg-white"
+                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-sm bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Reference / UTR No.
                 </label>
                 <input
@@ -1052,42 +1224,42 @@ export function UnionFinancialManagement({
                   value={incRef}
                   onChange={(e) => setIncRef(e.target.value)}
                   placeholder="UPI / NEFT Ref"
-                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Description / Notes
               </label>
               <textarea
                 rows={2}
                 value={incDesc}
                 onChange={(e) => setIncDesc(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
             <button
               type="submit"
               data-testid="submit-income-btn"
-              className="w-full py-2.5 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] text-[#E6C665] text-xs font-bold uppercase tracking-wider shadow-sm"
+              className="w-full py-2.5 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] text-[#E6C665] text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer"
             >
-              Record Income &amp; Generate Receipt
+              {editingIncomeId ? 'Save Changes to Income Entry' : 'Record Income & Generate Receipt'}
             </button>
           </form>
 
           {/* Income Table */}
-          <div className="lg:col-span-2 bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+          <div className="lg:col-span-2 bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white tabular-nums">
               Verified Union Income Ledger ({formatINR(summary.totalIncome)})
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2DDD2] text-[#64748B] uppercase tracking-wider text-[10px]">
+                  <tr className="border-b border-[#E2DDD2] dark:border-[#1B3B31] text-[#64748B] dark:text-[#9AB0A6] uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-3">Receipt No.</th>
                     <th className="py-3 px-3">Title &amp; Payer</th>
                     <th className="py-3 px-3">Category</th>
@@ -1096,56 +1268,68 @@ export function UnionFinancialManagement({
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1B3B31]">
                   {(state.income || []).map((inc) => {
                     const matchingRcp = (state.financialReceipts || []).find(
                       (r) => r.sourceRecordId === inc.id || r.receiptNumber === inc.receiptNumber
                     );
                     return (
-                      <tr key={inc.id}>
-                        <td className="py-3 px-3 font-mono font-bold text-[#9A7515]">
+                      <tr key={inc.id} className="hover:bg-slate-50/60 dark:hover:bg-white/5">
+                        <td className="py-3 px-3 font-mono font-bold text-[#9A7515] dark:text-[#D4AF37]">
                           {inc.receiptNumber}
-                          <div className="text-[10px] text-[#64748B]">{inc.date}</div>
+                          <div className="text-[10px] text-[#64748B] dark:text-[#9AB0A6]">{inc.date}</div>
                         </td>
                         <td className="py-3 px-3">
-                          <div className="font-bold text-[#0F172A]">{inc.title}</div>
-                          <div className="text-[11px] text-[#64748B]">{inc.receivedFrom}</div>
+                          <div className="font-bold text-[#0F172A] dark:text-white">{inc.title}</div>
+                          <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6]">{inc.receivedFrom}</div>
                         </td>
-                        <td className="py-3 px-3">{inc.category}</td>
-                        <td className="py-3 px-3">{inc.paymentMethod}</td>
-                        <td className="py-3 px-3 font-mono font-bold text-emerald-700">
+                        <td className="py-3 px-3 text-[#334155] dark:text-[#E2ECE7]">{inc.category}</td>
+                        <td className="py-3 px-3 text-[#334155] dark:text-[#E2ECE7]">{inc.paymentMethod}</td>
+                        <td className="py-3 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {formatINR(inc.amount)}
                         </td>
-                        <td className="py-3 px-3 text-right space-x-1.5">
-                          {matchingRcp && (
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {matchingRcp && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedReceipt(matchingRcp)}
+                                className="px-2.5 py-1 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-[11px] font-bold cursor-pointer"
+                              >
+                                Receipt
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => setSelectedReceipt(matchingRcp)}
-                              className="px-2.5 py-1 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-[11px] font-bold"
+                              onClick={() => startEditIncome(inc)}
+                              data-testid={`edit-income-${inc.id}`}
+                              title="Edit Income Entry"
+                              aria-label={`Edit ${inc.title}`}
+                              className="p-1.5 rounded-lg text-[#064E3B] dark:text-[#D4AF37] hover:bg-emerald-50 dark:hover:bg-white/10 cursor-pointer"
                             >
-                              Receipt
+                              <Edit3 className="w-4 h-4" />
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onDeleteIncome) onDeleteIncome(inc);
-                              else if (onMutate) {
-                                setPendingDeleteConfirm({
-                                  title: 'Delete Income Record',
-                                  label: `${inc.title} (${formatINR(inc.amount)})`,
-                                  onConfirm: async () => {
-                                    const res = await onMutate({ action: 'DELETE_INCOME', id: inc.id });
-                                    if (res.ok) showToast?.('Income entry deleted.', 'success');
-                                  },
-                                });
-                              }
-                            }}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                            title="Delete Income"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onDeleteIncome) onDeleteIncome(inc);
+                                else if (onMutate) {
+                                  setPendingDeleteConfirm({
+                                    title: 'Delete Income Record',
+                                    label: `${inc.title} (${formatINR(inc.amount)})`,
+                                    onConfirm: async () => {
+                                      const res = await onMutate({ action: 'DELETE_INCOME', id: inc.id });
+                                      if (res.ok) showToast?.('Income entry deleted.', 'success');
+                                    },
+                                  });
+                                }
+                              }}
+                              className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                              title="Delete Income"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1162,14 +1346,25 @@ export function UnionFinancialManagement({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form
             onSubmit={handleCreateExpense}
-            className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
+            className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
           >
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
-              Record Union Expense (₹ INR)
-            </h3>
+            <div className="flex items-center justify-between border-b border-[#E2DDD2] dark:border-[#1B3B31] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
+                {editingExpenseId ? 'Edit Union Expense Voucher' : 'Record Union Expense (₹ INR)'}
+              </h3>
+              {editingExpenseId && (
+                <button
+                  type="button"
+                  onClick={resetExpenseForm}
+                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Expense Title *
               </label>
               <input
@@ -1178,7 +1373,8 @@ export function UnionFinancialManagement({
                 onChange={(e) => setExpTitle(e.target.value)}
                 required
                 placeholder="e.g., Stage & Audio Arrangement"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                data-testid="expense-title-input"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
@@ -1195,7 +1391,7 @@ export function UnionFinancialManagement({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Amount (₹ INR) *
                 </label>
                 <input
@@ -1205,11 +1401,12 @@ export function UnionFinancialManagement({
                   onChange={(e) => setExpAmount(e.target.value)}
                   required
                   placeholder="2500"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm font-mono"
+                  data-testid="expense-amount-input"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm font-mono tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Date *
                 </label>
                 <input
@@ -1217,13 +1414,13 @@ export function UnionFinancialManagement({
                   value={expDate}
                   onChange={(e) => setExpDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Paid To (Vendor / Recipient) *
               </label>
               <input
@@ -1232,13 +1429,14 @@ export function UnionFinancialManagement({
                 onChange={(e) => setExpPaidTo(e.target.value)}
                 required
                 placeholder="e.g., Malabar Sound & Stage Crafts"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                data-testid="expense-paidto-input"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Payment Method
                 </label>
                 <SelectWithCustom
@@ -1251,53 +1449,53 @@ export function UnionFinancialManagement({
                     .map((ct) => ct.name)}
                   onCustomValueCommit={(val) => handleAddFinCustomType('paymentMethods', val)}
                   customPlaceholder="Type payment method..."
-                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm bg-white"
+                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-sm bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Approved By
                 </label>
                 <input
                   type="text"
                   value={expApprovedBy}
                   onChange={(e) => setExpApprovedBy(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Description / Voucher Details
               </label>
               <textarea
                 rows={2}
                 value={expDesc}
                 onChange={(e) => setExpDesc(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
             <button
               type="submit"
               data-testid="submit-expense-btn"
-              className="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold uppercase tracking-wider shadow-sm"
+              className="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer"
             >
-              Record Expense Voucher
+              {editingExpenseId ? 'Save Changes to Expense Voucher' : 'Record Expense Voucher'}
             </button>
           </form>
 
           {/* Expenses Table */}
-          <div className="lg:col-span-2 bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+          <div className="lg:col-span-2 bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white tabular-nums">
               Verified Union Expense Ledger ({formatINR(summary.totalExpenses)})
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2DDD2] text-[#64748B] uppercase tracking-wider text-[10px]">
+                  <tr className="border-b border-[#E2DDD2] dark:border-[#1B3B31] text-[#64748B] dark:text-[#9AB0A6] uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-3">Voucher No.</th>
                     <th className="py-3 px-3">Expense Title &amp; Vendor</th>
                     <th className="py-3 px-3">Category</th>
@@ -1306,43 +1504,55 @@ export function UnionFinancialManagement({
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1B3B31]">
                   {(state.expenses || []).map((exp) => (
-                    <tr key={exp.id}>
-                      <td className="py-3 px-3 font-mono font-bold text-[#0C1A2E]">
+                    <tr key={exp.id} className="hover:bg-slate-50/60 dark:hover:bg-white/5">
+                      <td className="py-3 px-3 font-mono font-bold text-[#0C1A2E] dark:text-[#D4AF37]">
                         {exp.voucherNumber}
-                        <div className="text-[10px] text-[#64748B]">{exp.date}</div>
+                        <div className="text-[10px] text-[#64748B] dark:text-[#9AB0A6]">{exp.date}</div>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-bold text-[#0F172A]">{exp.title}</div>
-                        <div className="text-[11px] text-[#64748B]">Paid to: {exp.paidTo}</div>
+                        <div className="font-bold text-[#0F172A] dark:text-white">{exp.title}</div>
+                        <div className="text-[11px] text-[#64748B] dark:text-[#9AB0A6]">Paid to: {exp.paidTo}</div>
                       </td>
-                      <td className="py-3 px-3">{exp.category}</td>
-                      <td className="py-3 px-3">{exp.approvedBy}</td>
-                      <td className="py-3 px-3 font-mono font-bold text-rose-700">
+                      <td className="py-3 px-3 text-[#334155] dark:text-[#E2ECE7]">{exp.category}</td>
+                      <td className="py-3 px-3 text-[#334155] dark:text-[#E2ECE7]">{exp.approvedBy}</td>
+                      <td className="py-3 px-3 font-mono font-bold text-rose-700 dark:text-rose-400 tabular-nums">
                         {formatINR(exp.amount)}
                       </td>
-                      <td className="py-3 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (onDeleteExpense) onDeleteExpense(exp);
-                            else if (onMutate) {
-                              setPendingDeleteConfirm({
-                                title: 'Delete Expense Voucher',
-                                label: `${exp.title} (${formatINR(exp.amount)})`,
-                                onConfirm: async () => {
-                                  const res = await onMutate({ action: 'DELETE_EXPENSE', id: exp.id });
-                                  if (res.ok) showToast?.('Expense voucher deleted.', 'success');
-                                },
-                              });
-                            }
-                          }}
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                          title="Delete Expense"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => startEditExpense(exp)}
+                            data-testid={`edit-expense-${exp.id}`}
+                            title="Edit Expense Voucher"
+                            aria-label={`Edit ${exp.title}`}
+                            className="p-1.5 rounded-lg text-[#064E3B] dark:text-[#D4AF37] hover:bg-emerald-50 dark:hover:bg-white/10 cursor-pointer"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (onDeleteExpense) onDeleteExpense(exp);
+                              else if (onMutate) {
+                                setPendingDeleteConfirm({
+                                  title: 'Delete Expense Voucher',
+                                  label: `${exp.title} (${formatINR(exp.amount)})`,
+                                  onConfirm: async () => {
+                                    const res = await onMutate({ action: 'DELETE_EXPENSE', id: exp.id });
+                                    if (res.ok) showToast?.('Expense voucher deleted.', 'success');
+                                  },
+                                });
+                              }
+                            }}
+                            className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                            title="Delete Expense"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1358,32 +1568,54 @@ export function UnionFinancialManagement({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form
             onSubmit={handleCreateContribution}
-            className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
+            className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
           >
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
-              Record Student Contribution (₹ INR)
-            </h3>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
-                Select Student Member *
-              </label>
-              <SelectWithCustom
-                aria-label="Select Student Member"
-                value={cntStudentUid}
-                onChange={setCntStudentUid}
-                options={students.map((st) => ({
-                  value: st.uid,
-                  label: `${st.fullName} (${st.studentId})`,
-                }))}
-                customPlaceholder="Type student UID..."
-                selectClassName="w-full px-3 py-2.5 rounded-xl border border-[#CBD5E1] text-sm bg-white"
-                required
-              />
+            <div className="flex items-center justify-between border-b border-[#E2DDD2] dark:border-[#1B3B31] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
+                {editingContributionId ? 'Edit Student Contribution' : 'Record Student Contribution (₹ INR)'}
+              </h3>
+              {editingContributionId && (
+                <button
+                  type="button"
+                  onClick={resetContributionForm}
+                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                >
+                  Cancel Edit
+                </button>
+              )}
             </div>
 
+            {editingContributionId ? (
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
+                  Student Member *
+                </label>
+                <SelectWithCustom
+                  aria-label="Select Student Member"
+                  value={cntEditStudentUid}
+                  onChange={setCntEditStudentUid}
+                  options={students.map((st) => ({
+                    value: st.uid,
+                    label: `${st.fullName} (${st.studentId})`,
+                  }))}
+                  customPlaceholder="Type student UID..."
+                  selectClassName="w-full px-3 py-2.5 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-sm bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2]"
+                  required
+                />
+              </div>
+            ) : (
+              <StudentMultiSelectChecklist
+                students={activeStudents}
+                selectedUids={cntSelectedUids}
+                onChange={setCntSelectedUids}
+                label="Select Contributing Students *"
+                testIdPrefix="contrib-students"
+                maxHeightClass="max-h-48"
+              />
+            )}
+
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Contribution Purpose *
               </label>
               <input
@@ -1392,13 +1624,14 @@ export function UnionFinancialManagement({
                 onChange={(e) => setCntPurpose(e.target.value)}
                 required
                 placeholder="e.g., Annual Symposium & Union Membership"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                data-testid="contrib-purpose-input"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Amount (₹ INR) *
                 </label>
                 <input
@@ -1408,11 +1641,12 @@ export function UnionFinancialManagement({
                   onChange={(e) => setCntAmount(e.target.value)}
                   required
                   placeholder="1500"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm font-mono"
+                  data-testid="contrib-amount-input"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm font-mono tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Payment Method
                 </label>
                 <SelectWithCustom
@@ -1425,13 +1659,13 @@ export function UnionFinancialManagement({
                     .map((ct) => ct.name)}
                   onCustomValueCommit={(val) => handleAddFinCustomType('paymentMethods', val)}
                   customPlaceholder="Type payment method..."
-                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm bg-white"
+                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-sm bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Remarks
               </label>
               <input
@@ -1439,28 +1673,32 @@ export function UnionFinancialManagement({
                 value={cntRemarks}
                 onChange={(e) => setCntRemarks(e.target.value)}
                 placeholder="Optional receipt note..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
             <button
               type="submit"
               data-testid="submit-contribution-btn"
-              className="w-full py-2.5 rounded-xl bg-[#0C1A2E] text-[#E6C665] text-xs font-bold uppercase tracking-wider"
+              className="w-full py-2.5 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] text-[#E6C665] text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
-              Record Contribution &amp; Issue Receipt
+              {editingContributionId
+                ? 'Save Changes to Contribution'
+                : cntSelectedUids.length > 1
+                ? `Record Contribution (${cntSelectedUids.length} Students)`
+                : 'Record Contribution & Issue Receipt'}
             </button>
           </form>
 
-          <div className="lg:col-span-2 bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+          <div className="lg:col-span-2 bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white tabular-nums">
               Student Contributions Register ({formatINR(summary.totalStudentContributions)})
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2DDD2] text-[#64748B] uppercase tracking-wider text-[10px]">
+                  <tr className="border-b border-[#E2DDD2] dark:border-[#1B3B31] text-[#64748B] dark:text-[#9AB0A6] uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-3">Receipt No.</th>
                     <th className="py-3 px-3">Student</th>
                     <th className="py-3 px-3">Purpose</th>
@@ -1468,58 +1706,70 @@ export function UnionFinancialManagement({
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1B3B31]">
                   {(state.studentContributions || []).map((cnt) => {
                     const matchingRcp = (state.financialReceipts || []).find(
                       (r) => r.sourceRecordId === cnt.id || r.receiptNumber === cnt.receiptNumber
                     );
                     return (
-                      <tr key={cnt.id}>
-                        <td className="py-3 px-3 font-mono font-bold text-[#9A7515]">
+                      <tr key={cnt.id} className="hover:bg-slate-50/60 dark:hover:bg-white/5">
+                        <td className="py-3 px-3 font-mono font-bold text-[#9A7515] dark:text-[#D4AF37]">
                           {cnt.receiptNumber}
-                          <div className="text-[10px] text-[#64748B]">{cnt.date}</div>
+                          <div className="text-[10px] text-[#64748B] dark:text-[#9AB0A6]">{cnt.date}</div>
                         </td>
                         <td className="py-3 px-3">
-                          <div className="font-bold text-[#0F172A]">{cnt.studentName}</div>
-                          <div className="font-mono text-[11px] text-[#64748B]">{cnt.studentId}</div>
+                          <div className="font-bold text-[#0F172A] dark:text-white">{cnt.studentName}</div>
+                          <div className="font-mono text-[11px] text-[#64748B] dark:text-[#9AB0A6]">{cnt.studentId}</div>
                         </td>
-                        <td className="py-3 px-3">{cnt.purpose}</td>
-                        <td className="py-3 px-3 font-mono font-bold text-emerald-700">
+                        <td className="py-3 px-3 text-[#334155] dark:text-[#E2ECE7]">{cnt.purpose}</td>
+                        <td className="py-3 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {formatINR(cnt.amount)}
                         </td>
-                        <td className="py-3 px-3 text-right space-x-1.5">
-                          {matchingRcp && (
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {matchingRcp && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedReceipt(matchingRcp)}
+                                className="px-2.5 py-1 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-[11px] font-bold cursor-pointer"
+                              >
+                                Receipt
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => setSelectedReceipt(matchingRcp)}
-                              className="px-2.5 py-1 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-[11px] font-bold"
+                              onClick={() => startEditContribution(cnt)}
+                              data-testid={`edit-contrib-${cnt.id}`}
+                              title="Edit Contribution"
+                              aria-label={`Edit ${cnt.purpose}`}
+                              className="p-1.5 rounded-lg text-[#064E3B] dark:text-[#D4AF37] hover:bg-emerald-50 dark:hover:bg-white/10 cursor-pointer"
                             >
-                              Receipt
+                              <Edit3 className="w-4 h-4" />
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onDeleteContribution) onDeleteContribution(cnt);
-                              else if (onMutate) {
-                                setPendingDeleteConfirm({
-                                  title: 'Delete Student Contribution',
-                                  label: `${cnt.studentName} · ${cnt.purpose}`,
-                                  onConfirm: async () => {
-                                    const res = await onMutate({
-                                      action: 'DELETE_STUDENT_CONTRIBUTION',
-                                      id: cnt.id,
-                                    });
-                                    if (res.ok) showToast?.('Contribution deleted.', 'success');
-                                  },
-                                });
-                              }
-                            }}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                            title="Delete Contribution"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onDeleteContribution) onDeleteContribution(cnt);
+                                else if (onMutate) {
+                                  setPendingDeleteConfirm({
+                                    title: 'Delete Student Contribution',
+                                    label: `${cnt.studentName} · ${cnt.purpose}`,
+                                    onConfirm: async () => {
+                                      const res = await onMutate({
+                                        action: 'DELETE_STUDENT_CONTRIBUTION',
+                                        id: cnt.id,
+                                      });
+                                      if (res.ok) showToast?.('Contribution deleted.', 'success');
+                                    },
+                                  });
+                                }
+                              }}
+                              className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                              title="Delete Contribution"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1536,43 +1786,36 @@ export function UnionFinancialManagement({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form
             onSubmit={handleCreateDue}
-            className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
+            className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4 h-fit"
           >
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
-              Assign Student Union Due (₹ INR)
-            </h3>
+            <div className="flex items-center justify-between border-b border-[#E2DDD2] dark:border-[#1B3B31] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
+                {editingDueId ? 'Edit Student Union Due' : 'Assign Student Union Due (₹ INR)'}
+              </h3>
+              {editingDueId && (
+                <button
+                  type="button"
+                  onClick={resetDueForm}
+                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
 
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={dueAssignAll}
-                onChange={(e) => setDueAssignAll(e.target.checked)}
-                className="w-4 h-4 accent-[#0C1A2E] rounded"
+            {!editingDueId && (
+              <StudentMultiSelectChecklist
+                students={activeStudents}
+                selectedUids={dueSelectedUids}
+                onChange={setDueSelectedUids}
+                label="Select Students for Due *"
+                testIdPrefix="due-students"
+                maxHeightClass="max-h-48"
               />
-              Assign to All Active Students
-            </label>
-
-            {!dueAssignAll && (
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
-                  Select Student *
-                </label>
-                <SelectWithCustom
-                  aria-label="Select Student for Due"
-                  value={dueStudentUid}
-                  onChange={setDueStudentUid}
-                  options={students.map((st) => ({
-                    value: st.uid,
-                    label: `${st.fullName} (${st.studentId})`,
-                  }))}
-                  customPlaceholder="Type student UID..."
-                  selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm bg-white"
-                />
-              </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Due Title *
               </label>
               <input
@@ -1581,7 +1824,8 @@ export function UnionFinancialManagement({
                 onChange={(e) => setDueTitle(e.target.value)}
                 required
                 placeholder="e.g., Monthly Union Subscription — Dec 2026"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                data-testid="due-title-input"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
@@ -1598,7 +1842,7 @@ export function UnionFinancialManagement({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Total Due (₹ INR) *
                 </label>
                 <input
@@ -1608,11 +1852,12 @@ export function UnionFinancialManagement({
                   onChange={(e) => setDueTotalAmount(e.target.value)}
                   required
                   placeholder="500"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm font-mono"
+                  data-testid="due-amount-input"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm font-mono tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                   Due Date *
                 </label>
                 <input
@@ -1620,30 +1865,47 @@ export function UnionFinancialManagement({
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
+                Remarks
+              </label>
+              <input
+                type="text"
+                value={dueRemarks}
+                onChange={(e) => setDueRemarks(e.target.value)}
+                placeholder="Optional due note..."
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
+              />
             </div>
 
             <button
               type="submit"
               data-testid="submit-student-due-btn"
-              className="w-full py-2.5 rounded-xl bg-[#0C1A2E] text-[#E6C665] text-xs font-bold uppercase tracking-wider"
+              className="w-full py-2.5 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] text-[#E6C665] text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
-              Assign Student Due
+              {editingDueId
+                ? 'Save Changes to Student Due'
+                : dueSelectedUids.length > 1
+                ? `Assign Union Due (${dueSelectedUids.length} Students)`
+                : 'Assign Student Due'}
             </button>
           </form>
 
           {/* Student Dues Table */}
-          <div className="lg:col-span-2 bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+          <div className="lg:col-span-2 bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
               Student Dues &amp; Partial / Full Settlement Ledger
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2DDD2] text-[#64748B] uppercase tracking-wider text-[10px]">
+                  <tr className="border-b border-[#E2DDD2] dark:border-[#1B3B31] text-[#64748B] dark:text-[#9AB0A6] uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-3">Student</th>
                     <th className="py-3 px-3">Due Title</th>
                     <th className="py-3 px-3">Total (₹)</th>
@@ -1653,74 +1915,86 @@ export function UnionFinancialManagement({
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1B3B31]">
                   {(state.studentDues || []).map((due) => (
-                    <tr key={due.id}>
+                    <tr key={due.id} className="hover:bg-slate-50/60 dark:hover:bg-white/5">
                       <td className="py-3 px-3">
-                        <div className="font-bold text-[#0F172A]">{due.studentName}</div>
-                        <div className="font-mono text-[11px] text-[#64748B]">{due.studentId}</div>
+                        <div className="font-bold text-[#0F172A] dark:text-white">{due.studentName}</div>
+                        <div className="font-mono text-[11px] text-[#64748B] dark:text-[#9AB0A6]">{due.studentId}</div>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-[#0F172A]">{due.dueTitle}</div>
-                        <div className="text-[10px] text-[#64748B]">Due: {due.dueDate}</div>
+                        <div className="font-semibold text-[#0F172A] dark:text-white">{due.dueTitle}</div>
+                        <div className="text-[10px] text-[#64748B] dark:text-[#9AB0A6]">Due: {due.dueDate}</div>
                       </td>
-                      <td className="py-3 px-3 font-mono font-semibold">
+                      <td className="py-3 px-3 font-mono font-semibold tabular-nums">
                         {formatINR(due.totalAmount)}
                       </td>
-                      <td className="py-3 px-3 font-mono text-emerald-700 font-semibold">
+                      <td className="py-3 px-3 font-mono text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
                         {formatINR(due.paidAmount ?? due.amountPaid ?? 0)}
                       </td>
-                      <td className="py-3 px-3 font-mono text-rose-700 font-bold">
+                      <td className="py-3 px-3 font-mono text-rose-700 dark:text-rose-400 font-bold tabular-nums">
                         {formatINR(due.remainingAmount ?? due.remainingDue ?? 0)}
                       </td>
                       <td className="py-3 px-3">
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
                             due.status === 'paid'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                               : due.status === 'partial'
-                              ? 'bg-blue-100 text-blue-800'
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
                               : due.status === 'overdue'
-                              ? 'bg-rose-100 text-rose-800'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                           }`}
                         >
                           {due.status}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right space-x-1.5">
-                        {(due.remainingAmount ?? due.remainingDue ?? 0) > 0 && (
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {(due.remainingAmount ?? due.remainingDue ?? 0) > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPayingDue(due);
+                                setPayAmount(String(due.remainingAmount ?? due.remainingDue ?? 0));
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold cursor-pointer"
+                            >
+                              Record Payment
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => startEditDue(due)}
+                            data-testid={`edit-due-${due.id}`}
+                            title="Edit Student Due"
+                            aria-label={`Edit ${due.dueTitle}`}
+                            className="p-1.5 rounded-lg text-[#064E3B] dark:text-[#D4AF37] hover:bg-emerald-50 dark:hover:bg-white/10 cursor-pointer"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
-                              setPayingDue(due);
-                              setPayAmount(String(due.remainingAmount ?? due.remainingDue ?? 0));
+                              if (onDeleteStudentDue) onDeleteStudentDue(due);
+                              else if (onMutate) {
+                                setPendingDeleteConfirm({
+                                  title: 'Delete Student Due',
+                                  label: `${due.studentName} · ${due.dueTitle}`,
+                                  onConfirm: async () => {
+                                    const res = await onMutate({ action: 'DELETE_STUDENT_DUE', id: due.id });
+                                    if (res.ok) showToast?.('Student due removed.', 'success');
+                                  },
+                                });
+                              }
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold"
+                            className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                            title="Delete Due"
                           >
-                            Record Payment
+                            <Trash2 className="w-4 h-4" />
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (onDeleteStudentDue) onDeleteStudentDue(due);
-                            else if (onMutate) {
-                              setPendingDeleteConfirm({
-                                title: 'Delete Student Due',
-                                label: `${due.studentName} · ${due.dueTitle}`,
-                                onConfirm: async () => {
-                                  const res = await onMutate({ action: 'DELETE_STUDENT_DUE', id: due.id });
-                                  if (res.ok) showToast?.('Student due removed.', 'success');
-                                },
-                              });
-                            }
-                          }}
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                          title="Delete Due"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1733,13 +2007,13 @@ export function UnionFinancialManagement({
 
       {/* TAB 6: FINANCIAL REPORTS */}
       {activeTab === 'reports' && (
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2DDD2] pb-4">
+        <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl p-6 shadow-xs space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2DDD2] dark:border-[#1B3B31] pb-4">
             <div>
-              <h3 className="font-serif text-xl font-bold text-[#0F172A]">
+              <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-white">
                 Official AL-NIBRAS Financial Statement &amp; Audit Report (₹ INR)
               </h3>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#64748B] dark:text-[#9AB0A6]">
                 Complete summary of Income, Expenses, Student Contributions, and Pending Dues.
               </p>
             </div>
@@ -1747,14 +2021,14 @@ export function UnionFinancialManagement({
               <button
                 type="button"
                 onClick={handleExportFinancialCsv}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0C1A2E] text-[#E6C665] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0C1A2E] text-[#E6C665] text-xs font-bold cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4" /> Download CSV Report
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C59B27] text-[#07111F] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C59B27] text-[#07111F] text-xs font-bold cursor-pointer"
               >
                 <Printer className="w-4 h-4" /> Print Financial Report
               </button>
@@ -1762,21 +2036,21 @@ export function UnionFinancialManagement({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div className="text-xs font-bold text-emerald-900">Verified Total Income</div>
-              <div className="font-serif text-2xl font-extrabold text-emerald-800 mt-1">
+            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60">
+              <div className="text-xs font-bold text-emerald-900 dark:text-emerald-300">Verified Total Income</div>
+              <div className="font-serif text-2xl font-extrabold text-emerald-800 dark:text-emerald-400 tabular-nums mt-1">
                 {formatINR(summary.totalIncome)}
               </div>
             </div>
-            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200">
-              <div className="text-xs font-bold text-rose-900">Verified Total Expenses</div>
-              <div className="font-serif text-2xl font-extrabold text-rose-800 mt-1">
+            <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60">
+              <div className="text-xs font-bold text-rose-900 dark:text-rose-300">Verified Total Expenses</div>
+              <div className="font-serif text-2xl font-extrabold text-rose-800 dark:text-rose-400 tabular-nums mt-1">
                 {formatINR(summary.totalExpenses)}
               </div>
             </div>
-            <div className="p-4 rounded-xl bg-[#FEF9E7] border border-[#C59B27]">
-              <div className="text-xs font-bold text-[#785A0A]">Net Closing Treasury Balance</div>
-              <div className="font-serif text-2xl font-extrabold text-[#0C1A2E] mt-1">
+            <div className="p-4 rounded-xl bg-[#FEF9E7] dark:bg-[#192822] border border-[#C59B27]/70">
+              <div className="text-xs font-bold text-[#785A0A] dark:text-[#D4AF37]">Net Closing Treasury Balance</div>
+              <div className="font-serif text-2xl font-extrabold text-[#0C1A2E] dark:text-white tabular-nums mt-1">
                 {formatINR(summary.currentBalance)}
               </div>
             </div>
@@ -1784,20 +2058,23 @@ export function UnionFinancialManagement({
 
           {/* Financial Audit Log */}
           <div>
-            <h4 className="font-serif text-base font-bold text-[#0F172A] mb-3">
+            <h4 className="font-serif text-base font-bold text-[#0F172A] dark:text-white mb-3">
               Financial Audit Trail
             </h4>
             <div className="space-y-2">
               {(state.financialAuditLogs || []).map((log) => (
                 <div
                   key={log.id}
-                  className="p-3 rounded-xl border border-[#E2DDD2] bg-[#F8FAFC] flex items-center justify-between text-xs"
+                  className="p-3 rounded-xl border border-[#E2DDD2] dark:border-[#1B3B31] bg-[#F8FAFC] dark:bg-[#071713] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                 >
                   <div>
-                    <span className="font-mono font-bold text-[#0C1A2E] mr-2">[{log.action}]</span>
-                    <span className="text-[#334155]">{log.details}</span>
+                    <span className="font-mono font-bold text-[#0C1A2E] dark:text-[#D4AF37] mr-2">[{log.action}]</span>
+                    <span className="text-[#334155] dark:text-[#E2ECE7]">{log.details}</span>
+                    <span className="ml-2 text-[11px] text-[#64748B] dark:text-[#9AB0A6]">
+                      · {log.actorName} · {formatIndiaDateTime(log.createdAt)}
+                    </span>
                   </div>
-                  <span className="font-mono font-bold text-[#9A7515]">
+                  <span className="font-mono font-bold text-[#9A7515] dark:text-[#D4AF37] tabular-nums shrink-0">
                     {formatINR(log.amount)}
                   </span>
                 </div>
@@ -1816,32 +2093,32 @@ export function UnionFinancialManagement({
         >
           <form
             onSubmit={handleConfirmDuePayment}
-            className="bg-white border border-[#E2DDD2] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4"
+            className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E2DDD2] pb-3">
-              <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E2DDD2] dark:border-[#1B3B31] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
                 Record Due Payment (₹ INR)
               </h3>
               <button
                 type="button"
                 onClick={() => setPayingDue(null)}
-                className="text-slate-400 hover:text-slate-700"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2DDD2] text-xs space-y-1">
-              <div className="font-bold text-[#0F172A]">{payingDue.studentName}</div>
-              <div className="text-[#475569]">{payingDue.dueTitle}</div>
-              <div className="font-mono font-bold text-rose-700">
+            <div className="p-3.5 rounded-xl bg-[#FDFBF7] dark:bg-[#071713] border border-[#E2DDD2] dark:border-[#1B3B31] text-xs space-y-1">
+              <div className="font-bold text-[#0F172A] dark:text-white">{payingDue.studentName}</div>
+              <div className="text-[#475569] dark:text-[#9AB0A6]">{payingDue.dueTitle}</div>
+              <div className="font-mono font-bold text-rose-700 dark:text-rose-400 tabular-nums">
                 Remaining Balance: {formatINR(payingDue.remainingAmount ?? payingDue.remainingDue ?? 0)} (of{' '}
                 {formatINR(payingDue.totalAmount)})
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Payment Amount (₹ INR) *
               </label>
               <input
@@ -1851,12 +2128,12 @@ export function UnionFinancialManagement({
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
                 required
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm font-mono"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm font-mono tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Payment Method
               </label>
               <SelectWithCustom
@@ -1869,12 +2146,12 @@ export function UnionFinancialManagement({
                   .map((ct) => ct.name)}
                 onCustomValueCommit={(val) => handleAddFinCustomType('paymentMethods', val)}
                 customPlaceholder="Type payment method..."
-                selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm bg-white"
+                selectClassName="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-sm bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#9AB0A6] mb-1">
                 Remarks
               </label>
               <input
@@ -1882,7 +2159,7 @@ export function UnionFinancialManagement({
                 value={payRemarks}
                 onChange={(e) => setPayRemarks(e.target.value)}
                 placeholder="Installment or full settlement note..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] bg-white dark:bg-[#071713] text-[#0F172A] dark:text-[#F0F5F2] text-sm"
               />
             </div>
 
@@ -1890,13 +2167,13 @@ export function UnionFinancialManagement({
               <button
                 type="button"
                 onClick={() => setPayingDue(null)}
-                className="px-4 py-2 rounded-xl border border-[#CBD5E1] text-xs font-bold"
+                className="px-4 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-xs font-bold dark:text-[#E2ECE7] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider"
+                className="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Confirm Payment &amp; Issue Receipt
               </button>
@@ -1912,20 +2189,20 @@ export function UnionFinancialManagement({
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+          <div className="bg-white dark:bg-[#0D231D] border border-[#E2DDD2] dark:border-[#1B3B31] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white">
               {pendingDeleteConfirm.title}
             </h3>
-            <p className="text-xs text-[#475569]">
+            <p className="text-xs text-[#475569] dark:text-[#9AB0A6]">
               Are you sure you want to permanently remove{' '}
-              <span className="font-bold text-[#0F172A]">{pendingDeleteConfirm.label}</span> from the
+              <span className="font-bold text-[#0F172A] dark:text-white">{pendingDeleteConfirm.label}</span> from the
               AL-NIBRAS Treasury Ledger?
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setPendingDeleteConfirm(null)}
-                className="px-4 py-2 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#475569]"
+                className="px-4 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1B3B31] text-xs font-semibold text-[#475569] dark:text-[#E2ECE7] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1935,7 +2212,7 @@ export function UnionFinancialManagement({
                   await pendingDeleteConfirm.onConfirm();
                   setPendingDeleteConfirm(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold"
+                className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer"
               >
                 Delete Record
               </button>

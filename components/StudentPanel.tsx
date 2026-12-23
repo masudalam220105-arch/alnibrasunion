@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   LayoutDashboard,
@@ -37,6 +37,9 @@ import {
   Star,
   Camera,
   Upload,
+  Search,
+  History,
+  Coins,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -46,6 +49,7 @@ import {
   RippleButton,
   StaggerGrid,
   StaggerItem,
+  TabTransitionView,
 } from './MotionPrimitives';
 import { LiveDateTimeClock } from './LiveDateTimeClock';
 import { SafeImage } from './SafeImage';
@@ -79,9 +83,11 @@ const StudentFinancialStatementView = dynamic(
   { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading financial statement...</div> }
 );
 import {
+  computeFinancialSummary,
   countUnreadNotifications,
   filterVisibleContent,
   formatIndiaDate,
+  formatIndiaDateTime,
   formatINR,
   getFineAmounts,
   isNotificationUnreadForUser,
@@ -130,12 +136,42 @@ export function StudentPanel({
   onRealtimeSync,
   showToast,
 }: StudentPanelProps) {
-  const [activeTab, setActiveTab] = useState<StudentTab>('dashboard');
+  const [activeTab, setActiveTabState] = useState<StudentTab>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem('alnibras_student_active_tab_v1') as StudentTab | null;
+        if (saved) return saved;
+      } catch {
+        // Ignore storage error
+      }
+    }
+    return 'dashboard';
+  });
+  const setActiveTab = (tab: StudentTab) => {
+    setActiveTabState(tab);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('alnibras_student_active_tab_v1', tab);
+      } catch {
+        // Ignore storage error
+      }
+    }
+  };
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('alnibras_student_active_tab_v1', activeTab);
+    } catch {
+      // Ignore storage error
+    }
+  }, [activeTab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [galleryTabFilter, setGalleryTabFilter] = useState<'user' | 'all'>('user');
   const [committeeTypeFilter, setCommitteeTypeFilter] = useState<'all' | 'core' | 'sub'>('all');
+  const [txSearch, setTxSearch] = useState('');
+  const [txTypeFilter, setTxTypeFilter] = useState<'all' | 'INCOME' | 'EXPENSE'>('all');
   const [searchedMemberPreview, setSearchedMemberPreview] = useState<PortalTopSearchResult | null>(
     null
   );
@@ -217,24 +253,16 @@ export function StudentPanel({
     [state.calendarEvents]
   );
 
-  // Union Financial Calculations (Part 8: Current Balance = Total Income - Total Expenses)
-  const totalUnionIncome = useMemo(
-    () => (state.income || []).reduce((sum, inc) => sum + (Number(inc.amount) || 0), 0),
-    [state.income]
+  // Union Financial Calculations (preferring authoritative server unionFinancialSummary)
+  const unionSummary = useMemo(
+    () => state.unionFinancialSummary || computeFinancialSummary(state),
+    [state]
   );
-  const totalUnionExpenses = useMemo(
-    () => (state.expenses || []).reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0),
-    [state.expenses]
-  );
-  const currentUnionBalance = totalUnionIncome - totalUnionExpenses;
-  const totalOutstandingDues = useMemo(
-    () =>
-      (state.studentDues || []).reduce(
-        (sum, d) => sum + (Number(d.remainingAmount ?? d.remainingDue) || 0),
-        0
-      ),
-    [state.studentDues]
-  );
+  const totalUnionIncome = unionSummary.totalIncome;
+  const totalUnionExpenses = unionSummary.totalExpenses;
+  const currentUnionBalance = unionSummary.currentUnionBalance;
+  const totalStudentContributions = unionSummary.totalStudentContributions;
+  const totalOutstandingDues = unionSummary.totalOutstandingDues;
 
   // Consolidated Union Financial Transaction History (Part 8)
   const unionTransactions = useMemo(() => {
@@ -260,6 +288,20 @@ export function StudentPanel({
     }));
     return [...incList, ...expList].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   }, [state.income, state.expenses]);
+
+  const filteredUnionTransactions = useMemo(() => {
+    const q = txSearch.trim().toLowerCase();
+    return unionTransactions.filter((tx) => {
+      if (txTypeFilter !== 'all' && tx.type !== txTypeFilter) return false;
+      if (!q) return true;
+      return (
+        String(tx.title || '').toLowerCase().includes(q) ||
+        String(tx.category || '').toLowerCase().includes(q) ||
+        String(tx.description || '').toLowerCase().includes(q) ||
+        String(tx.recordedBy || '').toLowerCase().includes(q)
+      );
+    });
+  }, [unionTransactions, txSearch, txTypeFilter]);
 
   // Change Username State
   const [newUsernameInput, setNewUsernameInput] = useState(currentUser.username);
@@ -703,7 +745,7 @@ export function StudentPanel({
 
         {/* Student Viewport */}
         <main className="p-6 lg:p-8 space-y-8 max-w-7xl w-full mx-auto">
-          <div className="space-y-8">
+          <TabTransitionView tabKey={activeTab} className="space-y-8">
           {/* 1. STUDENT DASHBOARD */}
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
@@ -761,87 +803,95 @@ export function StudentPanel({
               </div>
 
               {/* Balanced 4-Column Financial & Academic KPI Strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('financialSummary')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
-                      Union Treasury
-                    </span>
-                    <Wallet className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                  </div>
-                  <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
-                    {formatINR(currentUnionBalance)}
-                  </div>
-                  <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    In {formatINR(totalUnionIncome)} · Out {formatINR(totalUnionExpenses)}
-                  </div>
-                </button>
+              <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('financialSummary')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                        Union Treasury
+                      </span>
+                      <Wallet className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    </div>
+                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter value={currentUnionBalance} formatter={formatINR} />
+                    </div>
+                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      In {formatINR(totalUnionIncome)} · Out {formatINR(totalUnionExpenses)}
+                    </div>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('fines')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
-                      Personal Fines
-                    </span>
-                    <Receipt className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                  </div>
-                  <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
-                    {formatINR(myRemainingFine)}
-                  </div>
-                  <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1">
-                    {myOpenFinesAndDuesCount === 0
-                      ? 'All clear — no pending fines'
-                      : myTotalPaidFine > 0
-                      ? `${myOpenFinesAndDuesCount} open · Paid ${formatINR(myTotalPaidFine)} of ${formatINR(myTotalAssignedFine)}`
-                      : `${myOpenFinesAndDuesCount} pending fine / due record(s)`}
-                  </div>
-                </button>
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('fines')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                        Personal Fines
+                      </span>
+                      <Receipt className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    </div>
+                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter value={myRemainingFine} formatter={formatINR} />
+                    </div>
+                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1">
+                      {myOpenFinesAndDuesCount === 0
+                        ? 'All clear — no pending fines'
+                        : myTotalPaidFine > 0
+                        ? `${myOpenFinesAndDuesCount} open · Paid ${formatINR(myTotalPaidFine)} of ${formatINR(myTotalAssignedFine)}`
+                        : `${myOpenFinesAndDuesCount} pending fine / due record(s)`}
+                    </div>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('myResults')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
-                      Merit &amp; Results
-                    </span>
-                    <Award className="w-4 h-4 text-[#B48A3E] dark:text-[#D4AF37]" />
-                  </div>
-                  <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
-                    {myTotalPoints} pts
-                  </div>
-                  <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {myPublishedResultsCount} Published competition results
-                  </div>
-                </button>
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('myResults')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                        Merit &amp; Results
+                      </span>
+                      <Award className="w-4 h-4 text-[#B48A3E] dark:text-[#D4AF37]" />
+                    </div>
+                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter value={myTotalPoints} /> pts
+                    </div>
+                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {myPublishedResultsCount} Published competition results
+                    </div>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab(myUnreadChats > 0 ? 'messages' : 'notifications')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
-                      Inbox &amp; Alerts
-                    </span>
-                    <Bell className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                  </div>
-                  <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
-                    {myUnreadChats + unreadNotifCount} Unread
-                  </div>
-                  <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {myUnreadChats} Chat · {unreadNotifCount} Notifications
-                  </div>
-                </button>
-              </div>
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(myUnreadChats > 0 ? 'messages' : 'notifications')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                        Inbox &amp; Alerts
+                      </span>
+                      <Bell className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    </div>
+                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter value={myUnreadChats + unreadNotifCount} /> Unread
+                    </div>
+                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {myUnreadChats} Chat · {unreadNotifCount} Notifications
+                    </div>
+                  </button>
+                </StaggerItem>
+              </StaggerGrid>
 
               {/* 3-Panel Organized Stream: Upcoming Calendar, Latest Notices & Announcements */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1273,19 +1323,25 @@ export function StudentPanel({
             />
           )}
 
-          {/* 12. OFFICIAL UNION FINANCIAL SUMMARY (Part 8: Read-Only for All Students) */}
+          {/* 12. OFFICIAL UNION FINANCIAL SUMMARY (Part 8: Complete Read-Only Treasury & Audit History) */}
           {activeTab === 'financialSummary' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
-                  Union Financial Summary
-                </h1>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
-                  Official financial transparency ledger of Al-Nibras Class Union (Read-Only)
-                </p>
+            <div data-testid="student-union-financial-summary" className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <h1 className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white">
+                    Union Financial Summary
+                  </h1>
+                  <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                    Live transparent accounts, treasury breakdown, and complete union financial audit history
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 self-start sm:self-auto">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Live Treasury Ledger
+                </span>
               </div>
 
-              <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <StaggerItem>
                   <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
                     <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
@@ -1325,27 +1381,138 @@ export function StudentPanel({
                 <StaggerItem>
                   <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
                     <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
-                      <span>Outstanding Amount</span>
-                      <AlertCircle className="w-4 h-4 text-amber-600" />
+                      <span>Student Contributions</span>
+                      <Coins className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
                     </div>
                     <div className="text-2xl font-extrabold text-[#17221F] dark:text-white tabular-nums">
+                      <AnimatedCounter value={totalStudentContributions} formatter={formatINR} />
+                    </div>
+                  </InteractiveCard>
+                </StaggerItem>
+
+                <StaggerItem>
+                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
+                      <span>Outstanding Dues</span>
+                      <AlertCircle className="w-4 h-4 text-amber-600" />
+                    </div>
+                    <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">
                       <AnimatedCounter value={totalOutstandingDues} formatter={formatINR} />
                     </div>
                   </InteractiveCard>
                 </StaggerItem>
               </StaggerGrid>
 
-              {/* Complete Financial Transaction History */}
-              <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden">
-                <div className="px-6 py-4 border-b border-[#E5EAE6] dark:border-[#1B3B31]">
-                  <h2 className="text-base font-bold text-[#17221F] dark:text-white">
-                    Complete Financial Transaction History
+              {/* Category Breakdown */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-3">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white">
+                    Income Breakdown by Category
                   </h2>
+                  {Object.keys(unionSummary.incomeByCategory || {}).length === 0 ? (
+                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">No categorized income recorded yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {Object.entries(unionSummary.incomeByCategory || {}).map(([cat, amt]) => {
+                        const pct = totalUnionIncome > 0 ? Math.min(100, Math.round((amt / totalUnionIncome) * 100)) : 0;
+                        return (
+                          <div key={cat} className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span className="font-semibold text-[#17221F] dark:text-white">{cat}</span>
+                              <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                {formatINR(amt)} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#071713] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-emerald-600 transition-all duration-500"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
-                {unionTransactions.length === 0 ? (
+                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-3">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white">
+                    Expense Breakdown by Category
+                  </h2>
+                  {Object.keys(unionSummary.expenseByCategory || {}).length === 0 ? (
+                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">No categorized expenses recorded yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {Object.entries(unionSummary.expenseByCategory || {}).map(([cat, amt]) => {
+                        const pct = totalUnionExpenses > 0 ? Math.min(100, Math.round((amt / totalUnionExpenses) * 100)) : 0;
+                        return (
+                          <div key={cat} className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span className="font-semibold text-[#17221F] dark:text-white">{cat}</span>
+                              <span className="font-mono font-bold text-rose-700 dark:text-rose-400 tabular-nums">
+                                {formatINR(amt)} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#071713] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-rose-500 transition-all duration-500"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Complete Financial Transaction History */}
+              <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#E5EAE6] dark:border-[#1B3B31] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-[#17221F] dark:text-white">
+                      Complete Financial Transaction History ({filteredUnionTransactions.length})
+                    </h2>
+                    <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">
+                      All published union income &amp; expenditure entries
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[#718078] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={txSearch}
+                        onChange={(e) => setTxSearch(e.target.value)}
+                        placeholder="Search ledger..."
+                        aria-label="Search union financial transactions"
+                        className="pl-8 pr-3 py-1.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-xs text-[#17221F] dark:text-white focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37]"
+                      />
+                    </div>
+                    <div className="inline-flex rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] p-0.5 bg-[#F8FAF7] dark:bg-[#071713]">
+                      {(['all', 'INCOME', 'EXPENSE'] as const).map((tp) => (
+                        <button
+                          key={tp}
+                          type="button"
+                          onClick={() => setTxTypeFilter(tp)}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                            txTypeFilter === tp
+                              ? 'bg-[#064E3B] text-white'
+                              : 'text-[#718078] dark:text-[#9AB0A6] hover:text-[#17221F] dark:hover:text-white'
+                          }`}
+                        >
+                          {tp === 'all' ? 'All' : tp}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {filteredUnionTransactions.length === 0 ? (
                   <div className="p-10 text-center text-xs text-[#718078] dark:text-[#9AB0A6]">
-                    No financial transactions recorded yet.
+                    No financial transactions match your current filter.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -1361,9 +1528,9 @@ export function StudentPanel({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
-                        {unionTransactions.map((tx) => (
-                          <tr key={tx.id}>
-                            <td className="py-3 px-4 font-mono whitespace-nowrap">{tx.date}</td>
+                        {filteredUnionTransactions.map((tx) => (
+                          <tr key={tx.id} className="hover:bg-[#F8FAF7]/70 dark:hover:bg-white/5 transition-colors">
+                            <td className="py-3 px-4 font-mono tabular-nums whitespace-nowrap">{tx.date}</td>
                             <td className="py-3 px-4">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
@@ -1385,7 +1552,7 @@ export function StudentPanel({
                               </div>
                             </td>
                             <td
-                              className={`py-3 px-4 font-mono font-bold whitespace-nowrap ${
+                              className={`py-3 px-4 font-mono tabular-nums font-bold whitespace-nowrap ${
                                 tx.type === 'INCOME'
                                   ? 'text-emerald-700 dark:text-emerald-400'
                                   : 'text-rose-700 dark:text-rose-400'
@@ -1399,6 +1566,54 @@ export function StudentPanel({
                         ))}
                       </tbody>
                     </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Union Financial Audit History */}
+              <div
+                data-testid="student-union-audit-history"
+                className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden"
+              >
+                <div className="px-6 py-4 border-b border-[#E5EAE6] dark:border-[#1B3B31] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <History className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    <h2 className="text-base font-bold text-[#17221F] dark:text-white">
+                      Union Financial Audit History ({(state.financialAuditLogs || []).length})
+                    </h2>
+                  </div>
+                </div>
+                {(state.financialAuditLogs || []).length === 0 ? (
+                  <div className="p-8 text-center text-xs text-[#718078] dark:text-[#9AB0A6]">
+                    No financial audit events recorded yet.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31] max-h-96 overflow-y-auto">
+                    {(state.financialAuditLogs || []).map((log) => (
+                      <div
+                        key={log.id}
+                        className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-[#F8FAF7]/60 dark:hover:bg-white/5 transition-colors"
+                      >
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                              [{log.action}]
+                            </span>
+                            <span className="text-[#17221F] dark:text-white font-medium">
+                              {log.details}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#718078] dark:text-[#9AB0A6] font-mono tabular-nums">
+                            {log.actorName} · {formatIndiaDateTime(log.createdAt)}
+                          </div>
+                        </div>
+                        {typeof log.amount === 'number' && log.amount > 0 && (
+                          <span className="font-mono font-bold text-[#17221F] dark:text-[#D4AF37] tabular-nums shrink-0">
+                            {formatINR(log.amount)}
+                          </span>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -1988,7 +2203,7 @@ export function StudentPanel({
               </form>
             </div>
           )}
-          </div>
+          </TabTransitionView>
         </main>
       </div>
 

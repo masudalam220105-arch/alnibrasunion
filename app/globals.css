@@ -302,6 +302,10 @@
   font-family: var(--font-poppins), var(--font-montserrat), system-ui, sans-serif;
 }
 
+.font-cert-script {
+  font-family: 'Great Vibes', 'Alex Brush', 'Playfair Display', Georgia, cursive;
+}
+
 @page {
   size: A4 landscape;
   margin: 0;

@@ -31,6 +31,7 @@ import { DeviceFileUpload, type UploadedFileMeta } from './DeviceFileUpload';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import SelectWithCustom from './SelectWithCustom';
 import { OfficialReceiptModal } from './UnionFinancialManagement';
+import StudentMultiSelectChecklist from './StudentMultiSelectChecklist';
 
 export interface AdminFineManagementProps {
   fines: FineRecord[];
@@ -959,38 +960,15 @@ export function AdminFineManagement({
                   )}
 
                   {recipientMode === 'multiple' && (
-                    <div className="pt-2 space-y-1">
-                      <label className="block text-slate-600 mb-1">
-                        Select Students ({selectedStudentUids.length} selected)
-                      </label>
-                      <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-lg p-2 space-y-1 bg-[#FAF9F5]">
-                        {students.map((s) => {
-                          const isChecked = selectedStudentUids.includes(s.uid);
-                          return (
-                            <label
-                              key={s.uid}
-                              className="flex items-center gap-2 text-xs text-slate-800 hover:bg-white p-1 rounded cursor-pointer"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setSelectedStudentUids((prev) => [...prev, s.uid]);
-                                  } else {
-                                    setSelectedStudentUids((prev) =>
-                                      prev.filter((id) => id !== s.uid)
-                                    );
-                                  }
-                                }}
-                              />
-                              <span>
-                                {s.fullName} ({s.rollNumber}) · {s.department}
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
+                    <div className="pt-2">
+                      <StudentMultiSelectChecklist
+                        students={students}
+                        selectedUids={selectedStudentUids}
+                        onChange={setSelectedStudentUids}
+                        label="Select Students"
+                        testIdPrefix="fine-students"
+                        maxHeightClass="max-h-44"
+                      />
                     </div>
                   )}
 

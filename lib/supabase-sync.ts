@@ -47,11 +47,21 @@ export async function broadcastPortalUpdate(topic: 'portal' | 'chat' = 'portal')
 
   if (!isSupabaseConfigured() || !sharedBroadcastChannel) return;
   try {
-    await sharedBroadcastChannel.send({
-      type: 'broadcast',
-      event: 'portal_update',
-      payload: { topic, at: Date.now() },
-    });
+    const channelAny = sharedBroadcastChannel as unknown as {
+      state?: string;
+      send: (args: Record<string, unknown>) => Promise<unknown>;
+      httpSend?: (event: string, payload: Record<string, unknown>) => Promise<unknown>;
+    };
+    const payload = { topic, at: Date.now() };
+    if (channelAny.state === 'joined') {
+      await channelAny.send({
+        type: 'broadcast',
+        event: 'portal_update',
+        payload,
+      });
+    } else if (typeof channelAny.httpSend === 'function') {
+      await channelAny.httpSend('portal_update', payload);
+    }
   } catch {
     // Non-fatal
   }

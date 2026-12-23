@@ -22,9 +22,12 @@ import type {
   StudentDueRecord,
   StudentPointSummary,
   StudentResultRecord,
+  UnionFinancialSummary,
   UserProfile,
   UserRole,
 } from './types';
+
+export type { UnionFinancialSummary };
 
 export const ID_REGEX = /^[a-zA-Z0-9_\-]+$/;
 
@@ -760,28 +763,6 @@ export function parseUnionEventDate(eventDateStr: string): string {
     return getIndiaDateISO(parsed);
   }
   return '2026-11-18';
-}
-
-export interface UnionFinancialSummary {
-  totalIncome: number;
-  totalExpenses: number;
-  currentUnionBalance: number;
-  currentBalance: number;
-  totalStudentContributions: number;
-  totalDuePaymentsReceived: number;
-  totalGeneralIncome: number;
-  totalOutstandingDues: number;
-  pendingStudentDues: number;
-  totalStudentsWhoPaid: number;
-  studentsPaidCount: number;
-  totalStudentsWithPendingPayments: number;
-  studentsPendingCount: number;
-  monthlyIncome: number;
-  monthlyExpenses: number;
-  categoryIncomeMap: Record<string, number>;
-  categoryExpenseMap: Record<string, number>;
-  incomeByCategory: Record<string, number>;
-  expenseByCategory: Record<string, number>;
 }
 
 /**

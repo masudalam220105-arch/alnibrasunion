@@ -12,6 +12,7 @@ import {
 } from '@/lib/server-db';
 import { emitPortalUpdate } from '@/lib/portal-events';
 import {
+  checkRemoteSupabaseUpdate,
   ensureServerHydratedFromSupabase,
   hasSupabaseHydratedOnce,
   isSupabaseAdminConfigured,
@@ -19,6 +20,8 @@ import {
   syncStoreDeltaToSupabaseServer,
 } from '@/lib/supabase-server';
 import {
+  PORTAL_SESSION_HEADER_NAME,
+  SESSION_COOKIE_NAME,
   attachSessionCookies,
   checkAndRecordLoginRateLimit,
   clearLoginFailuresOnSuccess,
@@ -99,15 +102,28 @@ function checkRateLimit(ip: string): boolean {
 export async function GET(req: NextRequest) {
   const store = loadServerStore();
   const versionOnly = req.nextUrl.searchParams.get('versionOnly') === '1';
+  const freshRequested = req.nextUrl.searchParams.get('fresh') === '1';
+
   if (versionOnly) {
+    if (isSupabaseAdminConfigured()) {
+      await checkRemoteSupabaseUpdate(store, { minCheckIntervalMs: 2000 });
+    }
     return NextResponse.json({
       ok: true,
       version: store.mutationVersion || 1,
     });
   }
+
   if (isSupabaseAdminConfigured()) {
-    await ensureServerHydratedFromSupabase(store, { staleWhileRevalidate: true });
+    if (!hasSupabaseHydratedOnce()) {
+      await ensureServerHydratedFromSupabase(store);
+    } else if (freshRequested) {
+      await checkRemoteSupabaseUpdate(store, { minCheckIntervalMs: 500 });
+    } else {
+      await ensureServerHydratedFromSupabase(store, { staleWhileRevalidate: true });
+    }
   }
+
   const fallbackActorUid = req.nextUrl.searchParams.get('actorUid') || '';
   const resolved = resolveAuthenticatedActor(req, store, {
     requireCsrf: false,
@@ -172,6 +188,17 @@ export async function POST(req: NextRequest) {
           };
           const headers = new Headers(response.headers);
           headers.delete('content-length');
+          // Explicitly preserve multiple Set-Cookie headers across runtimes
+          const setCookies =
+            typeof response.headers.getSetCookie === 'function'
+              ? response.headers.getSetCookie()
+              : [];
+          if (setCookies.length > 0) {
+            headers.delete('set-cookie');
+            for (const c of setCookies) {
+              headers.append('set-cookie', c);
+            }
+          }
           return new NextResponse(JSON.stringify(updatedJson), {
             status: response.status,
             statusText: response.statusText,
@@ -295,6 +322,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     const response = NextResponse.json({
       ok: true,
       user,
+      sessionToken: issuedSession.sessionCookieValue,
       csrfToken: issuedSession.csrfToken,
       passwordScheme: verResult.needsUpgrade ? 'upgraded_to_scrypt_v2' : verResult.scheme,
       state: scopeStateForActor(state, user),
@@ -390,6 +418,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       const response = NextResponse.json({
         ok: true,
         user: matchedUser,
+        sessionToken: issuedSession.sessionCookieValue,
         csrfToken: issuedSession.csrfToken,
         state: scopeStateForActor(state, matchedUser),
       });
@@ -505,10 +534,12 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     });
   }
 
-  // Require valid authenticated actor (with session/CSRF check when session cookie is present) for all protected portal operations
-  const hasSessionCookie = Boolean(req.cookies.get('alnibras_session')?.value);
+  // Require valid authenticated actor (with session/CSRF check when session token is present) for all protected portal operations
+  const hasSessionToken = Boolean(
+    req.cookies.get(SESSION_COOKIE_NAME)?.value || req.headers.get(PORTAL_SESSION_HEADER_NAME)
+  );
   const authResult = resolveAuthenticatedActor(req, store, {
-    requireCsrf: hasSessionCookie,
+    requireCsrf: hasSessionToken,
     fallbackActorUid: actorUid,
   });
 
@@ -2981,6 +3012,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
         ? state.income[existingIdx].receiptNumber!
         : `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
 
+    const prevInc = existingIdx >= 0 ? state.income[existingIdx] : undefined;
     const recordId = existingIdx >= 0 ? id : `inc_${Date.now()}`;
     const incomeRecord: IncomeRecord = {
       id: recordId,
@@ -2990,36 +3022,59 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       amount,
       date,
       receivedFrom,
-      studentUid: matchedStudent?.uid || studentUid,
-      studentId: matchedStudent?.studentId,
-      studentName: matchedStudent?.fullName,
+      studentUid: matchedStudent?.uid || studentUid || prevInc?.studentUid,
+      studentId: matchedStudent?.studentId || prevInc?.studentId,
+      studentName: matchedStudent?.fullName || prevInc?.studentName,
       paymentMethod,
       referenceNumber,
       description,
       attachmentUrl,
       attachmentName,
+      sourceType: prevInc?.sourceType,
+      sourceContributionId: prevInc?.sourceContributionId,
+      sourceDueId: prevInc?.sourceDueId,
+      sourceFineId: prevInc?.sourceFineId,
       verified: true,
-      createdBy: actor.uid,
-      createdAt: existingIdx >= 0 ? state.income[existingIdx].createdAt : now,
+      createdBy: prevInc?.createdBy || actor.uid,
+      createdAt: prevInc ? prevInc.createdAt : now,
       updatedAt: now,
     };
 
     if (existingIdx >= 0) {
       state.income[existingIdx] = incomeRecord;
+      // Keep linked student contribution synced when editing from Income Ledger
+      if (incomeRecord.sourceContributionId && state.studentContributions) {
+        const contribIdx = state.studentContributions.findIndex(
+          (c) => c.id === incomeRecord.sourceContributionId
+        );
+        if (contribIdx >= 0) {
+          state.studentContributions[contribIdx] = {
+            ...state.studentContributions[contribIdx],
+            amount,
+            date,
+            paymentMethod,
+            referenceNumber,
+            remarks: description || state.studentContributions[contribIdx].remarks,
+            updatedAt: now,
+          };
+        }
+      }
     } else {
       state.income.unshift(incomeRecord);
     }
 
     // Upsert official receipt
-    const rcpIdx = state.financialReceipts.findIndex((r) => r.sourceRecordId === recordId);
+    const rcpIdx = state.financialReceipts.findIndex(
+      (r) => r.sourceRecordId === recordId || (prevInc?.sourceContributionId && r.sourceRecordId === prevInc.sourceContributionId)
+    );
     const receiptObj: FinancialReceiptRecord = {
       id: rcpIdx >= 0 ? state.financialReceipts[rcpIdx].id : `rcp_${Date.now()}`,
       receiptNumber,
-      type: 'income',
-      sourceRecordId: recordId,
-      studentUid: matchedStudent?.uid,
-      studentId: matchedStudent?.studentId,
-      studentName: matchedStudent?.fullName,
+      type: rcpIdx >= 0 ? state.financialReceipts[rcpIdx].type : 'income',
+      sourceRecordId: rcpIdx >= 0 ? state.financialReceipts[rcpIdx].sourceRecordId : recordId,
+      studentUid: matchedStudent?.uid || prevInc?.studentUid,
+      studentId: matchedStudent?.studentId || prevInc?.studentId,
+      studentName: matchedStudent?.fullName || prevInc?.studentName,
       payerOrPayeeName: receivedFrom,
       title,
       category,
@@ -3048,20 +3103,21 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       createdAt: now,
     });
 
+    if (!state.activityLogs) state.activityLogs = [];
     state.activityLogs.unshift(
       createSanitizedActivityLog({
         id: `log_${Date.now()}`,
         actorId: actor.uid,
         actorName: actor.fullName,
-        actionType: 'CONTENT_PUBLICATION',
-        details: `Recorded union income ${formatINR(amount)}: "${title}" (${receiptNumber})`,
+        actionType: existingIdx >= 0 ? 'CONTENT_EDIT' : 'CONTENT_PUBLICATION',
+        details: `${existingIdx >= 0 ? 'Updated' : 'Recorded'} union income ${formatINR(amount)}: "${title}" (${receiptNumber})`,
         targetId: recordId,
         createdAt: now,
       })
     );
 
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state, receipt: receiptObj });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor), receipt: receiptObj });
   }
 
   if (action === 'DELETE_INCOME') {
@@ -3078,7 +3134,9 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     if (target.sourceContributionId && state.studentContributions) {
       state.studentContributions = state.studentContributions.filter((c) => c.id !== target.sourceContributionId);
     }
-    state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== id);
+    state.financialReceipts = (state.financialReceipts || []).filter(
+      (r) => r.sourceRecordId !== id && (!target.sourceContributionId || r.sourceRecordId !== target.sourceContributionId)
+    );
     state.financialAuditLogs = state.financialAuditLogs || [];
     state.financialAuditLogs.unshift({
       id: `fa_${Date.now()}`,
@@ -3091,7 +3149,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       createdAt: now,
     });
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
   }
 
   if (action === 'SAVE_EXPENSE') {
@@ -3162,20 +3220,21 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       createdAt: now,
     });
 
+    if (!state.activityLogs) state.activityLogs = [];
     state.activityLogs.unshift(
       createSanitizedActivityLog({
         id: `log_${Date.now()}`,
         actorId: actor.uid,
         actorName: actor.fullName,
-        actionType: 'CONTENT_PUBLICATION',
-        details: `Recorded union expense ${formatINR(amount)}: "${title}" (${voucherNumber})`,
+        actionType: existingIdx >= 0 ? 'CONTENT_EDIT' : 'CONTENT_PUBLICATION',
+        details: `${existingIdx >= 0 ? 'Updated' : 'Recorded'} union expense ${formatINR(amount)}: "${title}" (${voucherNumber})`,
         targetId: recordId,
         createdAt: now,
       })
     );
 
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
   }
 
   if (action === 'DELETE_EXPENSE') {
@@ -3201,7 +3260,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       createdAt: now,
     });
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
   }
 
   if (action === 'SAVE_STUDENT_CONTRIBUTION') {
@@ -3212,121 +3271,264 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     if (!state.income) state.income = [];
     if (!state.financialReceipts) state.financialReceipts = [];
     if (!state.financialAuditLogs) state.financialAuditLogs = [];
+    if (!state.notifications) state.notifications = [];
+    if (!state.activityLogs) state.activityLogs = [];
 
-    const studentUid = String(body.studentUid || '');
-    const student = state.users.find((u) => u.uid === studentUid);
-    if (!student) {
-      return NextResponse.json({ ok: false, error: 'Please select a valid student.' }, { status: 400 });
-    }
-
+    const id = String(body.id || '');
     const purpose = sanitizeText(String(body.purpose || ''), 160);
     const category = sanitizeText(String(body.category || 'Union Membership Fee'), 80);
     const amount = Math.max(0, Number(body.amount) || 0);
     const date = String(body.date || getIndiaDateISO());
     const paymentMethod = (body.paymentMethod || 'UPI') as PaymentMethodType;
-    const referenceNumber = sanitizeText(String(body.referenceNumber || `CNT-${Date.now().toString().slice(-6)}`), 80);
+    const referenceNumberInput = body.referenceNumber ? sanitizeText(String(body.referenceNumber), 80) : '';
     const remarks = sanitizeText(String(body.remarks || ''), 500);
 
     if (!purpose || amount <= 0) {
       return NextResponse.json({ ok: false, error: 'Contribution purpose and positive INR amount are required.' }, { status: 400 });
     }
 
-    const contribId = `contrib_${Date.now()}`;
-    const incomeId = `inc_${Date.now()}`;
-    const receiptNumber = `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
+    const existingIdx = id ? state.studentContributions.findIndex((c) => c.id === id) : -1;
+    if (existingIdx >= 0) {
+      const prev = state.studentContributions[existingIdx];
+      const nextStudentUid = body.studentUid ? String(body.studentUid) : prev.studentUid;
+      const student = state.users.find((u) => u.uid === nextStudentUid);
+      if (!student) {
+        return NextResponse.json({ ok: false, error: 'Selected student not found.' }, { status: 400 });
+      }
+      const referenceNumber = referenceNumberInput || prev.referenceNumber || `CNT-${Date.now().toString().slice(-6)}`;
+      const updatedContrib: StudentContributionRecord = {
+        ...prev,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        studentClass: student.classInfo || student.department || prev.studentClass || '11th Batch of DHBC',
+        purpose,
+        category,
+        amount,
+        date,
+        paymentMethod,
+        referenceNumber,
+        remarks,
+        updatedAt: now,
+      };
+      state.studentContributions[existingIdx] = updatedContrib;
 
-    const contrib: StudentContributionRecord = {
-      id: contribId,
-      receiptNumber,
-      studentUid: student.uid,
-      studentId: student.studentId,
-      studentName: student.fullName,
-      studentClass: student.classInfo || student.department || '11th Batch of DHBC',
-      purpose,
-      category,
-      amount,
-      date,
-      paymentMethod,
-      paymentStatus: 'paid',
-      referenceNumber,
-      remarks,
-      linkedIncomeId: incomeId,
-      createdBy: actor.uid,
-      createdAt: now,
-      updatedAt: now,
-    };
+      const incIdx = state.income.findIndex(
+        (inc) => inc.id === prev.linkedIncomeId || inc.sourceContributionId === id
+      );
+      if (incIdx >= 0) {
+        state.income[incIdx] = {
+          ...state.income[incIdx],
+          title: `${purpose} — ${student.fullName}`,
+          category: 'Student Contribution',
+          amount,
+          date,
+          receivedFrom: `${student.fullName} (${student.studentId})`,
+          studentUid: student.uid,
+          studentId: student.studentId,
+          studentName: student.fullName,
+          paymentMethod,
+          referenceNumber,
+          description: remarks || purpose,
+          updatedAt: now,
+        };
+      }
 
-    const linkedIncome: IncomeRecord = {
-      id: incomeId,
-      receiptNumber,
-      title: `${purpose} — ${student.fullName}`,
-      category: 'Student Contribution',
-      amount,
-      date,
-      receivedFrom: `${student.fullName} (${student.studentId})`,
-      studentUid: student.uid,
-      studentId: student.studentId,
-      studentName: student.fullName,
-      paymentMethod,
-      referenceNumber,
-      description: remarks || purpose,
-      sourceContributionId: contribId,
-      verified: true,
-      createdBy: actor.uid,
-      createdAt: now,
-      updatedAt: now,
-    };
+      const rcpIdx = state.financialReceipts.findIndex(
+        (r) => r.sourceRecordId === id || r.receiptNumber === prev.receiptNumber
+      );
+      let updatedReceipt = rcpIdx >= 0 ? state.financialReceipts[rcpIdx] : undefined;
+      if (rcpIdx >= 0) {
+        updatedReceipt = {
+          ...state.financialReceipts[rcpIdx],
+          studentUid: student.uid,
+          studentId: student.studentId,
+          studentName: student.fullName,
+          payerOrPayeeName: student.fullName,
+          title: purpose,
+          category,
+          amount,
+          date,
+          paymentMethod,
+          referenceNumber,
+          remarks,
+          authorizedBy: actor.fullName,
+        };
+        state.financialReceipts[rcpIdx] = updatedReceipt;
+      }
 
-    const receipt: FinancialReceiptRecord = {
-      id: `rcp_${Date.now()}`,
-      receiptNumber,
-      type: 'contribution',
-      sourceRecordId: contribId,
-      studentUid: student.uid,
-      studentId: student.studentId,
-      studentName: student.fullName,
-      payerOrPayeeName: student.fullName,
-      title: purpose,
-      category,
-      amount,
-      date,
-      paymentMethod,
-      referenceNumber,
-      remarks,
-      authorizedBy: actor.fullName,
-      createdAt: now,
-    };
+      state.financialAuditLogs.unshift({
+        id: `fa_${Date.now()}`,
+        action: 'CONTRIBUTION_UPDATED',
+        details: `Updated ${formatINR(amount)} contribution from ${student.fullName} for "${purpose}" (${prev.receiptNumber})`,
+        amount,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        targetId: id,
+        createdAt: now,
+      });
 
-    state.studentContributions.unshift(contrib);
-    state.income.unshift(linkedIncome);
-    state.financialReceipts.unshift(receipt);
+      state.activityLogs.unshift(
+        createSanitizedActivityLog({
+          id: `log_${Date.now()}`,
+          actorId: actor.uid,
+          actorName: actor.fullName,
+          actionType: 'CONTENT_EDIT',
+          details: `Updated student contribution ${formatINR(amount)} from ${student.fullName}: "${purpose}"`,
+          targetId: id,
+          createdAt: now,
+        })
+      );
 
-    state.notifications.unshift({
-      id: `notif_${Date.now()}_${student.uid}`,
-      recipientId: student.uid,
-      title: `Contribution Receipt Issued: ${receiptNumber}`,
-      message: `Received ${formatINR(amount)} for "${purpose}". Official receipt is available in your Financial Statement.`,
-      type: 'announcement',
-      read: false,
-      readByUids: [],
-      relatedId: contribId,
-      createdAt: now,
-      updatedAt: now,
-    });
+      saveServerStore(store);
+      return NextResponse.json({
+        ok: true,
+        state: scopeStateForActor(state, actor),
+        receipt: updatedReceipt,
+      });
+    }
+
+    const rawUids = Array.isArray(body.targetStudentUids) && body.targetStudentUids.length > 0
+      ? (body.targetStudentUids as unknown[]).map((u) => String(u || ''))
+      : body.studentUid
+      ? [String(body.studentUid)]
+      : [];
+    const uniqueTargetUids = Array.from(new Set(rawUids.filter(Boolean)));
+    const targetStudents = uniqueTargetUids
+      .map((uid) => state.users.find((u) => u.uid === uid))
+      .filter((u): u is UserProfile => Boolean(u));
+
+    if (targetStudents.length === 0) {
+      return NextResponse.json({ ok: false, error: 'Please select at least one valid student.' }, { status: 400 });
+    }
+
+    const createdReceipts: FinancialReceiptRecord[] = [];
+    const stamp = Date.now();
+    for (let idx = 0; idx < targetStudents.length; idx++) {
+      const student = targetStudents[idx];
+      const suffix = `${stamp}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
+      const contribId = `contrib_${suffix}`;
+      const incomeId = `inc_${suffix}`;
+      const receiptNumber = `ALN-RCP-2026-${String(state.financialReceipts.length + 1).padStart(4, '0')}`;
+      const referenceNumber = referenceNumberInput || `CNT-${String(stamp + idx).slice(-6)}`;
+
+      const contrib: StudentContributionRecord = {
+        id: contribId,
+        receiptNumber,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        studentClass: student.classInfo || student.department || '11th Batch of DHBC',
+        purpose,
+        category,
+        amount,
+        date,
+        paymentMethod,
+        paymentStatus: 'paid',
+        referenceNumber,
+        remarks,
+        linkedIncomeId: incomeId,
+        createdBy: actor.uid,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const linkedIncome: IncomeRecord = {
+        id: incomeId,
+        receiptNumber,
+        title: `${purpose} — ${student.fullName}`,
+        category: 'Student Contribution',
+        amount,
+        date,
+        receivedFrom: `${student.fullName} (${student.studentId})`,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        paymentMethod,
+        referenceNumber,
+        description: remarks || purpose,
+        sourceType: 'STUDENT_CONTRIBUTION',
+        sourceContributionId: contribId,
+        verified: true,
+        createdBy: actor.uid,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const receipt: FinancialReceiptRecord = {
+        id: `rcp_${suffix}`,
+        receiptNumber,
+        type: 'contribution',
+        sourceRecordId: contribId,
+        studentUid: student.uid,
+        studentId: student.studentId,
+        studentName: student.fullName,
+        payerOrPayeeName: student.fullName,
+        title: purpose,
+        category,
+        amount,
+        date,
+        paymentMethod,
+        referenceNumber,
+        remarks,
+        authorizedBy: actor.fullName,
+        createdAt: now,
+      };
+
+      state.studentContributions.unshift(contrib);
+      state.income.unshift(linkedIncome);
+      state.financialReceipts.unshift(receipt);
+      createdReceipts.push(receipt);
+
+      state.notifications.unshift({
+        id: `notif_${suffix}_${student.uid}`,
+        recipientId: student.uid,
+        title: `Contribution Receipt Issued: ${receiptNumber}`,
+        message: `Received ${formatINR(amount)} for "${purpose}". Official receipt is available in your Financial Statement.`,
+        type: 'announcement',
+        read: false,
+        readByUids: [],
+        relatedId: contribId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    const batchDetails =
+      targetStudents.length === 1
+        ? `Recorded ${formatINR(amount)} contribution from ${targetStudents[0].fullName} for "${purpose}" (${createdReceipts[0].receiptNumber})`
+        : `Recorded ${formatINR(amount)} contribution from ${targetStudents.length} students for "${purpose}"`;
 
     state.financialAuditLogs.unshift({
       id: `fa_${Date.now()}`,
       action: 'CONTRIBUTION_RECORDED',
-      details: `Recorded ${formatINR(amount)} contribution from ${student.fullName} for "${purpose}" (${receiptNumber})`,
-      amount,
+      details: batchDetails,
+      amount: amount * targetStudents.length,
       actorId: actor.uid,
       actorName: actor.fullName,
-      targetId: contribId,
+      targetId: createdReceipts[0]?.sourceRecordId || 'student_contributions',
       createdAt: now,
     });
 
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: `log_${Date.now()}`,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'CONTENT_PUBLICATION',
+        details: batchDetails,
+        targetId: createdReceipts[0]?.sourceRecordId || 'student_contributions',
+        createdAt: now,
+      })
+    );
+
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state, receipt });
+    return NextResponse.json({
+      ok: true,
+      state: scopeStateForActor(state, actor),
+      receipt: createdReceipts[0],
+      count: createdReceipts.length,
+    });
   }
 
   if (action === 'DELETE_STUDENT_CONTRIBUTION') {
@@ -3344,8 +3546,19 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       (inc) => inc.id !== target.linkedIncomeId && inc.sourceContributionId !== id
     );
     state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== id);
+    state.financialAuditLogs = state.financialAuditLogs || [];
+    state.financialAuditLogs.unshift({
+      id: `fa_${Date.now()}`,
+      action: 'CONTRIBUTION_DELETED',
+      details: `Deleted ${formatINR(target.amount)} contribution from ${target.studentName} ("${target.purpose}")`,
+      amount: target.amount,
+      actorId: actor.uid,
+      actorName: actor.fullName,
+      targetId: id,
+      createdAt: now,
+    });
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
   }
 
   if (action === 'SAVE_STUDENT_DUE') {
@@ -3354,26 +3567,100 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     }
     if (!state.studentDues) state.studentDues = [];
     if (!state.financialAuditLogs) state.financialAuditLogs = [];
+    if (!state.notifications) state.notifications = [];
+    if (!state.activityLogs) state.activityLogs = [];
 
-    const targetStudentUids = Array.isArray(body.targetStudentUids)
-      ? (body.targetStudentUids as string[])
-      : body.studentUid
-      ? [String(body.studentUid)]
-      : [];
+    const id = String(body.id || '');
     const dueTitle = sanitizeText(String(body.dueTitle || ''), 160);
     const dueCategory = sanitizeText(String(body.dueCategory || 'Monthly Union Fee'), 80);
     const totalAmount = Math.max(0, Number(body.totalAmount) || 0);
     const dueDate = String(body.dueDate || getIndiaDateISO());
     const remarks = sanitizeText(String(body.remarks || ''), 500);
 
-    if (!dueTitle || totalAmount <= 0 || targetStudentUids.length === 0) {
-      return NextResponse.json({ ok: false, error: 'Due title, positive INR amount, and at least one student are required.' }, { status: 400 });
+    if (!dueTitle || totalAmount <= 0) {
+      return NextResponse.json({ ok: false, error: 'Due title and positive INR amount are required.' }, { status: 400 });
     }
 
-    for (const uid of targetStudentUids) {
-      const student = state.users.find((u) => u.uid === uid);
-      if (!student) continue;
-      const dueId = `due_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+    const existingDueIdx = id ? state.studentDues.findIndex((d) => d.id === id) : -1;
+    if (existingDueIdx >= 0) {
+      const existingDue = state.studentDues[existingDueIdx];
+      const currentPaid = Number(existingDue.paidAmount ?? existingDue.amountPaid) || 0;
+      if (totalAmount < currentPaid) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: `Updated total amount cannot be less than already paid amount (${formatINR(currentPaid)}).`,
+          },
+          { status: 400 }
+        );
+      }
+      const remainingAmount = Math.max(0, Math.round((totalAmount - currentPaid) * 100) / 100);
+      const nextStatus: StudentDueRecord['status'] =
+        existingDue.status === 'cancelled' || existingDue.status === 'Cancelled'
+          ? existingDue.status
+          : remainingAmount === 0
+          ? 'paid'
+          : currentPaid > 0
+          ? 'partial'
+          : 'pending';
+
+      state.studentDues[existingDueIdx] = {
+        ...existingDue,
+        dueTitle,
+        dueCategory,
+        totalAmount,
+        remainingAmount,
+        dueDate,
+        remarks,
+        status: nextStatus,
+        updatedAt: now,
+      };
+
+      state.financialAuditLogs.unshift({
+        id: `fa_${Date.now()}`,
+        action: 'DUE_UPDATED',
+        details: `Updated due "${dueTitle}" for ${existingDue.studentName} to ${formatINR(totalAmount)} (Remaining: ${formatINR(remainingAmount)})`,
+        amount: totalAmount,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        targetId: id,
+        createdAt: now,
+      });
+
+      state.activityLogs.unshift(
+        createSanitizedActivityLog({
+          id: `log_${Date.now()}`,
+          actorId: actor.uid,
+          actorName: actor.fullName,
+          actionType: 'CONTENT_EDIT',
+          details: `Updated student due "${dueTitle}" (${formatINR(totalAmount)}) for ${existingDue.studentName}`,
+          targetId: id,
+          createdAt: now,
+        })
+      );
+
+      saveServerStore(store);
+      return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
+    }
+
+    const rawDueUids = Array.isArray(body.targetStudentUids)
+      ? (body.targetStudentUids as unknown[]).map((u) => String(u || ''))
+      : body.studentUid
+      ? [String(body.studentUid)]
+      : [];
+    const targetStudentUids = Array.from(new Set(rawDueUids.filter(Boolean)));
+    const targetStudents = targetStudentUids
+      .map((uid) => state.users.find((u) => u.uid === uid))
+      .filter((u): u is UserProfile => Boolean(u));
+
+    if (targetStudents.length === 0) {
+      return NextResponse.json({ ok: false, error: 'Please select at least one student for this due.' }, { status: 400 });
+    }
+
+    const dueStamp = Date.now();
+    for (let idx = 0; idx < targetStudents.length; idx++) {
+      const student = targetStudents[idx];
+      const dueId = `due_${dueStamp}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
       const newDue: StudentDueRecord = {
         id: dueId,
         studentUid: student.uid,
@@ -3396,7 +3683,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       state.studentDues.unshift(newDue);
 
       state.notifications.unshift({
-        id: `notif_${Date.now()}_${student.uid}`,
+        id: `notif_${dueStamp}_${idx}_${student.uid}`,
         recipientId: student.uid,
         title: `Union Due Assigned: ${dueTitle}`,
         message: `Amount: ${formatINR(totalAmount)} · Due by ${dueDate}. View details in your Financial Statement.`,
@@ -3412,7 +3699,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     state.financialAuditLogs.unshift({
       id: `fa_${Date.now()}`,
       action: 'DUE_ASSIGNED',
-      details: `Assigned due "${dueTitle}" (${formatINR(totalAmount)}) to ${targetStudentUids.length} student(s)`,
+      details: `Assigned due "${dueTitle}" (${formatINR(totalAmount)}) to ${targetStudents.length} student(s)`,
       amount: totalAmount,
       actorId: actor.uid,
       actorName: actor.fullName,
@@ -3420,8 +3707,20 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       createdAt: now,
     });
 
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: `log_${Date.now()}`,
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'CONTENT_PUBLICATION',
+        details: `Assigned student due "${dueTitle}" (${formatINR(totalAmount)}) to ${targetStudents.length} student(s)`,
+        targetId: 'student_dues',
+        createdAt: now,
+      })
+    );
+
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
   }
 
   if (action === 'RECORD_DUE_PAYMENT') {
@@ -3549,7 +3848,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     });
 
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state, receipt });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor), receipt });
   }
 
   if (action === 'DELETE_STUDENT_DUE') {
@@ -3565,8 +3864,19 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     state.studentDues = state.studentDues.filter((d) => d.id !== id);
     state.income = (state.income || []).filter((inc) => inc.sourceDueId !== id);
     state.financialReceipts = (state.financialReceipts || []).filter((r) => r.sourceRecordId !== id);
+    state.financialAuditLogs = state.financialAuditLogs || [];
+    state.financialAuditLogs.unshift({
+      id: `fa_${Date.now()}`,
+      action: 'DUE_DELETED',
+      details: `Deleted student due "${target.dueTitle}" (${formatINR(target.totalAmount)}) for ${target.studentName}`,
+      amount: target.totalAmount,
+      actorId: actor.uid,
+      actorName: actor.fullName,
+      targetId: id,
+      createdAt: now,
+    });
     saveServerStore(store);
-    return NextResponse.json({ ok: true, state });
+    return NextResponse.json({ ok: true, state: scopeStateForActor(state, actor) });
   }
 
   // 23. HOME SLIDESHOW MANAGEMENT (Part 4)

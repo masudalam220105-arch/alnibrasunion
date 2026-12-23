@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -51,7 +51,11 @@ import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ALNIBRAS_EASE,
+  AnimatedCounter,
   RippleButton,
+  StaggerGrid,
+  StaggerItem,
+  TabTransitionView,
 } from './MotionPrimitives';
 import { LiveDateTimeClock } from './LiveDateTimeClock';
 import { SafeImage } from './SafeImage';
@@ -257,7 +261,35 @@ export function AdminPanel({
   onRealtimeSync,
   showToast,
 }: AdminPanelProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [activeTab, setActiveTabState] = useState<AdminTab>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem('alnibras_admin_active_tab_v1') as AdminTab | null;
+        if (saved) return saved;
+      } catch {
+        // Ignore storage error
+      }
+    }
+    return 'dashboard';
+  });
+  const setActiveTab = (tab: AdminTab) => {
+    setActiveTabState(tab);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('alnibras_admin_active_tab_v1', tab);
+      } catch {
+        // Ignore storage error
+      }
+    }
+  };
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('alnibras_admin_active_tab_v1', activeTab);
+    } catch {
+      // Ignore storage error
+    }
+  }, [activeTab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
 
@@ -1073,7 +1105,7 @@ export function AdminPanel({
 
         {/* Main Viewport Content */}
         <main className="p-6 lg:p-8 space-y-8 max-w-7xl w-full mx-auto">
-          <div className="space-y-8">
+          <TabTransitionView tabKey={activeTab} className="space-y-8">
           {/* 1. DASHBOARD */}
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
@@ -1156,7 +1188,7 @@ export function AdminPanel({
                         Active Scholars
                       </p>
                       <p className="text-2xl lg:text-3xl font-serif-display font-bold text-[#D4AF37] tabular-nums mt-1">
-                        {metrics.activeAccounts}
+                        <AnimatedCounter value={metrics.activeAccounts} />
                       </p>
                       <p className="text-[11px] text-white/70 mt-1 tabular-nums truncate">
                         {metrics.totalStudents} Students · 1 Admin
@@ -1177,7 +1209,7 @@ export function AdminPanel({
                         Treasury Balance
                       </p>
                       <p className="text-2xl lg:text-3xl font-serif-display font-bold text-white tabular-nums mt-1 truncate">
-                        {formatINR(currentUnionBalance)}
+                        <AnimatedCounter value={currentUnionBalance} formatter={formatINR} />
                       </p>
                       <p className="text-[11px] text-white/70 mt-1 tabular-nums truncate">
                         In {formatINR(totalUnionIncome)} · Out {formatINR(totalUnionExpenses)}
@@ -1239,159 +1271,177 @@ export function AdminPanel({
               </div>
 
               {/* Balanced 4x2 KPI Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('students')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Total Students
+              <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('students')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Total Students
+                      </p>
+                      <Users className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter value={metrics.totalStudents} />
                     </p>
-                    <Users className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
-                    {metrics.totalStudents}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {metrics.activeAccounts} Active · {metrics.inactiveAccounts} Inactive
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {metrics.activeAccounts} Active · {metrics.inactiveAccounts} Inactive
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('fines')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Unpaid Fines
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('fines')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Unpaid Fines
+                      </p>
+                      <Receipt className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-2">
+                      <AnimatedCounter value={metrics.totalUnpaidFineAmount} formatter={formatINR} />
                     </p>
-                    <Receipt className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-2">
-                    {formatINR(metrics.totalUnpaidFineAmount)}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {metrics.totalUnpaidFines} Pending fine records
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {metrics.totalUnpaidFines} Pending fine records
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('fines')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-emerald-500/60 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Settled Fines
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('fines')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-emerald-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Settled Fines
+                      </p>
+                      <IndianRupee className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-2">
+                      <AnimatedCounter value={metrics.totalPaidFineAmount} formatter={formatINR} />
                     </p>
-                    <IndianRupee className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-2">
-                    {formatINR(metrics.totalPaidFineAmount)}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {metrics.totalPaidFines} Cleared payments
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {metrics.totalPaidFines} Cleared payments
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('programResults')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Program Results
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('programResults')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Program Results
+                      </p>
+                      <Trophy className="w-4 h-4 text-[#B48A3E] dark:text-[#D4AF37]" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-[#B48A3E] dark:text-[#D4AF37] tabular-nums mt-2">
+                      <AnimatedCounter value={metrics.publishedProgramResultsCount} />
                     </p>
-                    <Trophy className="w-4 h-4 text-[#B48A3E] dark:text-[#D4AF37]" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-[#B48A3E] dark:text-[#D4AF37] tabular-nums mt-2">
-                    {metrics.publishedProgramResultsCount}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {metrics.upcomingProgramsCount} Upcoming · {(state.certificates || []).length} Certificates
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {metrics.upcomingProgramsCount} Upcoming · {(state.certificates || []).length} Certificates
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('committee')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Committee Roster
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('committee')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Committee Roster
+                      </p>
+                      <Layers className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter value={(state.committeeMembers || []).length} />
                     </p>
-                    <Layers className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
-                    {(state.committeeMembers || []).length}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
-                    Core &amp; Sub Committee Members
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
+                      Core &amp; Sub Committee Members
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('liveMessages')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-sky-500/60 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Direct Messages
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('liveMessages')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-sky-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Direct Messages
+                      </p>
+                      <MessageSquareCode className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-sky-700 dark:text-sky-400 tabular-nums mt-2">
+                      <AnimatedCounter value={unreadChatCount} /> Unread
                     </p>
-                    <MessageSquareCode className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-sky-700 dark:text-sky-400 tabular-nums mt-2">
-                    {unreadChatCount} Unread
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {(state.chatMessages || []).length} Total Chat Records
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {(state.chatMessages || []).length} Total Chat Records
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('announcements')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Announcements &amp; Notices
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('announcements')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Announcements &amp; Notices
+                      </p>
+                      <Megaphone className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
+                      <AnimatedCounter
+                        value={metrics.publishedAnnouncementsCount + metrics.publishedNoticesCount}
+                      />
                     </p>
-                    <Megaphone className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
-                    {metrics.publishedAnnouncementsCount + metrics.publishedNoticesCount}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
-                    {metrics.publishedAnnouncementsCount} Ann. · {metrics.publishedNoticesCount} Notices
-                  </p>
-                </button>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                      {metrics.publishedAnnouncementsCount} Ann. · {metrics.publishedNoticesCount} Notices
+                    </p>
+                  </button>
+                </StaggerItem>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('accountChangeHistory')}
-                  className="p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
-                      Account Audit Events
+                <StaggerItem>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('accountChangeHistory')}
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                        Account Audit Events
+                      </p>
+                      <KeyRound className="w-4 h-4 text-purple-700 dark:text-purple-400" />
+                    </div>
+                    <p className="text-2xl font-serif-display font-bold text-purple-700 dark:text-purple-400 tabular-nums mt-2">
+                      <AnimatedCounter value={metrics.recentAccountChangesCount} />
                     </p>
-                    <KeyRound className="w-4 h-4 text-purple-700 dark:text-purple-400" />
-                  </div>
-                  <p className="text-2xl font-serif-display font-bold text-purple-700 dark:text-purple-400 tabular-nums mt-2">
-                    {metrics.recentAccountChangesCount}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
-                    Password &amp; Profile Changes
-                  </p>
-                </button>
-              </div>
+                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
+                      Password &amp; Profile Changes
+                    </p>
+                  </button>
+                </StaggerItem>
+              </StaggerGrid>
 
               {/* Chart.js Statistics Section */}
               <AdminStatsChart
@@ -2511,7 +2561,40 @@ export function AdminPanel({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {(state.certificates || []).map((cert) => (
+                {(() => {
+                  const existingCerts = state.certificates || [];
+                  const coveredResultIds = new Set(existingCerts.map((c) => c.resultId));
+                  const fallbackCerts: CertificateRecord[] = (state.studentResults || [])
+                    .filter((sr) => sr.status === 'published' && !coveredResultIds.has(sr.id))
+                    .map((sr, idx) => ({
+                      id: sr.certificateId || `cert_fallback_${sr.id}`,
+                      certificateNumber: `ALN-CERT-2026-${String(existingCerts.length + idx + 1).padStart(4, '0')}`,
+                      resultId: sr.id,
+                      programId: sr.programId,
+                      programName: sr.programName,
+                      programCategory: sr.programCategory,
+                      programDate: sr.programDate,
+                      publicationDate: sr.publicationDate,
+                      studentUid: sr.studentUid,
+                      studentId: sr.studentId,
+                      studentName: sr.studentName,
+                      studentDepartment: sr.studentDepartment,
+                      position: sr.position,
+                      grade: sr.grade,
+                      positionPoints: sr.positionPoints,
+                      gradePoints: sr.gradePoints,
+                      totalPoints: sr.totalPoints,
+                      authorizedByName: state.certificateSettings?.authorizedByName || 'SUPER ADMIN',
+                      authorizedByDesignation:
+                        state.certificateSettings?.authorizedByDesignation || 'Union President',
+                      unionName: state.certificateSettings?.unionName || 'Al-Nibras Class Union',
+                      qrVerificationCode: `ALN-${sr.id}`,
+                      status: 'active',
+                      createdAt: sr.createdAt,
+                      updatedAt: sr.updatedAt,
+                    }));
+                  return [...existingCerts, ...fallbackCerts];
+                })().map((cert) => (
                   <div
                     key={cert.id}
                     className="p-5 bg-white border border-slate-200 rounded-xl flex flex-col justify-between gap-4"
@@ -3036,7 +3119,7 @@ export function AdminPanel({
               onViewActivityHistory={(targetUser) => setSelectedAccountForActivity(targetUser)}
             />
           )}
-          </div>
+          </TabTransitionView>
         </main>
       </div>
 

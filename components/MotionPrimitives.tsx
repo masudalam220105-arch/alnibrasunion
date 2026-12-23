@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   AnimatePresence,
   MotionConfig,
@@ -54,22 +54,38 @@ interface SectionRevealProps {
 }
 
 /**
- * Scroll-triggered section entrance animation (transform + opacity only).
+ * Scroll-triggered section entrance animation (transform + opacity only, never blocks tall sections).
  */
 export function SectionReveal({
   children,
   className = '',
   id,
+  delay = 0,
 }: SectionRevealProps) {
+  const shouldReduceMotion = useReducedMotion();
+  if (shouldReduceMotion) {
+    return (
+      <section id={id} className={className}>
+        {children}
+      </section>
+    );
+  }
   return (
-    <section id={id} className={className}>
+    <motion.section
+      id={id}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.4, delay, ease: ALNIBRAS_EASE }}
+      className={className}
+    >
       {children}
-    </section>
+    </motion.section>
   );
 }
 
 /**
- * Container coordinating crisp grid layout (zero scroll-blocking opacity traps).
+ * Container coordinating crisp staggered grid item reveals without scroll-blocking opacity traps.
  */
 export function StaggerGrid({
   children,
@@ -78,11 +94,32 @@ export function StaggerGrid({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={className}>{children}</div>;
+  const shouldReduceMotion = useReducedMotion();
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 'some' }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: 0.045,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 /**
- * Individual grid item rendered with zero latency.
+ * Individual staggered grid item using transform + opacity only.
  */
 export function StaggerItem({
   children,
@@ -93,22 +130,41 @@ export function StaggerItem({
   className?: string;
   onClick?: () => void;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+  if (shouldReduceMotion) {
+    return (
+      <div onClick={onClick} className={className}>
+        {children}
+      </div>
+    );
+  }
   return (
-    <div onClick={onClick} className={className}>
+    <motion.div
+      onClick={onClick}
+      variants={{
+        hidden: { opacity: 0, y: 10 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.34, ease: ALNIBRAS_EASE },
+        },
+      }}
+      className={className}
+    >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
 /**
- * Interactive card combining subtle hover lift, optional 3D perspective tilt on fine pointers,
- * cursor spotlight glow, hover shine sweep, and crisp press feedback.
+ * Interactive card combining subtle GPU hover lift, hover shine sweep, and crisp press feedback.
  */
 export function InteractiveCard({
   children,
   className = '',
   onClick,
   shine = false,
+  spotlight = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -117,15 +173,48 @@ export function InteractiveCard({
   spotlight?: boolean;
   shine?: boolean;
 }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
-    <div
+    <motion.div
       onClick={onClick}
-      className={`relative overflow-hidden transition-transform duration-150 ${
-        onClick ? 'active:scale-[0.99]' : ''
-      } ${shine ? 'hover-shine' : ''} ${className}`}
+      whileHover={!shouldReduceMotion && (onClick || shine || spotlight) ? { y: -3 } : undefined}
+      whileTap={!shouldReduceMotion && onClick ? { scale: 0.99 } : undefined}
+      transition={{ duration: 0.18, ease: ALNIBRAS_EASE }}
+      className={`relative overflow-hidden ${spotlight ? 'hover-glow' : ''} ${
+        shine ? 'hover-shine' : ''
+      } ${className}`}
     >
       <div className="relative z-10 h-full">{children}</div>
-    </div>
+    </motion.div>
+  );
+}
+
+/**
+ * Smooth entrance wrapper for Admin & Student workspace tab views (zero click delay).
+ */
+export function TabTransitionView({
+  tabKey,
+  children,
+  className = '',
+}: {
+  tabKey: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const shouldReduceMotion = useReducedMotion();
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <motion.div
+      key={tabKey}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: ALNIBRAS_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -233,6 +322,8 @@ export function RippleButton({
  */
 export function TextReveal({
   children,
+  variant = 'slide-up',
+  delay = 0,
   className = '',
 }: {
   children: React.ReactNode;
@@ -240,7 +331,21 @@ export function TextReveal({
   delay?: number;
   className?: string;
 }) {
-  return <span className={`inline-block ${className}`}>{children}</span>;
+  const shouldReduceMotion = useReducedMotion();
+  if (shouldReduceMotion) {
+    return <span className={`inline-block ${className}`}>{children}</span>;
+  }
+  const initialY = variant === 'slide-up' ? 10 : variant === 'slide-down' ? -10 : 0;
+  return (
+    <motion.span
+      initial={{ opacity: 0, y: initialY }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay, ease: ALNIBRAS_EASE }}
+      className={`inline-block ${className}`}
+    >
+      {children}
+    </motion.span>
+  );
 }
 
 /**
@@ -271,6 +376,7 @@ export function GradientText({
 
 /**
  * Smooth numeric count-up with tabular numerals for statistics and treasury summaries.
+ * Updates strictly inside requestAnimationFrame to avoid synchronous setState in effects.
  */
 export function AnimatedCounter({
   value,
@@ -281,9 +387,46 @@ export function AnimatedCounter({
   formatter?: (val: number) => string;
   className?: string;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+  const [displayValue, setDisplayValue] = useState(value);
+  const prevRef = useRef(value);
+
+  useEffect(() => {
+    const target = Number.isFinite(value) ? value : 0;
+    const start = Number.isFinite(prevRef.current) ? prevRef.current : 0;
+    if (shouldReduceMotion || start === target) {
+      prevRef.current = target;
+      return;
+    }
+
+    let rafId = 0;
+    const duration = 380;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (target - start) * eased);
+      setDisplayValue(current);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        prevRef.current = target;
+        setDisplayValue(target);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(rafId);
+      prevRef.current = target;
+    };
+  }, [value, shouldReduceMotion]);
+
+  const shown = shouldReduceMotion ? value : displayValue;
   return (
     <span className={`tabular-nums ${className}`}>
-      {formatter ? formatter(value) : value}
+      {formatter ? formatter(shown) : shown}
     </span>
   );
 }

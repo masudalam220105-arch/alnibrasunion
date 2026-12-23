@@ -11,6 +11,7 @@ import {
 import type { UserProfile } from './types';
 
 export const SESSION_COOKIE_NAME = 'alnibras_session';
+export const PORTAL_SESSION_HEADER_NAME = 'x-portal-session';
 export const CSRF_COOKIE_NAME = 'alnibras_csrf';
 export const CSRF_HEADER_NAME = 'x-csrf-token';
 export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
@@ -21,11 +22,41 @@ declare global {
   var __alnibrasFallbackSessionSecret: string | undefined;
 }
 
+function readEnvVarFromDisk(varName: string): string {
+  for (const filename of ['.env.local', '.env']) {
+    try {
+      const filePath = path.join(process.cwd(), filename);
+      if (!fs.existsSync(filePath)) continue;
+      const content = fs.readFileSync(filePath, 'utf-8');
+      const regex = new RegExp(`^\\s*(?:export\\s+)?${varName}\\s*=\\s*(.+)$`);
+      for (const rawLine of content.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) continue;
+        const match = line.match(regex);
+        if (!match) continue;
+        let val = match[1].trim();
+        if (
+          (val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))
+        ) {
+          val = val.slice(1, -1).trim();
+        }
+        if (val) return val;
+      }
+    } catch {
+      // Ignore file read errors
+    }
+  }
+  return '';
+}
+
 function getStableFallbackSecret(): string {
   if (global.__alnibrasFallbackSessionSecret) {
     return global.__alnibrasFallbackSessionSecret;
   }
-  const serverKeySeed = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const serverKeySeed =
+    (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim() ||
+    readEnvVarFromDisk('SUPABASE_SERVICE_ROLE_KEY');
   if (serverKeySeed.length > 20) {
     const derived = crypto
       .createHash('sha256')
@@ -256,10 +287,17 @@ export function createPortalSession(
 }
 
 function isSecureHttpsRequest(req?: NextRequest): boolean {
-  if (process.env.NODE_ENV === 'production') return true;
-  if (!req) return false;
-  const protoHeader = (req.headers.get('x-forwarded-proto') || '').toLowerCase();
-  return protoHeader.includes('https') || req.nextUrl.protocol === 'https:';
+  if (req) {
+    const protoHeader = (req.headers.get('x-forwarded-proto') || '').toLowerCase();
+    if (protoHeader.includes('https') || req.nextUrl.protocol === 'https:') {
+      return true;
+    }
+    const host = (req.headers.get('host') || req.nextUrl.hostname || '').toLowerCase();
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+      return false;
+    }
+  }
+  return process.env.NODE_ENV === 'production';
 }
 
 export function attachSessionCookies(
@@ -363,10 +401,15 @@ export function resolveAuthenticatedActor(
   }
 ): VerifiedRequestActorResult {
   const activeStore = store || loadServerStore();
-  const rawSessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value || '';
+  const rawCookieToken = req.cookies.get(SESSION_COOKIE_NAME)?.value || '';
+  const rawHeaderToken = (req.headers.get(PORTAL_SESSION_HEADER_NAME) || '').trim();
+  const rawSessionCookie = rawCookieToken || rawHeaderToken;
 
   if (rawSessionCookie) {
-    const verifiedCookie = verifySessionCookieValue(rawSessionCookie);
+    let verifiedCookie = verifySessionCookieValue(rawSessionCookie);
+    if (!verifiedCookie.valid && rawCookieToken && rawHeaderToken && rawCookieToken !== rawHeaderToken) {
+      verifiedCookie = verifySessionCookieValue(rawHeaderToken);
+    }
     if (!verifiedCookie.valid || !verifiedCookie.payload) {
       if (
         process.env.PORTAL_REQUIRE_STRICT_COOKIE !== 'true' &&

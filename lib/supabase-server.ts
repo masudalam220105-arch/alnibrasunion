@@ -51,12 +51,17 @@ import { getInitialPortalState, getInitialSlideshow } from './seed-data';
 import type { PersistedServerStore } from './server-db';
 import type { PortalDatabaseState } from './types';
 
+import { emitPortalUpdate } from './portal-events';
+
 declare global {
   var __alnibrasSupabaseAdminClient: SupabaseClient | undefined;
   var __alnibrasSupabaseAdminKeyHash: string | undefined;
   var __alnibrasSupabaseHydrationPromise: Promise<boolean> | undefined;
   var __alnibrasLastSupabaseSyncAt: number | undefined;
   var __alnibrasMessagesTableAvailable: boolean | undefined;
+  var __alnibrasLastRemoteWatermarkKey: string | undefined;
+  var __alnibrasLastWatermarkCheckedAt: number | undefined;
+  var __alnibrasWatermarkCheckPromise: Promise<boolean> | undefined;
 }
 
 export function hasSupabaseHydratedOnce(): boolean {
@@ -572,6 +577,77 @@ export async function ensureServerHydratedFromSupabase(
   return global.__alnibrasSupabaseHydrationPromise;
 }
 
+/**
+ * Lightweight remote change detector for multi-instance / Vercel serverless deployments.
+ * Checks `public.portal_state_watermark` (throttled to ~2s) and re-hydrates this worker's
+ * store immediately if another instance or direct Supabase client mutated data.
+ */
+export async function checkRemoteSupabaseUpdate(
+  store: PersistedServerStore,
+  options?: { minCheckIntervalMs?: number }
+): Promise<boolean> {
+  const admin = getSupabaseAdminClient();
+  if (!admin) return false;
+
+  const minInterval = options?.minCheckIntervalMs ?? 2000;
+  const now = Date.now();
+  if (
+    global.__alnibrasLastWatermarkCheckedAt &&
+    now - global.__alnibrasLastWatermarkCheckedAt < minInterval
+  ) {
+    return false;
+  }
+
+  if (global.__alnibrasWatermarkCheckPromise) {
+    return global.__alnibrasWatermarkCheckPromise;
+  }
+
+  const runCheck = async (): Promise<boolean> => {
+    try {
+      global.__alnibrasLastWatermarkCheckedAt = Date.now();
+      const { data, error } = await admin
+        .from('portal_state_watermark')
+        .select('mutation_version, updated_at')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error || !data) {
+        return false;
+      }
+
+      const key = `${String(data.mutation_version ?? '')}::${String(data.updated_at ?? '')}`;
+      if (!global.__alnibrasLastRemoteWatermarkKey) {
+        global.__alnibrasLastRemoteWatermarkKey = key;
+        if (!hasSupabaseHydratedOnce()) {
+          await ensureServerHydratedFromSupabase(store, { force: true });
+          store.mutationVersion = (store.mutationVersion || 1) + 1;
+          emitPortalUpdate(store.mutationVersion, 'portal');
+          return true;
+        }
+        return false;
+      }
+
+      if (key !== global.__alnibrasLastRemoteWatermarkKey) {
+        global.__alnibrasLastRemoteWatermarkKey = key;
+        const ok = await ensureServerHydratedFromSupabase(store, { force: true });
+        if (ok) {
+          store.mutationVersion = (store.mutationVersion || 1) + 1;
+          emitPortalUpdate(store.mutationVersion, 'portal');
+          return true;
+        }
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      global.__alnibrasWatermarkCheckPromise = undefined;
+    }
+  };
+
+  global.__alnibrasWatermarkCheckPromise = runCheck();
+  return global.__alnibrasWatermarkCheckPromise;
+}
+
 async function syncCredentialsToSupabase(
   admin: SupabaseClient,
   store: PersistedServerStore
@@ -721,6 +797,40 @@ export async function syncStoreDeltaToSupabaseServer(
       await syncCredentialsToSupabase(admin, store);
     } catch (err) {
       warnings.push(`user_credentials: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  // 5. Update remote watermark & broadcast Realtime update over HTTPS so other instances & browsers sync immediately
+  if (syncedCount > 0 || credsChanged) {
+    const watermarkNow = new Date().toISOString();
+    const watermarkVersion = store.mutationVersion || 1;
+    global.__alnibrasLastRemoteWatermarkKey = `${watermarkVersion}::${watermarkNow}`;
+    global.__alnibrasLastWatermarkCheckedAt = Date.now();
+
+    void admin
+      .from('portal_state_watermark')
+      .upsert(
+        {
+          id: 1,
+          mutation_version: watermarkVersion,
+          last_action: 'PORTAL_MUTATION',
+          updated_at: watermarkNow,
+        },
+        { onConflict: 'id' }
+      )
+      .then(() => undefined, () => undefined);
+
+    try {
+      const broadcastChan = admin.channel('alnibras-portal-realtime');
+      void broadcastChan
+        .httpSend('portal_update', {
+          version: watermarkVersion,
+          topic: 'portal',
+          at: Date.now(),
+        })
+        .catch(() => undefined);
+    } catch {
+      // Non-fatal broadcast fallback
     }
   }
 
