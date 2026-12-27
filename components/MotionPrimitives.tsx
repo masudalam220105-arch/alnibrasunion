@@ -41,7 +41,7 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#064E3B] via-[#D4AF37] to-[#064E3B] z-[60] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#581C2D] via-[#9F1239] to-[#D4A72C] z-[60] pointer-events-none"
     />
   );
 }
@@ -446,7 +446,7 @@ export function ShimmerImage({
   containerClassName?: string;
 }) {
   return (
-    <div className={`relative w-full h-full overflow-hidden bg-[#E5EAE6]/50 dark:bg-[#102922] ${containerClassName}`}>
+    <div className={`relative w-full h-full overflow-hidden bg-[#F5E6D3]/70 dark:bg-[#2A1019] ${containerClassName}`}>
       <img
         src={src}
         alt={alt}
@@ -466,7 +466,7 @@ export function AmbientBackground({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.12),transparent_48%)] ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(212,167,44,0.16),transparent_52%)] ${className}`}
     />
   );
 }

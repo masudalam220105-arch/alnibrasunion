@@ -1,12 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, X } from 'lucide-react';
 import type { BrandingConfig, CertificateRecord, CertificateSettings } from '@/lib/types';
+import {
+  CERT_FIELD_LAYOUT,
+  CERTIFICATE_CANVAS_DIMENSIONS,
+  computePreviewFieldFontSizePx,
+  EXACT_CERTIFICATE_TEMPLATE_URL,
+  formatExactCertificateFields,
+} from '@/lib/certificate-layout';
 
 export const DEFAULT_OFFICIAL_LOGO_URL = '/assets/aistudio/al-nibras_logo_3b0dfbfe.png';
-export const EXACT_CERTIFICATE_TEMPLATE_URL =
-  '/assets/aistudio/Gemini_Generated_Image_804098dbb7d59406_d2fb6b41.png';
+export { CERT_FIELD_LAYOUT, EXACT_CERTIFICATE_TEMPLATE_URL };
 
 async function checkCertificateTemplateAvailable(): Promise<boolean> {
   try {
@@ -40,11 +46,11 @@ export function getPositionCertificateTheme(position: string, grade: string): Po
       badgeTitle: '1ST POSITION',
       ribbonLabel: 'FIRST PLACE LAUREATE · GOLD HONORS',
       tierLabel: 'CHAMPION LAUREATE',
-      primaryColor: '#C59B27',
-      secondaryColor: '#9A7515',
-      bgTint: '#FEF9E7',
-      borderHex: '#C59B27',
-      textHex: '#0B1F3A',
+      primaryColor: '#581C2D',
+      secondaryColor: '#D4A72C',
+      bgTint: '#FFF7ED',
+      borderHex: '#9F1239',
+      textHex: '#1E293B',
     };
   }
   if (position === '2nd Place') {
@@ -52,11 +58,11 @@ export function getPositionCertificateTheme(position: string, grade: string): Po
       badgeTitle: '2ND POSITION',
       ribbonLabel: 'SECOND PLACE LAUREATE',
       tierLabel: 'DISTINGUISHED RUNNER-UP',
-      primaryColor: '#64748B',
-      secondaryColor: '#334155',
-      bgTint: '#F1F5F9',
-      borderHex: '#C59B27',
-      textHex: '#0B1F3A',
+      primaryColor: '#9F1239',
+      secondaryColor: '#581C2D',
+      bgTint: '#FFF7ED',
+      borderHex: '#9F1239',
+      textHex: '#1E293B',
     };
   }
   if (position === '3rd Place') {
@@ -65,37 +71,21 @@ export function getPositionCertificateTheme(position: string, grade: string): Po
       ribbonLabel: 'THIRD PLACE LAUREATE',
       tierLabel: 'HONORABLE PODIUM LAUREATE',
       primaryColor: '#B45309',
-      secondaryColor: '#92400E',
-      bgTint: '#FFFBEB',
-      borderHex: '#C59B27',
-      textHex: '#0B1F3A',
+      secondaryColor: '#581C2D',
+      bgTint: '#FFF7ED',
+      borderHex: '#D4A72C',
+      textHex: '#1E293B',
     };
   }
   return {
-    badgeTitle: grade !== 'None' ? `GRADE ${grade}` : 'PARTICIPANT',
+    badgeTitle: grade !== 'None' ? `GRADE ${grade}` : 'NONE',
     ribbonLabel: 'OFFICIAL CONFERMENT',
     tierLabel: 'SCHOLAR',
-    primaryColor: '#0B1F3A',
-    secondaryColor: '#C59B27',
-    bgTint: '#F8FAFC',
-    borderHex: '#C59B27',
-    textHex: '#0B1F3A',
-  };
-}
-
-function formatCertificateFields(cert: CertificateRecord) {
-  const candidateName = (cert.studentName || '').trim() || 'Candidate';
-  const programName = (cert.programName || '').trim() || 'Union Program';
-  const positionLabel =
-    cert.position && cert.position !== 'None' ? cert.position.trim() : 'Participant';
-  const gradeLabel =
-    cert.grade && cert.grade !== 'None' ? `Grade ${cert.grade.trim()}` : 'Merit';
-
-  return {
-    candidateName,
-    programName,
-    positionLabel,
-    gradeLabel,
+    primaryColor: '#581C2D',
+    secondaryColor: '#D4A72C',
+    bgTint: '#FFF7ED',
+    borderHex: '#9F1239',
+    textHex: '#1E293B',
   };
 }
 
@@ -190,7 +180,7 @@ function loadImageElement(src: string): Promise<HTMLImageElement | null> {
 function drawFittedText(
   ctx: CanvasRenderingContext2D,
   text: string,
-  cx: number,
+  x: number,
   y: number,
   maxWidth: number,
   fontTemplate: (size: number) => string,
@@ -203,46 +193,32 @@ function drawFittedText(
     size -= 2;
     ctx.font = fontTemplate(size);
   }
-  ctx.fillText(text, cx, y);
+  ctx.fillText(text, x, y, maxWidth);
 }
 
 /**
- * Draws the resilient parchment frame ONLY when the exact template asset is unavailable on disk.
- * Never adds invented titles, serial numbers, logos, dates, or signatures—only frames the 4 dynamic fields.
+ * Draws a minimal clean backdrop ONLY when the template asset is unavailable.
  */
-function drawResilientParchmentBackdrop(
+function drawResilientFallbackBackdrop(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number
 ) {
-  const grad = ctx.createLinearGradient(0, 0, width, height);
-  grad.addColorStop(0, '#FCFBF7');
-  grad.addColorStop(0.5, '#F8F4EA');
-  grad.addColorStop(1, '#FCFBF7');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = '#FFF7ED';
   ctx.fillRect(0, 0, width, height);
-
-  // Subtle navy + double-gold perimeter matching institutional print proportions
-  ctx.strokeStyle = '#0B1F3A';
-  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#581C2D';
+  ctx.lineWidth = 12;
   ctx.strokeRect(72, 72, width - 144, height - 144);
-
-  ctx.strokeStyle = '#C59B27';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(108, 108, width - 216, height - 216);
-
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(128, 128, width - 256, height - 256);
 }
 
 /**
  * Generates an exact 300 DPI A4 Landscape (3508 x 2480 px) print-ready PDF
- * using the exact certificate template image and overlaying ONLY:
- * 1. Candidate Name
- * 2. Program Name
- * 3. Position
- * 4. Grade
+ * using the exact certificate template image and placing ONLY the 4 dynamic text fields
+ * onto the exact pre-printed dotted lines (`...`):
+ * 1. Candidate Name (centered above top dotted line)
+ * 2. Program Name (left-aligned on Program: ... line)
+ * 3. Position (left-aligned on Position: ... line)
+ * 4. Grade (left-aligned on Grade: ... line)
  */
 export async function downloadCertificateAsPdf(
   cert: CertificateRecord,
@@ -261,16 +237,15 @@ export async function downloadCertificateAsPdf(
     }
   }
 
-  // Exact A4 Landscape (297mm x 210mm) at 300 DPI = 3508 x 2480 px
-  const width = 3508;
-  const height = 2480;
+  const { width, height } = CERTIFICATE_CANVAS_DIMENSIONS;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const { candidateName, programName, positionLabel, gradeLabel } = formatCertificateFields(cert);
+  const { candidateName, programName, positionLabel, gradeLabel } =
+    formatExactCertificateFields(cert);
 
   const hasTemplate = await checkCertificateTemplateAvailable();
   const templateImg = hasTemplate
@@ -279,55 +254,61 @@ export async function downloadCertificateAsPdf(
   if (templateImg) {
     ctx.drawImage(templateImg, 0, 0, width, height);
   } else {
-    drawResilientParchmentBackdrop(ctx, width, height);
+    drawResilientFallbackBackdrop(ctx, width, height);
   }
 
-  // Zone 1: Candidate Name — centered elegant script overlay
+  // 1. Candidate Name on centered top dotted line (`...` only)
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#0F243C';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#1E293B';
   drawFittedText(
     ctx,
     candidateName,
     width / 2,
-    Math.round(height * 0.455),
-    2350,
-    (s) => `600 ${s}px "Great Vibes", "Alex Brush", "Playfair Display", Georgia, cursive`,
-    176,
-    92
+    Math.round(height * CERT_FIELD_LAYOUT.candidateName.canvasBaselineYRatio),
+    Math.round(width * CERT_FIELD_LAYOUT.candidateName.canvasMaxWidthRatio),
+    (s) => `italic 700 ${s}px "Playfair Display", Georgia, serif`,
+    CERT_FIELD_LAYOUT.candidateName.canvasBaseFontPx,
+    CERT_FIELD_LAYOUT.candidateName.canvasMinFontPx
   );
 
-  // Subtle ornamental rule separating Candidate Name and Achievement line
-  ctx.strokeStyle = 'rgba(197, 155, 39, 0.55)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(width / 2 - 580, Math.round(height * 0.525));
-  ctx.lineTo(width / 2 + 580, Math.round(height * 0.525));
-  ctx.stroke();
-
-  // Zone 2: Program Name + Position + Grade — clean horizontal typographic overlay
-  ctx.fillStyle = '#0B1F3A';
+  // 2. Program Name on `Program: ...` dotted line
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#1E293B';
   drawFittedText(
     ctx,
     programName,
-    width / 2,
-    Math.round(height * 0.585),
-    2200,
-    (s) => `700 ${s}px "Playfair Display", "Cinzel", Georgia, serif`,
-    72,
-    40
+    Math.round(width * CERT_FIELD_LAYOUT.programName.canvasXRatio),
+    Math.round(height * CERT_FIELD_LAYOUT.programName.canvasBaselineYRatio),
+    Math.round(width * CERT_FIELD_LAYOUT.programName.canvasMaxWidthRatio),
+    (s) => `600 ${s}px "Plus Jakarta Sans", "Inter", "Noto Sans Bengali", sans-serif`,
+    CERT_FIELD_LAYOUT.programName.canvasBaseFontPx,
+    CERT_FIELD_LAYOUT.programName.canvasMinFontPx
   );
 
-  ctx.fillStyle = '#7A5B12';
+  // 3. Position on `Position: ...` dotted line
   drawFittedText(
     ctx,
-    `${positionLabel}   •   ${gradeLabel}`,
-    width / 2,
-    Math.round(height * 0.655),
-    1900,
-    (s) => `700 ${s}px "Cinzel", "Montserrat", Georgia, serif`,
-    48,
-    28
+    positionLabel,
+    Math.round(width * CERT_FIELD_LAYOUT.position.canvasXRatio),
+    Math.round(height * CERT_FIELD_LAYOUT.position.canvasBaselineYRatio),
+    Math.round(width * CERT_FIELD_LAYOUT.position.canvasMaxWidthRatio),
+    (s) => `600 ${s}px "Plus Jakarta Sans", "Inter", "Noto Sans Bengali", sans-serif`,
+    CERT_FIELD_LAYOUT.position.canvasBaseFontPx,
+    CERT_FIELD_LAYOUT.position.canvasMinFontPx
+  );
+
+  // 4. Grade on `Grade: ...` dotted line
+  drawFittedText(
+    ctx,
+    gradeLabel,
+    Math.round(width * CERT_FIELD_LAYOUT.grade.canvasXRatio),
+    Math.round(height * CERT_FIELD_LAYOUT.grade.canvasBaselineYRatio),
+    Math.round(width * CERT_FIELD_LAYOUT.grade.canvasMaxWidthRatio),
+    (s) => `600 ${s}px "Plus Jakarta Sans", "Inter", "Noto Sans Bengali", sans-serif`,
+    CERT_FIELD_LAYOUT.grade.canvasBaseFontPx,
+    CERT_FIELD_LAYOUT.grade.canvasMinFontPx
   );
 
   const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.96);
@@ -364,8 +345,10 @@ export function CertificatePreviewModal({
   onClose,
 }: CertificatePreviewModalProps) {
   const [downloading, setDownloading] = useState(false);
-  const [templateAvailable, setTemplateAvailable] = useState(false);
+  const [templateAvailable, setTemplateAvailable] = useState(true);
   const [failedTemplateSrc, setFailedTemplateSrc] = useState<string | null>(null);
+  const viewportWrapRef = useRef<HTMLDivElement | null>(null);
+  const [previewScale, setPreviewScale] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -378,11 +361,32 @@ export function CertificatePreviewModal({
     };
   }, [certificate]);
 
+  useEffect(() => {
+    const el = viewportWrapRef.current;
+    if (!el || !certificate) return;
+    const updateScale = () => {
+      const availWidth = el.clientWidth;
+      if (availWidth > 0) {
+        setPreviewScale(Math.min(1, availWidth / 960));
+      }
+    };
+    updateScale();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [certificate]);
+
   if (!certificate) return null;
 
   const { candidateName, programName, positionLabel, gradeLabel } =
-    formatCertificateFields(certificate);
+    formatExactCertificateFields(certificate);
   const templateMissing = !templateAvailable || failedTemplateSrc === EXACT_CERTIFICATE_TEMPLATE_URL;
+
+  const candidateFontPx = computePreviewFieldFontSizePx(candidateName, 26, 15, 22, 0.55);
+  const programFontPx = computePreviewFieldFontSizePx(programName, 14.5, 10.5, 30, 0.22);
+  const positionFontPx = computePreviewFieldFontSizePx(positionLabel, 14.5, 10.5, 28, 0.22);
+  const gradeFontPx = computePreviewFieldFontSizePx(gradeLabel, 14.5, 10.5, 28, 0.22);
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -397,23 +401,23 @@ export function CertificatePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-center justify-center bg-[#07111F]/85 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[85] flex items-center justify-center bg-[#14090E]/85 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Program Certificate Preview"
     >
-      <div className="bg-white dark:bg-[#0D231D] border border-[#D4AF37]/40 rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl my-auto">
+      <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl my-auto">
         {/* Top Modal Control Toolbar (Excluded when Printing) */}
-        <div className="certificate-no-print bg-[#0B1F3A] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#C59B27]">
+        <div className="certificate-no-print bg-gradient-to-r from-[#581C2D] via-[#7A1833] to-[#9F1239] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#C59B27]/15 border border-[#C59B27] flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5 text-[#E6C665]" />
+            <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/25 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5 text-[#D4A72C]" />
             </div>
             <div>
-              <h3 className="font-cert-heading text-base sm:text-lg font-bold tracking-wide text-white">
+              <h3 className="font-sans text-base sm:text-lg font-bold tracking-tight text-white">
                 Official Certificate Preview
               </h3>
-              <p className="font-cert-body text-xs text-slate-300">
+              <p className="font-sans text-xs text-[#FFF7ED]/85">
                 A4 Landscape · 300 DPI Print-Ready · {candidateName}
               </p>
             </div>
@@ -434,7 +438,7 @@ export function CertificatePreviewModal({
               onClick={handleDownload}
               disabled={downloading}
               data-testid="modal-download-certificate-pdf"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#0B1F3A] text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer"
             >
               <Download className="w-4 h-4" />
               {downloading ? 'Rendering 300 DPI PDF...' : 'Download 300 DPI PDF'}
@@ -443,7 +447,7 @@ export function CertificatePreviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-[#FFF7ED] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Close certificate preview"
             >
               <X className="w-5 h-5" />
@@ -451,13 +455,25 @@ export function CertificatePreviewModal({
           </div>
         </div>
 
-        {/* Print-Ready A4 Landscape Sheet (297 : 210 exact aspect ratio) */}
-        <div className="p-4 sm:p-7 bg-[#EEF2F6] dark:bg-[#071713] overflow-x-auto">
-          <div
-            data-testid="certificate-preview-surface"
-            className="certificate-print-sheet relative mx-auto w-full min-w-[780px] max-w-[1040px] aspect-[297/210] bg-[#FAF7EE] shadow-[0_24px_60px_-15px_rgba(11,31,58,0.3)] overflow-hidden select-none"
-          >
-            {/* Exact Certificate Template Artwork (falls back cleanly to institutional cream parchment if file is absent) */}
+        {/* Print-Ready A4 Landscape Sheet (297 : 210 exact aspect ratio, auto-scaled for mobile) */}
+        <div className="p-3 sm:p-7 bg-[#FFF7ED] dark:bg-[#14090E]">
+          <div ref={viewportWrapRef} className="w-full flex justify-center overflow-hidden">
+            <div
+              style={{
+                width: `${Math.round(960 * previewScale)}px`,
+                height: `${Math.round((960 * 210) / 297 * previewScale)}px`,
+              }}
+              className="relative shrink-0"
+            >
+              <div
+                data-testid="certificate-preview-surface"
+                style={{
+                  transform: previewScale < 1 ? `scale(${previewScale})` : undefined,
+                  transformOrigin: 'top left',
+                }}
+                className="certificate-print-sheet relative w-[960px] aspect-[297/210] bg-white shadow-[0_24px_60px_-15px_rgba(88,28,45,0.32)] overflow-hidden select-none"
+              >
+            {/* Exact Certificate Template Artwork */}
             {!templateMissing ? (
               <img
                 src={EXACT_CERTIFICATE_TEMPLATE_URL}
@@ -468,46 +484,86 @@ export function CertificatePreviewModal({
             ) : (
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-br from-[#FCFBF7] via-[#F8F3E6] to-[#FAF7EE] p-5"
-              >
-                <div className="w-full h-full border-[6px] border-[#0B1F3A] p-2">
-                  <div className="w-full h-full border-[3px] border-[#C59B27] p-1">
-                    <div className="w-full h-full border border-[#D4AF37]/80" />
-                  </div>
-                </div>
-              </div>
+                className="absolute inset-0 bg-[#FFF7ED] p-5 border-4 border-[#581C2D]"
+              />
             )}
 
-            {/* Dynamic Overlays: ONLY Candidate Name, Program Name, Position, Grade */}
+            {/* Dynamic Overlays positioned strictly on the 4 printed dotted lines */}
             <div className="relative z-10 w-full h-full">
-              {/* Zone 1: Candidate Name */}
-              <div className="absolute inset-x-[12%] top-[41%] -translate-y-1/2 text-center">
-                <h1
+              {/* 1. Candidate Name on top centered `...` dotted line */}
+              <div
+                style={{
+                  left: `${CERT_FIELD_LAYOUT.candidateName.leftPct}%`,
+                  width: `${CERT_FIELD_LAYOUT.candidateName.widthPct}%`,
+                  bottom: `${CERT_FIELD_LAYOUT.candidateName.bottomPct}%`,
+                }}
+                className="absolute flex items-end justify-center text-center leading-none"
+              >
+                <span
                   data-testid="cert-candidate-name"
-                  className="font-cert-script text-4xl sm:text-6xl font-semibold text-[#0F243C] leading-tight tracking-wide drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]"
+                  style={{ fontSize: `${candidateFontPx}px` }}
+                  className="font-cert-display italic font-bold text-[#1E293B] leading-none whitespace-nowrap tracking-wide"
                 >
                   {candidateName}
-                </h1>
+                </span>
               </div>
 
-              {/* Zone 2: Program Name, Position & Grade */}
-              <div className="absolute inset-x-[14%] top-[55%] text-center space-y-2.5">
-                <div
+              {/* 2. Program Name on `Program: ...` dotted line */}
+              <div
+                style={{
+                  left: `${CERT_FIELD_LAYOUT.programName.leftPct}%`,
+                  width: `${CERT_FIELD_LAYOUT.programName.widthPct}%`,
+                  bottom: `${CERT_FIELD_LAYOUT.programName.bottomPct}%`,
+                }}
+                className="absolute flex items-end text-left leading-none"
+              >
+                <span
                   data-testid="cert-program-name"
-                  className="font-cert-display text-xl sm:text-3xl font-bold text-[#0B1F3A] leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]"
+                  style={{ fontSize: `${programFontPx}px` }}
+                  className="font-sans font-semibold text-[#1E293B] leading-none whitespace-nowrap truncate w-full"
                 >
                   {programName}
-                </div>
+                </span>
+              </div>
 
-                <div className="inline-flex flex-wrap items-center justify-center gap-3 text-xs sm:text-base font-cert-heading font-bold tracking-[0.12em] uppercase text-[#7A5B12]">
-                  <span data-testid="cert-position">{positionLabel}</span>
-                  <span aria-hidden="true" className="text-[#C59B27]">
-                    •
-                  </span>
-                  <span data-testid="cert-grade">{gradeLabel}</span>
-                </div>
+              {/* 3. Position on `Position: ...` dotted line */}
+              <div
+                style={{
+                  left: `${CERT_FIELD_LAYOUT.position.leftPct}%`,
+                  width: `${CERT_FIELD_LAYOUT.position.widthPct}%`,
+                  bottom: `${CERT_FIELD_LAYOUT.position.bottomPct}%`,
+                }}
+                className="absolute flex items-end text-left leading-none"
+              >
+                <span
+                  data-testid="cert-position"
+                  style={{ fontSize: `${positionFontPx}px` }}
+                  className="font-sans font-semibold text-[#1E293B] leading-none whitespace-nowrap truncate w-full"
+                >
+                  {positionLabel}
+                </span>
+              </div>
+
+              {/* 4. Grade on `Grade: ...` dotted line */}
+              <div
+                style={{
+                  left: `${CERT_FIELD_LAYOUT.grade.leftPct}%`,
+                  width: `${CERT_FIELD_LAYOUT.grade.widthPct}%`,
+                  bottom: `${CERT_FIELD_LAYOUT.grade.bottomPct}%`,
+                }}
+                className="absolute flex items-end text-left leading-none"
+              >
+                <span
+                  data-testid="cert-grade"
+                  style={{ fontSize: `${gradeFontPx}px` }}
+                  className="font-sans font-semibold text-[#1E293B] leading-none whitespace-nowrap truncate w-full"
+                >
+                  {gradeLabel}
+                </span>
+              </div>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </div>

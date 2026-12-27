@@ -43,7 +43,7 @@ export function AccountActivityHistoryModal({
   const actionIcon = (type: ActivityActionType) => {
     switch (type) {
       case 'LOGIN':
-        return <LogIn className="w-3.5 h-3.5 text-blue-600" />;
+        return <LogIn className="w-3.5 h-3.5 text-[#9F1239]" />;
       case 'PASSWORD_CHANGE':
       case 'PASSWORD_RESET_INITIATED':
         return <KeyRound className="w-3.5 h-3.5 text-amber-600" />;
@@ -52,21 +52,21 @@ export function AccountActivityHistoryModal({
         return <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />;
       case 'PROFILE_UPDATE':
       case 'USERNAME_CHANGE':
-        return <FileEdit className="w-3.5 h-3.5 text-indigo-600" />;
+        return <FileEdit className="w-3.5 h-3.5 text-[#9F1239]" />;
       case 'ACCOUNT_DELETED':
         return <AlertTriangle className="w-3.5 h-3.5 text-red-600" />;
       default:
-        return <Shield className="w-3.5 h-3.5 text-[#C5A059]" />;
+        return <Shield className="w-3.5 h-3.5 text-[#9F1239]" />;
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/75 backdrop-blur-xs p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 backdrop-blur-xs p-4 overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden my-8">
         {/* Header */}
-        <div className="bg-[#0B192C] px-6 py-4 text-white flex items-center justify-between border-b border-[#C5A059]/30">
+        <div className="bg-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#9F1239]/30">
           <div className="flex items-center gap-2.5">
-            <History className="w-5 h-5 text-[#C5A059]" />
+            <History className="w-5 h-5 text-[#D4A72C]" />
             <div>
               <h3 className="font-serif-display font-bold text-base text-white">
                 Account Activity History &amp; Audit Trail
@@ -86,10 +86,10 @@ export function AccountActivityHistoryModal({
         </div>
 
         {/* User Card */}
-        <div className="p-5 border-b border-slate-100 bg-[#FAF9F5]/70 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono-tabular">
+        <div className="p-5 border-b border-slate-100 bg-[#FFF7ED]/70 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono-tabular">
           <div>
             <span className="text-[11px] text-slate-500 block uppercase">Identifier</span>
-            <span className="font-semibold text-[#0B192C]">{user.studentId}</span>
+            <span className="font-semibold text-[#581C2D]">{user.studentId}</span>
           </div>
           <div>
             <span className="text-[11px] text-slate-500 block uppercase">Status</span>
@@ -103,7 +103,7 @@ export function AccountActivityHistoryModal({
           </div>
           <div>
             <span className="text-[11px] text-slate-500 block uppercase">Total Logs</span>
-            <span className="font-semibold text-[#0B192C]">{logs.length} entries</span>
+            <span className="font-semibold text-[#581C2D]">{logs.length} entries</span>
           </div>
         </div>
 
@@ -119,13 +119,13 @@ export function AccountActivityHistoryModal({
                 const dateObj = new Date(log.createdAt);
                 return (
                   <div key={log.id} className="relative group">
-                    <div className="absolute -left-6 top-1 w-5 h-5 rounded-full bg-white border-2 border-[#C5A059] flex items-center justify-center shadow-xs">
+                    <div className="absolute -left-6 top-1 w-5 h-5 rounded-full bg-white border-2 border-[#9F1239] flex items-center justify-center shadow-xs">
                       {actionIcon(log.actionType)}
                     </div>
 
-                    <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-1 shadow-2xs hover:border-[#0B192C] transition-colors">
+                    <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-1 shadow-2xs hover:border-[#581C2D] transition-colors">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-tabular text-[11px] font-semibold text-[#B48A3E]">
+                        <span className="font-mono-tabular text-[11px] font-semibold text-[#D4A72C]">
                           {log.actionType}
                         </span>
                         <span className="text-[11px] font-mono-tabular text-slate-400">
@@ -151,7 +151,7 @@ export function AccountActivityHistoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#0B192C] text-white rounded-lg text-xs font-semibold hover:bg-[#162944]"
+            className="px-4 py-1.5 bg-[#581C2D] text-white rounded-lg text-xs font-semibold hover:bg-[#7A1833]"
           >
             Close Activity Log
           </button>

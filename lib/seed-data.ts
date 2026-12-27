@@ -24,19 +24,21 @@ export function getInitialCredentials(): StoredCredentialMap {
 
 export function getInitialSlideshow(): SlideshowSlide[] {
   const now = '2026-11-06T09:00:00.000Z';
-  return [
+  const slides: Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    imageUrl: string;
+    ctaText: string;
+    ctaHref: string;
+  }> = [
     {
       id: 'slide_1',
       title: 'Welcome to Al-Nibras',
       subtitle: 'Connecting Students, Building Community, Creating Opportunities.',
       imageUrl: '/images/hero_campus_library.jpg',
-      ctaText: 'Member Login',
-      ctaHref: '#login',
-      order: 1,
-      visible: true,
-      enabled: true,
-      createdAt: now,
-      updatedAt: now,
+      ctaText: 'Latest Notices',
+      ctaHref: '#notices',
     },
     {
       id: 'slide_2',
@@ -45,26 +47,98 @@ export function getInitialSlideshow(): SlideshowSlide[] {
       imageUrl: '/images/union_hall_symposium.jpg',
       ctaText: 'Explore Union Charter',
       ctaHref: '#about',
-      order: 2,
-      visible: true,
-      enabled: true,
-      createdAt: now,
-      updatedAt: now,
     },
     {
       id: 'slide_3',
       title: 'Cultural Heritage & Literary Arts',
-      subtitle: 'Celebrating classical scholarship, calligraphy, and intellectual dialogue across our community.',
+      subtitle: 'Celebrating classical scholarship, convocation honors, and intellectual dialogue across our community.',
       imageUrl: '/images/gallery_convocation.jpg',
+      ctaText: 'Photo Gallery',
+      ctaHref: '#gallery',
+    },
+    {
+      id: 'slide_4',
+      title: 'Academic Seminars & Convocations',
+      subtitle: 'Convening faculty mentors and union delegates in keynote lectures and leadership assemblies.',
+      imageUrl: '/images/slide_auditorium_seminar.jpg',
+      ctaText: 'Program Highlights',
+      ctaHref: '#programs',
+    },
+    {
+      id: 'slide_5',
+      title: 'Classical Calligraphy & Arts',
+      subtitle: 'Preserving artistic craft, manuscript illumination, and cultural exhibitions led by union scholars.',
+      imageUrl: '/images/slide_calligraphy_heritage.jpg',
       ctaText: 'View Galleries',
       ctaHref: '#gallery',
-      order: 3,
-      visible: true,
-      enabled: true,
-      createdAt: now,
-      updatedAt: now,
+    },
+    {
+      id: 'slide_6',
+      title: 'Elocution & Scholarly Debate',
+      subtitle: 'Sharpening critical thought, parliamentary rhetoric, and confident public speaking on campus.',
+      imageUrl: '/images/slide_student_debate.jpg',
+      ctaText: 'Program Highlights',
+      ctaHref: '#programs',
+    },
+    {
+      id: 'slide_7',
+      title: 'Brotherhood & Campus Life',
+      subtitle: 'Fostering unity, mentorship, and peer solidarity across the courtyard of the 11th Batch.',
+      imageUrl: '/images/slide_campus_courtyard.jpg',
+      ctaText: 'Executive Committee',
+      ctaHref: '#committee',
+    },
+    {
+      id: 'slide_8',
+      title: 'Collaborative Study Circles',
+      subtitle: 'Advancing peer-led research groups, exam preparation workshops, and shared academic discipline.',
+      imageUrl: '/images/slide_research_study.jpg',
+      ctaText: 'Announcements',
+      ctaHref: '#announcements',
+    },
+    {
+      id: 'slide_9',
+      title: 'Journals & Union Publications',
+      subtitle: 'Documenting student essays, research papers, and official periodicals from our editorial board.',
+      imageUrl: '/images/slide_publications_desk.jpg',
+      ctaText: 'Latest Notices',
+      ctaHref: '#notices',
+    },
+    {
+      id: 'slide_10',
+      title: 'Architectural Heritage of Knowledge',
+      subtitle: 'Inspired by timeless centres of learning that unite tradition with modern inquiry.',
+      imageUrl: '/images/slide_heritage_archway.jpg',
+      ctaText: 'About Al-Nibras',
+      ctaHref: '#about',
+    },
+    {
+      id: 'slide_11',
+      title: 'Preserving Timeless Manuscripts',
+      subtitle: 'Honoring the written word through meticulous archival care and classical studies.',
+      imageUrl: '/images/slide_manuscript_scroll.jpg',
+      ctaText: 'Contact Secretariat',
+      ctaHref: '#contact',
+    },
+    {
+      id: 'slide_12',
+      title: 'Archive & Library Sanctuary',
+      subtitle: 'Dedicated study halls and curated academic collections open to every union member.',
+      imageUrl: '/images/slide_library_mezzanine.jpg',
+      ctaText: 'Photo Gallery',
+      ctaHref: '#gallery',
     },
   ];
+
+  return slides.map((slide, idx) => ({
+    ...slide,
+    ctaLink: slide.ctaHref,
+    order: idx + 1,
+    visible: true,
+    enabled: true,
+    createdAt: now,
+    updatedAt: now,
+  }));
 }
 
 export function getInitialBranding(): BrandingConfig {

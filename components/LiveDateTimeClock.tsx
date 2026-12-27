@@ -9,11 +9,15 @@ import { ALNIBRAS_EASE } from './MotionPrimitives';
 interface LiveDateTimeClockProps {
   variant?: 'public' | 'header' | 'banner';
   className?: string;
+  rightSlot?: React.ReactNode;
+  portalLabel?: string;
 }
 
 export function LiveDateTimeClock({
   variant = 'header',
   className = '',
+  rightSlot,
+  portalLabel,
 }: LiveDateTimeClockProps) {
   const [now, setNow] = useState<Date | null>(null);
 
@@ -37,27 +41,34 @@ export function LiveDateTimeClock({
       <motion.div
         initial={{ opacity: 0, y: -4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: ALNIBRAS_EASE }}
+        transition={{ duration: 0.3, ease: ALNIBRAS_EASE }}
         data-testid="live-datetime-public"
-        className={`bg-[#0B3D32] dark:bg-[#061813] text-white border-b border-[#D4AF37]/25 ${className}`}
+        className={`bg-[#581C2D] dark:bg-[#12070B] text-white border-b border-white/10 ${className}`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
-          <div className="flex items-center gap-2 text-white/90 font-medium">
-            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4AF37]" />
-            </span>
-            <Calendar className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-            <span className="font-bold text-[#D4AF37]" data-testid="live-day">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-2 text-[#FFF7ED] font-medium">
+            <Calendar className="w-3.5 h-3.5 text-[#D4A72C] shrink-0" />
+            <span className="font-bold text-white" data-testid="live-day">
               {parts ? parts.day : '---'}
             </span>
-            <span aria-hidden="true" className="text-white/40">
+            <span aria-hidden="true" className="text-white/50">
               ·
             </span>
-            <span className="font-medium text-white/95" data-testid="live-date">
+            <span className="font-medium text-[#FFF7ED]/95" data-testid="live-date">
               {parts ? parts.date : '---'}
             </span>
+            {portalLabel && (
+              <>
+                <span aria-hidden="true" className="hidden md:inline text-white/40">
+                  |
+                </span>
+                <span className="hidden md:inline text-[#FFF7ED]/85 font-medium">
+                  {portalLabel}
+                </span>
+              </>
+            )}
           </div>
+          {rightSlot && <div className="flex items-center gap-2.5">{rightSlot}</div>}
         </div>
       </motion.div>
     );
@@ -67,14 +78,14 @@ export function LiveDateTimeClock({
     return (
       <div
         data-testid="live-datetime-banner"
-        className={`inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-[#D4AF37]/35 text-xs text-white backdrop-blur-xs ${className}`}
+        className={`inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/25 text-xs text-white backdrop-blur-xs ${className}`}
       >
-        <Calendar className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-        <span className="font-bold text-[#D4AF37]" data-testid="live-day">
+        <Calendar className="w-3.5 h-3.5 text-[#D4A72C] shrink-0" />
+        <span className="font-bold text-white" data-testid="live-day">
           {parts ? parts.day : '---'}
         </span>
-        <span className="text-white/40">·</span>
-        <span className="font-medium text-white/90" data-testid="live-date">
+        <span className="text-white/60">·</span>
+        <span className="font-medium text-[#FFF7ED]" data-testid="live-date">
           {parts ? parts.date : '---'}
         </span>
       </div>
@@ -84,14 +95,14 @@ export function LiveDateTimeClock({
   return (
     <div
       data-testid="live-datetime-header"
-      className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] text-[11px] text-[#17221F] dark:text-[#F0F5F2] whitespace-nowrap shrink-0 ${className}`}
+      className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF7ED] dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] text-[11px] text-[#1E293B] dark:text-[#FFF7ED] whitespace-nowrap shrink-0 ${className}`}
     >
-      <Calendar className="w-3.5 h-3.5 text-[#064E3B] dark:text-[#D4AF37] shrink-0" />
-      <span className="font-bold text-[#064E3B] dark:text-[#D4AF37]" data-testid="live-day">
+      <Calendar className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C] shrink-0" />
+      <span className="font-bold text-[#581C2D] dark:text-[#D4A72C]" data-testid="live-day">
         {parts ? parts.day : '---'}
       </span>
-      <span className="text-[#718078] dark:text-[#9AB0A6]">·</span>
-      <span className="font-medium text-[#17221F] dark:text-[#F0F5F2]" data-testid="live-date">
+      <span className="text-[#64748B] dark:text-[#CBD5E1]">·</span>
+      <span className="font-medium text-[#1E293B] dark:text-[#FFF7ED]" data-testid="live-date">
         {parts ? parts.date : '---'}
       </span>
     </div>

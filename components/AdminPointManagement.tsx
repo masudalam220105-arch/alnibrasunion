@@ -166,9 +166,9 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#0C1A2E] text-white rounded-xl p-6 border border-[#C59B27]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#581C2D] text-white rounded-xl p-6 border border-[#D4A72C]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-[#E6C665] text-xs font-bold uppercase tracking-widest mb-1">
+          <div className="inline-flex items-center gap-2 text-[#D4A72C] text-xs font-bold uppercase tracking-widest mb-1">
             <Crown className="w-4 h-4" /> Official Merit Ledger & Leaderboard
           </div>
           <h2 className="font-serif text-2xl font-bold">
@@ -183,7 +183,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
           type="button"
           onClick={handleExportCsv}
           data-testid="export-points-csv"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C59B27] hover:bg-[#b0891f] text-[#07111F] text-xs font-bold uppercase tracking-wider transition-all shadow-md shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold uppercase tracking-wider transition-all shadow-md shrink-0"
         >
           <Download className="w-4 h-4" /> Export Point Report (CSV)
         </button>
@@ -191,51 +191,51 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
 
       {/* Position & Grade Statistics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
             Total Points Awarded
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
-            {aggregateStats.totalPointsAwarded} <span className="text-xs font-mono text-[#9A7515]">pts</span>
+          <div className="font-serif text-2xl font-bold text-[#581C2D] mt-1">
+            {aggregateStats.totalPointsAwarded} <span className="text-xs font-mono text-[#9F1239]">pts</span>
           </div>
         </div>
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
             1st Place Finishes
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
+          <div className="font-serif text-2xl font-bold text-[#581C2D] mt-1">
             {aggregateStats.totalFirstPlaces} <span className="text-xs font-mono text-[#64748B]">(3 pts ea)</span>
           </div>
         </div>
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             2nd Place Finishes
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
+          <div className="font-serif text-2xl font-bold text-[#581C2D] mt-1">
             {aggregateStats.totalSecondPlaces} <span className="text-xs font-mono text-[#64748B]">(2 pts ea)</span>
           </div>
         </div>
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-orange-700">
             3rd Place Finishes
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
+          <div className="font-serif text-2xl font-bold text-[#581C2D] mt-1">
             {aggregateStats.totalThirdPlaces} <span className="text-xs font-mono text-[#64748B]">(1 pt ea)</span>
           </div>
         </div>
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
             A Grade Honors
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
+          <div className="font-serif text-2xl font-bold text-[#581C2D] mt-1">
             {aggregateStats.totalGradeA} <span className="text-xs font-mono text-[#64748B]">(5 pts ea)</span>
           </div>
         </div>
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
+        <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#9F1239]">
             B Grade Honors
           </div>
-          <div className="font-serif text-2xl font-bold text-[#0C1A2E] mt-1">
+          <div className="font-serif text-2xl font-bold text-[#581C2D] mt-1">
             {aggregateStats.totalGradeB} <span className="text-xs font-mono text-[#64748B]">(3 pts ea)</span>
           </div>
         </div>
@@ -249,22 +249,22 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
               key={stu.studentUid}
               className={`rounded-xl p-5 border shadow-xs flex items-center justify-between ${
                 stu.rank === 1
-                  ? 'bg-gradient-to-br from-[#0C1A2E] to-[#162844] text-white border-[#C59B27]'
-                  : 'bg-white text-[#0C1A2E] border-[#E2DDD2]'
+                  ? 'bg-gradient-to-br from-[#581C2D] to-[#7A1833] text-white border-[#D4A72C]'
+                  : 'bg-white text-[#581C2D] border-[#EAD8C8]'
               }`}
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <div
                   className={`w-12 h-12 rounded-xl flex items-center justify-center font-serif font-bold text-lg shrink-0 ${
                     stu.rank === 1
-                      ? 'bg-[#C59B27] text-[#07111F]'
-                      : 'bg-[#F7F5F0] text-[#0C1A2E] border border-[#E2DDD2]'
+                      ? 'bg-[#D4A72C] text-[#1E293B]'
+                      : 'bg-[#FFF7ED] text-[#581C2D] border border-[#EAD8C8]'
                   }`}
                 >
                   #{stu.rank}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#C59B27]">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#D4A72C]">
                     {stu.rank === 1 ? ' Leaderboard Laureate' : `Rank #${stu.rank} Scholar`}
                   </div>
                   <div className="font-serif text-base font-bold truncate">{stu.studentName}</div>
@@ -280,7 +280,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
               <div className="text-right shrink-0 pl-2">
                 <div
                   className={`font-mono text-2xl font-bold ${
-                    stu.rank === 1 ? 'text-[#E6C665]' : 'text-[#0C1A2E]'
+                    stu.rank === 1 ? 'text-[#D4A72C]' : 'text-[#581C2D]'
                   }`}
                 >
                   {stu.totalPoints}
@@ -299,7 +299,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
       )}
 
       {/* Search & Sort Controls */}
-      <div className="bg-white rounded-xl border border-[#E2DDD2] p-4 flex flex-col md:flex-row gap-3 items-center justify-between shadow-xs">
+      <div className="bg-white rounded-xl border border-[#EAD8C8] p-4 flex flex-col md:flex-row gap-3 items-center justify-between shadow-xs">
         <div className="relative w-full md:max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -307,7 +307,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search student by name, Student ID, or department..."
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[#E2DDD2] focus:outline-none focus:border-[#0C1A2E]"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[#EAD8C8] focus:outline-none focus:border-[#581C2D]"
           />
         </div>
 
@@ -321,7 +321,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
               ...departments.map((d) => ({ value: d, label: d })),
             ]}
             customPlaceholder="Type department..."
-            selectClassName="px-3 py-2 text-xs font-semibold rounded-lg border border-[#E2DDD2] bg-white text-[#0C1A2E]"
+            selectClassName="px-3 py-2 text-xs font-semibold rounded-lg border border-[#EAD8C8] bg-white text-[#581C2D]"
           />
 
           <SelectWithCustom
@@ -334,17 +334,17 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
               { value: 'name', label: 'Sort by: Student Name (A–Z)' },
             ]}
             customPlaceholder="Custom sort key..."
-            selectClassName="px-3 py-2 text-xs font-semibold rounded-lg border border-[#E2DDD2] bg-white text-[#0C1A2E]"
+            selectClassName="px-3 py-2 text-xs font-semibold rounded-lg border border-[#EAD8C8] bg-white text-[#581C2D]"
           />
         </div>
       </div>
 
       {/* Leaderboard Table */}
-      <div className="bg-white rounded-xl border border-[#E2DDD2] overflow-hidden shadow-xs">
+      <div className="bg-white rounded-xl border border-[#EAD8C8] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#0C1A2E] text-white text-[11px] font-bold uppercase tracking-wider">
+              <tr className="bg-[#581C2D] text-white text-[11px] font-bold uppercase tracking-wider">
                 <th className="py-3.5 px-4">Rank</th>
                 <th className="py-3.5 px-4">Student Name</th>
                 <th className="py-3.5 px-3">Student ID</th>
@@ -355,23 +355,23 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                 <th className="py-3.5 px-4 text-right">Point History</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2DDD2] text-sm">
+            <tbody className="divide-y divide-[#EAD8C8] text-sm">
               {filteredLeaderboard.map((stu) => (
                 <tr
                   key={stu.studentUid}
                   data-testid={`leaderboard-row-${stu.studentUid}`}
-                  className="hover:bg-[#F7F5F0]/60 transition-colors"
+                  className="hover:bg-[#FFF7ED]/60 transition-colors"
                 >
                   <td className="py-3.5 px-4">
                     <span
                       className={`inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono text-xs font-bold ${
                         stu.rank === 1
-                          ? 'bg-[#C59B27] text-[#07111F]'
+                          ? 'bg-[#D4A72C] text-[#1E293B]'
                           : stu.rank === 2
                           ? 'bg-slate-200 text-slate-900'
                           : stu.rank === 3
                           ? 'bg-orange-100 text-orange-900'
-                          : 'bg-[#F7F5F0] text-[#475569]'
+                          : 'bg-[#FFF7ED] text-[#475569]'
                       }`}
                     >
                       #{stu.rank}
@@ -379,11 +379,11 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-[#0C1A2E] text-[#E6C665] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-[#581C2D] text-[#D4A72C] flex items-center justify-center font-serif font-bold text-xs shrink-0">
                         {stu.studentName.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-semibold text-[#0C1A2E]">{stu.studentName}</div>
+                        <div className="font-semibold text-[#581C2D]">{stu.studentName}</div>
                         <div className="text-xs text-[#64748B]">{stu.studentDepartment}</div>
                       </div>
                     </div>
@@ -409,15 +409,15 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                       {stu.gradeACount} A
                     </span>{' '}
                     ·{' '}
-                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-bold">
+                    <span className="px-2 py-0.5 rounded bg-[#FFF7ED] text-[#9F1239] font-bold">
                       {stu.gradeBCount} B
                     </span>
                   </td>
-                  <td className="py-3.5 px-3 text-center font-mono text-xs font-bold text-[#0C1A2E]">
+                  <td className="py-3.5 px-3 text-center font-mono text-xs font-bold text-[#581C2D]">
                     {stu.totalAchievements}
                   </td>
                   <td className="py-3.5 px-4 text-right">
-                    <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#0C1A2E] text-[#E6C665] font-mono text-sm font-bold">
+                    <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#581C2D] text-[#D4A72C] font-mono text-sm font-bold">
                       {stu.totalPoints} pts
                     </span>
                   </td>
@@ -426,9 +426,9 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                       type="button"
                       onClick={() => setSelectedStudent(stu)}
                       data-testid={`inspect-student-points-${stu.studentUid}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2DDD2] bg-white hover:bg-[#F7F5F0] text-xs font-semibold text-[#0C1A2E] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAD8C8] bg-white hover:bg-[#FFF7ED] text-xs font-semibold text-[#581C2D] transition-colors"
                     >
-                      <History className="w-3.5 h-3.5 text-[#9A7515]" /> Point History
+                      <History className="w-3.5 h-3.5 text-[#9F1239]" /> Point History
                     </button>
                   </td>
                 </tr>
@@ -441,10 +441,10 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
       {/* Individual Student Point History & Certificates Modal */}
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-[#E2DDD2] max-w-3xl w-full overflow-hidden shadow-2xl my-8">
-            <div className="bg-[#0C1A2E] text-white px-6 py-4 flex items-center justify-between border-b border-[#C59B27]/30">
+          <div className="bg-white rounded-2xl border border-[#EAD8C8] max-w-3xl w-full overflow-hidden shadow-2xl my-8">
+            <div className="bg-[#581C2D] text-white px-6 py-4 flex items-center justify-between border-b border-[#D4A72C]/30">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#E6C665]">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#D4A72C]">
                   RANK #{selectedStudent.rank} · {selectedStudent.studentId}
                 </span>
                 <h3 className="font-serif text-lg font-bold">
@@ -462,30 +462,30 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
 
             <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-[#F7F5F0] p-3 rounded-lg border border-[#E2DDD2]">
+                <div className="bg-[#FFF7ED] p-3 rounded-lg border border-[#EAD8C8]">
                   <div className="text-[10px] font-bold uppercase text-[#64748B]">Total Points</div>
-                  <div className="font-mono text-xl font-bold text-[#0C1A2E]">
+                  <div className="font-mono text-xl font-bold text-[#581C2D]">
                     {selectedStudent.totalPoints} pts
                   </div>
                 </div>
-                <div className="bg-[#F7F5F0] p-3 rounded-lg border border-[#E2DDD2]">
+                <div className="bg-[#FFF7ED] p-3 rounded-lg border border-[#EAD8C8]">
                   <div className="text-[10px] font-bold uppercase text-[#64748B]">
                     1st / 2nd / 3rd
                   </div>
-                  <div className="font-mono text-base font-bold text-[#0C1A2E]">
+                  <div className="font-mono text-base font-bold text-[#581C2D]">
                     {selectedStudent.firstPlaceCount} / {selectedStudent.secondPlaceCount} /{' '}
                     {selectedStudent.thirdPlaceCount}
                   </div>
                 </div>
-                <div className="bg-[#F7F5F0] p-3 rounded-lg border border-[#E2DDD2]">
+                <div className="bg-[#FFF7ED] p-3 rounded-lg border border-[#EAD8C8]">
                   <div className="text-[10px] font-bold uppercase text-[#64748B]">A / B Grades</div>
-                  <div className="font-mono text-base font-bold text-[#0C1A2E]">
+                  <div className="font-mono text-base font-bold text-[#581C2D]">
                     {selectedStudent.gradeACount} A · {selectedStudent.gradeBCount} B
                   </div>
                 </div>
-                <div className="bg-[#F7F5F0] p-3 rounded-lg border border-[#E2DDD2]">
+                <div className="bg-[#FFF7ED] p-3 rounded-lg border border-[#EAD8C8]">
                   <div className="text-[10px] font-bold uppercase text-[#64748B]">Programs</div>
-                  <div className="font-mono text-xl font-bold text-[#0C1A2E]">
+                  <div className="font-mono text-xl font-bold text-[#581C2D]">
                     {selectedStudent.totalAchievements}
                   </div>
                 </div>
@@ -493,11 +493,11 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
 
               {/* Program-wise Results */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0C1A2E] mb-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#581C2D] mb-2.5">
                   Published Program Results & Certificates ({selectedStudentResults.length})
                 </h4>
                 {selectedStudentResults.length === 0 ? (
-                  <p className="text-xs text-[#64748B] bg-[#F7F5F0] p-4 rounded-lg">
+                  <p className="text-xs text-[#64748B] bg-[#FFF7ED] p-4 rounded-lg">
                     No published results recorded for this student yet.
                   </p>
                 ) : (
@@ -509,10 +509,10 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                       return (
                         <div
                           key={sr.id}
-                          className="border border-[#E2DDD2] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3"
+                          className="border border-[#EAD8C8] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3"
                         >
                           <div>
-                            <div className="font-semibold text-sm text-[#0C1A2E]">
+                            <div className="font-semibold text-sm text-[#581C2D]">
                               {sr.programName}
                             </div>
                             <div className="text-xs text-[#64748B] font-mono">
@@ -521,7 +521,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="px-2.5 py-1 rounded bg-[#0C1A2E] text-[#E6C665] font-mono text-xs font-bold">
+                            <span className="px-2.5 py-1 rounded bg-[#581C2D] text-[#D4A72C] font-mono text-xs font-bold">
                               +{sr.totalPoints} pts
                             </span>
                             {cert && (
@@ -529,7 +529,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                                 <button
                                   type="button"
                                   onClick={() => setPreviewCert(cert)}
-                                  className="px-2.5 py-1 rounded border border-[#E2DDD2] text-xs font-semibold text-[#0C1A2E] hover:bg-[#F7F5F0]"
+                                  className="px-2.5 py-1 rounded border border-[#EAD8C8] text-xs font-semibold text-[#581C2D] hover:bg-[#FFF7ED]"
                                 >
                                   Preview Cert
                                 </button>
@@ -546,7 +546,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                                       { fallbackVenue: matchedProg?.programVenue || matchedProg?.venue }
                                     );
                                   }}
-                                  className="px-2.5 py-1 rounded bg-[#C59B27] text-[#07111F] text-xs font-bold"
+                                  className="px-2.5 py-1 rounded bg-[#D4A72C] text-[#1E293B] text-xs font-bold"
                                 >
                                   PDF
                                 </button>
@@ -562,7 +562,7 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
 
               {/* Point Transactions Audit Log */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0C1A2E] mb-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#581C2D] mb-2.5">
                   Point Transaction Audit Log ({selectedStudentTransactions.length})
                 </h4>
                 {selectedStudentTransactions.length === 0 ? (
@@ -572,10 +572,10 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                     {selectedStudentTransactions.map((tx) => (
                       <div
                         key={tx.id}
-                        className="bg-[#FAF9F6] border border-[#E2DDD2] rounded-lg px-3.5 py-2.5 flex items-center justify-between text-xs"
+                        className="bg-[#FFF7ED] border border-[#EAD8C8] rounded-lg px-3.5 py-2.5 flex items-center justify-between text-xs"
                       >
                         <div>
-                          <span className="font-bold text-[#0C1A2E]">{tx.programName}</span>
+                          <span className="font-bold text-[#581C2D]">{tx.programName}</span>
                           <span className="text-[#64748B] ml-2 font-mono">
                             ({tx.reason} · {tx.position} / {tx.grade})
                           </span>

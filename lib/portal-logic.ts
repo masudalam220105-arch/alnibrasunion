@@ -1204,3 +1204,127 @@ export function mergeChatMessages(
   return Array.from(map.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+export interface PublicProgramCandidateHighlight {
+  id: string;
+  programId: string;
+  programName: string;
+  candidateName: string;
+  candidatePhoto: string;
+  position: string;
+  grade: string;
+  department: string;
+  studentId?: string;
+  remarks?: string;
+}
+
+export interface PublicProgramHighlightGroup {
+  id: string;
+  programName: string;
+  category: string;
+  programDate: string;
+  venue?: string;
+  description?: string;
+  winnerSummary?: string;
+  candidates: PublicProgramCandidateHighlight[];
+}
+
+function getPositionRankWeight(position: string): number {
+  const normalized = position.trim().toLowerCase();
+  if (normalized === '1st place' || normalized === '1st' || normalized === 'first') return 1;
+  if (normalized === '2nd place' || normalized === '2nd' || normalized === 'second') return 2;
+  if (normalized === '3rd place' || normalized === '3rd' || normalized === 'third') return 3;
+  if (!normalized || normalized === 'none') return 99;
+  return 10;
+}
+
+/**
+ * Resolves published program highlights along with enriched candidate photo,
+ * candidate name, position ('1st Place', '2nd Place', '3rd Place', or 'None'),
+ * and program name from programResults + studentResults.
+ */
+export function buildPublicProgramHighlights(
+  programResults: ProgramResult[] = [],
+  studentResults: StudentResultRecord[] = []
+): PublicProgramHighlightGroup[] {
+  const publishedPrograms = (programResults || []).filter((p) => p.status === 'published');
+  const publishedStudentRecords = (studentResults || []).filter(
+    (sr) => sr.status === 'published'
+  );
+
+  return publishedPrograms.map((prog) => {
+    const matchingStudentRecords = publishedStudentRecords.filter(
+      (sr) => sr.programId === prog.id
+    );
+
+    const candidates: PublicProgramCandidateHighlight[] = [];
+    const participants = Array.isArray(prog.participants) ? prog.participants : [];
+
+    if (participants.length > 0) {
+      for (const p of participants) {
+        const cleanName = (p.name || '').trim();
+        const normalizedName = cleanName.toLowerCase();
+        const matchedSr = matchingStudentRecords.find(
+          (sr) =>
+            (p.studentUid && sr.studentUid === p.studentUid) ||
+            (p.studentId && sr.studentId === p.studentId) ||
+            (normalizedName && sr.studentName.trim().toLowerCase() === normalizedName)
+        );
+
+        const rawPos = (p.position || matchedSr?.position || '').trim();
+        const rawGrade = (p.grade || matchedSr?.grade || '').trim();
+
+        candidates.push({
+          id: p.id || matchedSr?.id || `${prog.id}_${candidates.length}`,
+          programId: prog.id,
+          programName: prog.programName,
+          candidateName: cleanName || matchedSr?.studentName || 'Candidate',
+          candidatePhoto:
+            (p.studentAvatar && p.studentAvatar.trim()) ||
+            (matchedSr?.studentAvatar && matchedSr.studentAvatar.trim()) ||
+            '/images/avatar_admin_portrait.jpg',
+          position: rawPos || 'None',
+          grade: rawGrade || 'None',
+          department:
+            (p.studentDepartment && p.studentDepartment.trim()) ||
+            matchedSr?.studentDepartment ||
+            '11th Batch of DHBC',
+          studentId: p.studentId || matchedSr?.studentId,
+          remarks: p.remarks || matchedSr?.remarks,
+        });
+      }
+    } else if (matchingStudentRecords.length > 0) {
+      for (const sr of matchingStudentRecords) {
+        candidates.push({
+          id: sr.id,
+          programId: prog.id,
+          programName: prog.programName,
+          candidateName: sr.studentName || 'Candidate',
+          candidatePhoto:
+            (sr.studentAvatar && sr.studentAvatar.trim()) ||
+            '/images/avatar_admin_portrait.jpg',
+          position: (sr.position || '').trim() || 'None',
+          grade: (sr.grade || '').trim() || 'None',
+          department: sr.studentDepartment || '11th Batch of DHBC',
+          studentId: sr.studentId,
+          remarks: sr.remarks,
+        });
+      }
+    }
+
+    const sortedCandidates = [...candidates].sort(
+      (a, b) => getPositionRankWeight(a.position) - getPositionRankWeight(b.position)
+    );
+
+    return {
+      id: prog.id,
+      programName: prog.programName,
+      category: prog.category || 'Academic Program',
+      programDate: prog.programDate || '',
+      venue: prog.venue || prog.programVenue,
+      description: prog.description,
+      winnerSummary: prog.winnerSummary,
+      candidates: sortedCandidates,
+    };
+  });
+}
+

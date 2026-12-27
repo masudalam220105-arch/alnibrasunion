@@ -8,23 +8,46 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  fallbackSrc?: string;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  fallbackTitle,
+  fallbackSrc,
+}: SafeImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
   const hasError = failedSrc === src;
+
+  if ((hasError || !src) && fallbackSrc && !fallbackFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={fallbackSrc}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFallbackFailed(true)}
+        className={className}
+      />
+    );
+  }
 
   if (hasError || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0B192C] via-[#132743] to-[#1E3A5F] text-[#FAF9F5] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#581C2D] via-[#7A1834] to-[#9F1239] text-[#FFF7ED] p-3 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <BookOpen className="w-8 h-8 text-[#C5A059] mb-2 opacity-90" />
-        <span className="text-xs font-medium tracking-wide text-[#C5A059]">
-          {fallbackTitle || alt || 'AL-NIBRAS Academic Archive'}
-        </span>
+        <BookOpen className="w-6 h-6 text-[#D4A72C] opacity-90" />
+        {fallbackTitle !== '' && (
+          <span className="text-[11px] font-medium tracking-wide text-[#D4A72C] mt-1.5">
+            {fallbackTitle || alt || 'AL-NIBRAS Academic Archive'}
+          </span>
+        )}
       </div>
     );
   }

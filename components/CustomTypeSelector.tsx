@@ -72,7 +72,7 @@ export function CustomTypeSelector({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-semibold text-[#17221F] dark:text-[#F0F5F2]">
+        <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
           {label}
         </label>
         {isCustomMode && (
@@ -82,7 +82,7 @@ export function CustomTypeSelector({
               setIsCustomMode(false);
               onChange(defaultOptions[0] || '');
             }}
-            className="text-[11px] text-[#718078] dark:text-[#9AB0A6] hover:text-[#064E3B] dark:hover:text-[#D4AF37] underline cursor-pointer"
+            className="text-[11px] text-[#64748B] dark:text-[#94A3B8] hover:text-[#9F1239] dark:hover:text-[#D4A72C] underline cursor-pointer"
           >
             Use standard options
           </button>
@@ -92,12 +92,12 @@ export function CustomTypeSelector({
       {!isCustomMode ? (
         <div className="space-y-2">
           <div className="relative">
-            <Tag className="w-3.5 h-3.5 text-[#718078] dark:text-[#9AB0A6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Tag className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={value}
               onChange={handleSelectChange}
               required={required}
-              className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg text-[#17221F] dark:text-[#F0F5F2] focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37]"
+              className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C]"
             >
               <optgroup label="Standard Categories">
                 {defaultOptions.map((opt) => (
@@ -123,13 +123,13 @@ export function CustomTypeSelector({
 
           {onDeleteCustomType && moduleCustomRecords.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                 Saved Custom:
               </span>
               {moduleCustomRecords.map((rec) => (
                 <span
                   key={rec.id}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] text-[11px] text-[#17221F] dark:text-[#F0F5F2]"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] text-[11px] text-[#1E293B] dark:text-[#FFF7ED]"
                 >
                   <span>{rec.name}</span>
                   <button
@@ -155,12 +155,12 @@ export function CustomTypeSelector({
               onChange={handleCustomInputChange}
               onBlur={handleCustomInputBlur}
               placeholder="Enter custom category name (e.g. Colloquium, Monograph, Workshop)..."
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#071713] border border-[#D4AF37] rounded-lg text-[#17221F] dark:text-[#F0F5F2] focus:outline-none focus:ring-1 focus:ring-[#D4AF37]"
+              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#14090E] border border-[#D4A72C] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:ring-1 focus:ring-[#D4A72C]"
               autoFocus
               required={required}
             />
           </div>
-          <p className="text-[11px] text-[#718078] dark:text-[#D4AF37]">
+          <p className="text-[11px] text-[#64748B] dark:text-[#D4A72C]">
             Custom type will be applied and remembered for future reuse across AL-NIBRAS.
           </p>
         </div>

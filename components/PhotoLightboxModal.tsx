@@ -77,7 +77,7 @@ export default function PhotoLightboxModal({
                 {currentIndex + 1} of {total}
               </span>
               {currentItem.category && (
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#064E3B]/80 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-semibold">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#9F1239]/80 border border-[#D4A72C]/40 text-[#D4A72C] text-xs font-semibold">
                   <FolderOpen className="w-3.5 h-3.5" />
                   {currentItem.category}
                 </span>
@@ -109,7 +109,7 @@ export default function PhotoLightboxModal({
                 whileHover={{ scale: 1.08, x: -2 }}
                 whileTap={{ scale: 0.94 }}
                 aria-label="Previous photo"
-                className="absolute left-2 sm:left-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/70 hover:bg-[#064E3B] text-white border border-white/20 flex items-center justify-center transition-colors shadow-lg cursor-pointer"
+                className="absolute left-2 sm:left-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/70 hover:bg-[#9F1239] text-white border border-white/20 flex items-center justify-center transition-colors shadow-lg cursor-pointer"
               >
                 <ChevronLeft className="w-6 h-6" />
               </motion.button>
@@ -139,7 +139,7 @@ export default function PhotoLightboxModal({
                 whileHover={{ scale: 1.08, x: 2 }}
                 whileTap={{ scale: 0.94 }}
                 aria-label="Next photo"
-                className="absolute right-2 sm:right-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/70 hover:bg-[#064E3B] text-white border border-white/20 flex items-center justify-center transition-colors shadow-lg cursor-pointer"
+                className="absolute right-2 sm:right-4 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/70 hover:bg-[#9F1239] text-white border border-white/20 flex items-center justify-center transition-colors shadow-lg cursor-pointer"
               >
                 <ChevronRight className="w-6 h-6" />
               </motion.button>
@@ -165,7 +165,7 @@ export default function PhotoLightboxModal({
                 )}
               </div>
               <div className="flex items-center gap-2 text-xs text-white/70 shrink-0 tabular-nums">
-                <Calendar className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <Calendar className="w-3.5 h-3.5 text-[#D4A72C]" />
                 <span>{String(currentItem.createdAt || '').slice(0, 10)}</span>
               </div>
             </div>

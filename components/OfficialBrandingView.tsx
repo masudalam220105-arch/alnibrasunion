@@ -65,7 +65,7 @@ export function OfficialLogo({
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <div
-        className="inline-flex items-center justify-center rounded-xl bg-white p-1 border border-[#C59B27]/50 shadow-xs shrink-0 overflow-hidden"
+        className="inline-flex items-center justify-center rounded-xl bg-white p-1 border border-[#D4A72C]/55 shadow-xs shrink-0 overflow-hidden"
         style={{ width: computedHeight, height: computedHeight }}
       >
         <img
@@ -81,13 +81,13 @@ export function OfficialLogo({
               placement === 'sidebar'
                 ? 'text-xs tracking-normal'
                 : 'text-sm tracking-wide truncate'
-            } ${lightText ? 'text-white' : 'text-[#0C1A2E]'}`}
+            } ${lightText ? 'text-white' : 'text-[#581C2D]'}`}
           >
             {branding?.unionTitle || 'AL-NIBRAS'}
           </div>
           <div
             className={`text-[10px] font-semibold uppercase tracking-widest truncate ${
-              lightText ? 'text-[#E6C665]' : 'text-[#9A7515]'
+              lightText ? 'text-[#D4A72C]' : 'text-[#9F1239]'
             }`}
           >
             11th Batch of DHBC
@@ -204,9 +204,9 @@ export function OfficialBrandingView({
   return (
     <div className="space-y-6" data-testid="official-branding-view">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#0C1A2E] via-[#132642] to-[#0C1A2E] rounded-2xl p-6 text-white border border-[#C59B27]/30 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#581C2D] via-[#7A1833] to-[#9F1239] rounded-2xl p-6 text-white border border-[#D4A72C]/35 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-white p-1.5 border-2 border-[#C59B27] shadow-md shrink-0">
+          <div className="w-16 h-16 rounded-2xl bg-white p-1.5 border-2 border-[#D4A72C] shadow-md shrink-0">
             <img
               src={logoUrl}
               alt="Official AL-NIBRAS Logo"
@@ -214,13 +214,13 @@ export function OfficialBrandingView({
             />
           </div>
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#C59B27]/20 border border-[#C59B27]/40 text-[#E6C665] text-[11px] font-bold uppercase tracking-widest mb-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#D4A72C]/20 border border-[#D4A72C]/45 text-[#D4A72C] text-[11px] font-bold uppercase tracking-widest mb-1">
               <Sparkles className="w-3.5 h-3.5" /> Official Identity & Crest Control
             </div>
             <h2 className="font-serif text-2xl font-bold text-white">
               Official Branding & Union Logo Management
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-[#FFF7ED]/85 mt-0.5">
               Centralized control for the official AL-NIBRAS Class Union logo across Public Pages,
               Sidebars, Certificates, Financial Receipts, and Reports.
             </p>
@@ -235,7 +235,7 @@ export function OfficialBrandingView({
           }}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white transition-colors self-start md:self-auto"
         >
-          <RotateCcw className="w-4 h-4 text-[#E6C665]" />
+          <RotateCcw className="w-4 h-4 text-[#D4A72C]" />
           Restore Official AL-NIBRAS Logo
         </button>
       </div>
@@ -243,20 +243,20 @@ export function OfficialBrandingView({
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Upload & Identity Text */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E2DDD2] pb-4">
+          <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-2xl p-6 shadow-xs space-y-5">
+            <div className="flex items-center justify-between border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-4">
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                <h3 className="font-serif text-lg font-bold text-[#1E293B] dark:text-[#FFF7ED]">
                   1. Upload or Replace Official Union Logo
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
                   Upload PNG, JPG, WEBP, GIF, or BMP from your device. Changes propagate immediately across all modules.
                 </p>
                 {logoUploadError && (
                   <p className="text-xs font-semibold text-red-600 mt-1">{logoUploadError}</p>
                 )}
               </div>
-              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] text-[#E6C665] text-xs font-bold uppercase tracking-wider transition-colors shadow-xs">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#581C2D] hover:bg-[#9F1239] text-[#D4A72C] text-xs font-bold uppercase tracking-wider transition-colors shadow-xs">
                 <Upload className="w-4 h-4" />
                 {uploadingLogo ? 'Uploading Logo...' : 'Upload From Device'}
                 <input
@@ -272,40 +272,40 @@ export function OfficialBrandingView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#CBD5E1] mb-1.5">
                   Official Union Title
                 </label>
                 <input
                   type="text"
                   value={unionTitle}
                   onChange={(e) => setUnionTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#0C1A2E]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:border-[#9F1239]"
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#CBD5E1] mb-1.5">
                   Official Tagline / Batch Subtitle
                 </label>
                 <input
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A] focus:outline-none focus:border-[#0C1A2E]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:border-[#9F1239]"
                   required
                 />
               </div>
             </div>
 
             {/* Dimensions Controls */}
-            <div className="pt-2 border-t border-[#E2DDD2]">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#0C1A2E] mb-3 flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-[#9A7515]" />
+            <div className="pt-2 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#581C2D] dark:text-[#D4A72C] mb-3 flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                 2. Logo Dimensions Across Contexts (Pixels)
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1] mb-1">
                     Navbar Size ({navbarHeightPx}px)
                   </label>
                   <input
@@ -314,11 +314,11 @@ export function OfficialBrandingView({
                     max={80}
                     value={navbarHeightPx}
                     onChange={(e) => setNavbarHeightPx(Number(e.target.value) || 44)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm font-mono dark:text-[#FFF7ED]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1] mb-1">
                     Sidebar Size ({sidebarHeightPx}px)
                   </label>
                   <input
@@ -327,11 +327,11 @@ export function OfficialBrandingView({
                     max={72}
                     value={sidebarHeightPx}
                     onChange={(e) => setSidebarHeightPx(Number(e.target.value) || 40)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm font-mono dark:text-[#FFF7ED]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1] mb-1">
                     Certificate Size ({certificateLogoHeightPx}px)
                   </label>
                   <input
@@ -340,11 +340,11 @@ export function OfficialBrandingView({
                     max={120}
                     value={certificateLogoHeightPx}
                     onChange={(e) => setCertificateLogoHeightPx(Number(e.target.value) || 72)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm font-mono dark:text-[#FFF7ED]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1] mb-1">
                     Receipt Size ({receiptLogoHeightPx}px)
                   </label>
                   <input
@@ -353,15 +353,15 @@ export function OfficialBrandingView({
                     max={100}
                     value={receiptLogoHeightPx}
                     onChange={(e) => setReceiptLogoHeightPx(Number(e.target.value) || 56)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm font-mono dark:text-[#FFF7ED]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Placement Toggles */}
-            <div className="pt-2 border-t border-[#E2DDD2]">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#0C1A2E] mb-3">
+            <div className="pt-2 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#581C2D] dark:text-[#D4A72C] mb-3">
                 3. Placement Visibility Controls
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -375,28 +375,28 @@ export function OfficialBrandingView({
                 ].map((item) => (
                   <label
                     key={item.label}
-                    className="flex items-center gap-2.5 p-3 rounded-xl border border-[#E2DDD2] bg-[#F8FAFC] cursor-pointer hover:border-[#C59B27]"
+                    className="flex items-center gap-2.5 p-3 rounded-xl border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] cursor-pointer hover:border-[#D4A72C]"
                   >
                     <input
                       type="checkbox"
                       checked={item.checked}
                       onChange={(e) => item.setter(e.target.checked)}
-                      className="w-4 h-4 accent-[#0C1A2E] rounded"
+                      className="w-4 h-4 accent-[#9F1239] rounded"
                     />
-                    <span className="text-xs font-semibold text-[#0F172A]">{item.label}</span>
+                    <span className="text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED]">{item.label}</span>
                   </label>
                 ))}
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E2DDD2] flex justify-end">
+            <div className="pt-4 border-t border-[#EAD8C8] dark:border-[#4A1D2D] flex justify-end">
               <button
                 type="submit"
                 disabled={saving || uploadingLogo}
                 data-testid="save-branding-btn"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] disabled:opacity-60 text-[#E6C665] text-xs font-bold uppercase tracking-wider transition-all shadow-md"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#9F1239] hover:bg-[#581C2D] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md"
               >
-                <Save className="w-4 h-4" />
+                <Save className="w-4 h-4 text-[#D4A72C]" />
                 {uploadingLogo ? 'Uploading Logo...' : saving ? 'Saving Official Branding...' : 'Save Official Branding'}
               </button>
             </div>
@@ -404,42 +404,42 @@ export function OfficialBrandingView({
         </div>
 
         {/* Right Column: Live Multi-Surface Preview */}
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-2 border-b border-[#E2DDD2] pb-3">
-            <Eye className="w-4 h-4 text-[#9A7515]" />
-            <h3 className="font-serif text-base font-bold text-[#0F172A]">
+        <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-2 border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-3">
+            <Eye className="w-4 h-4 text-[#D4A72C]" />
+            <h3 className="font-serif text-base font-bold text-[#1E293B] dark:text-[#FFF7ED]">
               Live Multi-Placement Preview
             </h3>
           </div>
 
           {/* Light Surface Preview */}
-          <div className="p-4 rounded-xl bg-[#FDFBF7] border border-[#E2DDD2] text-center space-y-2">
+          <div className="p-4 rounded-xl bg-[#FFF7ED] border border-[#EAD8C8] text-center space-y-2">
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#64748B]">
               Certificate & Receipt Crest
             </span>
-            <div className="mx-auto w-28 h-28 rounded-2xl bg-white border-2 border-[#C59B27] p-2 flex items-center justify-center shadow-sm">
+            <div className="mx-auto w-28 h-28 rounded-2xl bg-white border-2 border-[#D4A72C] p-2 flex items-center justify-center shadow-sm">
               <img src={logoUrl} alt="Logo Preview" className="w-full h-full object-contain" />
             </div>
-            <div className="font-serif text-sm font-bold text-[#0C1A2E]">{unionTitle}</div>
+            <div className="font-serif text-sm font-bold text-[#581C2D]">{unionTitle}</div>
             <div className="text-[11px] text-[#64748B]">{tagline}</div>
           </div>
 
           {/* Dark Sidebar Header Preview */}
-          <div className="p-4 rounded-xl bg-[#0C1A2E] border border-[#C59B27]/40 flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-white p-1 border border-[#C59B27] shrink-0">
+          <div className="p-4 rounded-xl bg-[#581C2D] border border-[#D4A72C]/45 flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-white p-1 border border-[#D4A72C] shrink-0">
               <img src={logoUrl} alt="Sidebar Logo" className="w-full h-full object-contain" />
             </div>
             <div className="min-w-0">
               <div className="font-serif text-sm font-bold text-white truncate">{unionTitle}</div>
-              <div className="text-[10px] text-[#E6C665] uppercase tracking-widest truncate">
+              <div className="text-[10px] text-[#D4A72C] uppercase tracking-widest truncate">
                 11th Batch of DHBC
               </div>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-            <p className="text-xs text-emerald-900 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <p className="text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
               The official AL-NIBRAS calligraphy &amp; open-book emblem is active across Public
               Navbar, Admin &amp; Student Sidebars, Certificates, and Financial Receipts.
             </p>

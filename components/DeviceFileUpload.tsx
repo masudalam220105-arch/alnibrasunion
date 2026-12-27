@@ -255,16 +255,16 @@ export function DeviceFileUpload({
             compact ? 'p-3.5' : 'p-5'
           } ${
             isDragging
-              ? 'border-[#C5A059] bg-[#C5A059]/10'
-              : 'border-slate-300 hover:border-[#0B192C] bg-[#FAF9F5]/70 hover:bg-white'
+              ? 'border-[#9F1239] bg-[#9F1239]/10'
+              : 'border-slate-300 hover:border-[#581C2D] bg-[#FFF7ED]/70 hover:bg-white'
           }`}
         >
           <div className="flex flex-col items-center justify-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0B192C] flex items-center justify-center shadow-xs">
-              <UploadCloud className="w-5 h-5 text-[#C5A059]" />
+            <div className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#581C2D] flex items-center justify-center shadow-xs">
+              <UploadCloud className="w-5 h-5 text-[#9F1239]" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-[#0B192C]">
+              <p className="text-xs font-semibold text-[#581C2D]">
                 Click to browse or drag and drop your file here
               </p>
               <p className="text-[11px] text-slate-500">{helpText}</p>
@@ -277,12 +277,12 @@ export function DeviceFileUpload({
       {uploadProgress !== null && (
         <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1.5 shadow-xs">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#0B192C]">Processing upload...</span>
+            <span className="font-medium text-[#581C2D]">Processing upload...</span>
             <span className="font-mono-tabular text-slate-500">{uploadProgress}%</span>
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#0B192C] transition-all duration-200"
+              className="h-full bg-[#581C2D] transition-all duration-200"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>
@@ -316,7 +316,7 @@ export function DeviceFileUpload({
                 />
               </div>
             ) : isVideo(uploadedMeta) ? (
-              <div className="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] border border-[#D4A72C]/45 text-[#9F1239] flex items-center justify-center shrink-0">
                 <Video className="w-5 h-5" />
               </div>
             ) : uploadedMeta.name.endsWith('.pdf') ? (
@@ -330,7 +330,7 @@ export function DeviceFileUpload({
             )}
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#0B192C] truncate max-w-xs sm:max-w-md">
+              <p className="text-xs font-semibold text-[#581C2D] truncate max-w-xs sm:max-w-md">
                 {uploadedMeta.name}
               </p>
               <p className="text-[11px] text-slate-500 font-mono-tabular">
@@ -345,7 +345,7 @@ export function DeviceFileUpload({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               data-testid="device-upload-replace-btn"
-              className="px-2.5 py-1.5 rounded-lg bg-[#064E3B] hover:bg-[#0B3D32] text-white text-[11px] font-bold transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-[11px] font-bold transition-colors cursor-pointer"
               title="Upload a new file from your device"
             >
               Upload New
@@ -357,7 +357,7 @@ export function DeviceFileUpload({
                 rel="noreferrer"
                 download={uploadedMeta.name}
                 aria-label={`View or download ${uploadedMeta.name}`}
-                className="p-1.5 text-slate-600 hover:text-[#0B192C] hover:bg-slate-100 rounded-lg transition-colors"
+                className="p-1.5 text-slate-600 hover:text-[#581C2D] hover:bg-slate-100 rounded-lg transition-colors"
                 title="Preview / Download file"
               >
                 <Download className="w-4 h-4" />

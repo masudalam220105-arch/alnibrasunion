@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Bell,
   Megaphone,
   Users,
@@ -20,11 +21,12 @@ import {
   Menu,
   ShieldCheck,
   Search,
+  Trophy,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ALNIBRAS_EASE,
-  AmbientBackground,
+  AccordionContent,
   AnimatedCounter,
   GradientText,
   InteractiveCard,
@@ -37,14 +39,14 @@ import {
   StaggerGrid,
   StaggerItem,
   TextReveal,
-  TextScramble,
 } from './MotionPrimitives';
 import { LiveDateTimeClock } from './LiveDateTimeClock';
 import { OfficialLogo } from './OfficialBrandingView';
 import { FloatingThemeToggle } from './ThemeToggle';
 import PhotoLightboxModal from './PhotoLightboxModal';
 import { SafeImage } from './SafeImage';
-import { filterVisibleContent } from '@/lib/portal-logic';
+import { buildPublicProgramHighlights, filterVisibleContent } from '@/lib/portal-logic';
+import { PUBLIC_PORTAL_COPY } from '@/lib/portal-i18n';
 import {
   searchGlobalPortalContent,
   type GlobalSearchFilter,
@@ -61,6 +63,7 @@ import type {
   ProgramResult,
   PublicHomepageConfig,
   SlideshowSlide,
+  StudentResultRecord,
   UnionSettings,
   UserProfile,
 } from '@/lib/types';
@@ -72,6 +75,7 @@ interface PublicHomePageProps {
   slideshow?: SlideshowSlide[];
   committeeMembers?: CommitteeMember[];
   programResults?: ProgramResult[];
+  studentResults?: StudentResultRecord[];
   income?: IncomeRecord[];
   expenses?: ExpenseRecord[];
   publicTotalIncome?: number;
@@ -118,12 +122,120 @@ const DEFAULT_SLIDES: SlideshowSlide[] = [
   },
   {
     id: 'slide_default_3',
-    title: 'Cultural Heritage & Unity',
-    subtitle: 'Celebrating student achievements, publications, and community initiatives.',
+    title: 'Cultural Heritage & Literary Arts',
+    subtitle: 'Celebrating student achievements, convocation honors, and community initiatives.',
     imageUrl: '/images/gallery_convocation.jpg',
     ctaText: 'Photo Gallery',
     ctaLink: '#gallery',
     order: 3,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_4',
+    title: 'Academic Seminars & Convocations',
+    subtitle: 'Convening faculty mentors and union delegates in keynote lectures and assemblies.',
+    imageUrl: '/images/slide_auditorium_seminar.jpg',
+    ctaText: 'Program Highlights',
+    ctaLink: '#programs',
+    order: 4,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_5',
+    title: 'Classical Calligraphy & Arts',
+    subtitle: 'Preserving artistic craft, manuscript illumination, and cultural exhibitions.',
+    imageUrl: '/images/slide_calligraphy_heritage.jpg',
+    ctaText: 'Photo Gallery',
+    ctaLink: '#gallery',
+    order: 5,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_6',
+    title: 'Elocution & Scholarly Debate',
+    subtitle: 'Sharpening critical thought, rhetoric, and confident public speaking on campus.',
+    imageUrl: '/images/slide_student_debate.jpg',
+    ctaText: 'Program Highlights',
+    ctaLink: '#programs',
+    order: 6,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_7',
+    title: 'Brotherhood & Campus Life',
+    subtitle: 'Fostering unity, mentorship, and peer solidarity across the courtyard of the 11th Batch.',
+    imageUrl: '/images/slide_campus_courtyard.jpg',
+    ctaText: 'Executive Committee',
+    ctaLink: '#committee',
+    order: 7,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_8',
+    title: 'Collaborative Study Circles',
+    subtitle: 'Advancing peer-led research groups and shared academic discipline.',
+    imageUrl: '/images/slide_research_study.jpg',
+    ctaText: 'Announcements',
+    ctaLink: '#announcements',
+    order: 8,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_9',
+    title: 'Journals & Union Publications',
+    subtitle: 'Documenting student essays, research papers, and official periodicals.',
+    imageUrl: '/images/slide_publications_desk.jpg',
+    ctaText: 'Latest Notices',
+    ctaLink: '#notices',
+    order: 9,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_10',
+    title: 'Architectural Heritage of Knowledge',
+    subtitle: 'Inspired by timeless centres of learning uniting tradition with modern inquiry.',
+    imageUrl: '/images/slide_heritage_archway.jpg',
+    ctaText: 'About Al-Nibras',
+    ctaLink: '#about',
+    order: 10,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_11',
+    title: 'Preserving Timeless Manuscripts',
+    subtitle: 'Honoring the written word through meticulous archival care and classical studies.',
+    imageUrl: '/images/slide_manuscript_scroll.jpg',
+    ctaText: 'Contact Secretariat',
+    ctaLink: '#contact',
+    order: 11,
+    enabled: true,
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'slide_default_12',
+    title: 'Archive & Library Sanctuary',
+    subtitle: 'Dedicated study halls and curated academic collections open to every member.',
+    imageUrl: '/images/slide_library_mezzanine.jpg',
+    ctaText: 'Photo Gallery',
+    ctaLink: '#gallery',
+    order: 12,
     enabled: true,
     createdAt: '',
     updatedAt: '',
@@ -137,6 +249,7 @@ export function PublicHomePage({
   slideshow = [],
   committeeMembers = [],
   programResults = [],
+  studentResults = [],
   announcements,
   notices,
   gallery,
@@ -146,8 +259,12 @@ export function PublicHomePage({
   onEnterPortal,
   onSubmitPublicContact,
 }: PublicHomePageProps) {
+  const copy = PUBLIC_PORTAL_COPY.en;
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [legalDialog, setLegalDialog] = useState<'privacy' | 'terms' | null>(null);
 
   // Global Navigation Search State
   const [searchQuery, setSearchQuery] = useState('');
@@ -210,6 +327,7 @@ export function PublicHomePage({
       } else if (event.key === 'Escape') {
         setSearchOpen(false);
         setSelectedSearchItem(null);
+        setLegalDialog(null);
       }
     };
 
@@ -221,7 +339,6 @@ export function PublicHomePage({
     };
   }, []);
 
-  // Filter published & public-destined items
   const publishedAnnouncements = useMemo(
     () =>
       filterVisibleContent(announcements, 'public').filter(
@@ -238,7 +355,6 @@ export function PublicHomePage({
     [notices]
   );
 
-  // Strictly only show photos with destination === 'public' on Public Homepage (Part 5)
   const publicGallery = useMemo(
     () =>
       filterVisibleContent(gallery, 'public').filter(
@@ -262,7 +378,11 @@ export function PublicHomePage({
     [programResults]
   );
 
-  // Slideshow state (Part 4)
+  const programHighlights = useMemo(
+    () => buildPublicProgramHighlights(programResults, studentResults),
+    [programResults, studentResults]
+  );
+
   const activeSlides = useMemo(() => {
     const enabled = (slideshow || [])
       .filter((s) => s.enabled !== false)
@@ -276,17 +396,15 @@ export function PublicHomePage({
     if (activeSlides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentSlideIndex((prev) => (prev + 1) % activeSlides.length);
-    }, 4500);
+    }, 5200);
     return () => clearInterval(timer);
   }, [activeSlides.length]);
 
   const safeSlideIndex = currentSlideIndex % activeSlides.length;
   const activeSlide = activeSlides[safeSlideIndex] || DEFAULT_SLIDES[0];
 
-  // Photo Lightbox Modal State
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  // Contact Form State
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactSubject, setContactSubject] = useState('');
@@ -335,10 +453,9 @@ export function PublicHomePage({
   const renderSearchResultsPanel = () => (
     <div
       data-testid="global-search-results"
-      className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl shadow-2xl overflow-hidden"
+      className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl shadow-2xl overflow-hidden"
     >
-      {/* Category Filter Tabs */}
-      <div className="px-3 py-2 border-b border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] flex items-center justify-between gap-2">
+      <div className="px-3 py-2 border-b border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 flex-wrap">
           {(
             [
@@ -353,23 +470,22 @@ export function PublicHomePage({
               onClick={() => setSearchFilter(tab.id)}
               className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors press-scale cursor-pointer ${
                 searchFilter === tab.id
-                  ? 'bg-[#064E3B] text-white'
-                  : 'text-[#718078] dark:text-[#9AB0A6] hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'bg-[#9F1239] text-white'
+                  : 'text-[#64748B] dark:text-[#CBD5E1] hover:bg-[#581C2D]/5 dark:hover:bg-white/5'
               }`}
             >
               {tab.label}
             </button>
           ))}
         </div>
-        <span className="text-[11px] font-semibold text-[#718078] dark:text-[#9AB0A6] tabular-nums shrink-0">
+        <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1] tabular-nums shrink-0">
           {searchResults.length} match{searchResults.length === 1 ? '' : 'es'}
         </span>
       </div>
 
-      {/* Results List */}
-      <div className="max-h-80 overflow-y-auto divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
+      <div className="max-h-80 overflow-y-auto divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
         {searchResults.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#718078] dark:text-[#9AB0A6]">
+          <div className="p-6 text-center text-xs text-[#64748B] dark:text-[#CBD5E1]">
             No published notices or announcements match &ldquo;{searchQuery}&rdquo;.
           </div>
         ) : (
@@ -382,33 +498,33 @@ export function PublicHomePage({
                 setSearchOpen(false);
                 setMobileSearchOpen(false);
               }}
-              className="w-full text-left px-4 py-3 hover:bg-[#F8FAF7] dark:hover:bg-white/5 transition-colors flex items-start justify-between gap-3 cursor-pointer"
+              className="w-full text-left px-4 py-3 hover:bg-[#FFF7ED] dark:hover:bg-white/5 transition-colors flex items-start justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                       item.kind === 'notice'
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                        ? 'bg-[#FFF7ED] text-[#9F1239] border border-[#9F1239]/25 dark:bg-[#261018] dark:text-[#D4A72C]'
                         : item.kind === 'announcement'
-                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300'
-                        : 'bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-300'
+                        ? 'bg-[#FFF7ED] text-[#581C2D] border border-[#581C2D]/25 dark:bg-[#261018] dark:text-[#FDA4AF]'
+                        : 'bg-[#FFF7ED] text-[#1E293B] border border-[#D4A72C]/40 dark:bg-[#261018] dark:text-[#FFF7ED]'
                     }`}
                   >
                     {item.kind}
                   </span>
-                  <span className="text-[11px] font-medium text-[#718078] dark:text-[#9AB0A6] truncate">
+                  <span className="text-[11px] font-medium text-[#64748B] dark:text-[#CBD5E1] truncate">
                     {item.referenceCode || item.category}
                   </span>
                 </div>
-                <div className="text-xs sm:text-sm font-bold text-[#17221F] dark:text-[#F0F5F2] truncate">
+                <div className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED] truncate">
                   {item.title}
                 </div>
-                <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6] line-clamp-1 mt-0.5">
+                <p className="text-[11px] text-[#64748B] dark:text-[#CBD5E1] line-clamp-1 mt-0.5">
                   {item.summary}
                 </p>
               </div>
-              <span className="text-[11px] text-[#718078] dark:text-[#9AB0A6] tabular-nums shrink-0">
+              <span className="text-[11px] text-[#64748B] dark:text-[#CBD5E1] tabular-nums shrink-0">
                 {item.dateLabel}
               </span>
             </button>
@@ -419,122 +535,130 @@ export function PublicHomePage({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF7] dark:bg-[#071713] text-[#17221F] dark:text-[#F0F5F2]">
+    <div className="min-h-screen flex flex-col bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]">
       <ScrollProgressBar />
 
-      {/* Live Day, Date & Ticking Time Ribbon */}
-      <LiveDateTimeClock variant="public" />
+      {/* Top Accessibility & Utility Strip */}
+      <LiveDateTimeClock
+        variant="public"
+        portalLabel={copy.utilityPortalTag}
+        rightSlot={
+          <div className="flex items-center gap-2">
+            <FloatingThemeToggle onDarkSurface className="!py-1 !px-2.5 !rounded-md" />
+          </div>
+        }
+      />
 
-      {/* Sticky Institutional Navigation Bar with Scroll-Aware Shrink */}
+      {/* Crisp 3-Zone Sticky Header */}
       <header
-        className={`sticky top-0 z-40 backdrop-blur-md border-b border-[#E5EAE6] dark:border-[#1B3B31] transition-all duration-300 ${
+        className={`sticky top-0 z-40 backdrop-blur-md border-b border-[#EAD8C8] dark:border-[#4A1D2D] transition-all duration-300 ${
           navScrolled
-            ? 'bg-white/95 dark:bg-[#0D231D]/95 shadow-md'
-            : 'bg-white/90 dark:bg-[#0D231D]/90'
+            ? 'bg-white/95 dark:bg-[#1E293B]/95 shadow-md'
+            : 'bg-white/92 dark:bg-[#1E293B]/92'
         }`}
       >
         <div
-          className={`max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300 ${
-            navScrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-20'
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-6 transition-all duration-300 ${
+            navScrolled ? 'h-16' : 'h-[72px]'
           }`}
         >
+          {/* Zone 1: Official Emblem & Title */}
           <a
             href="#top"
-            className="group flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 lg:flex-initial shrink lg:shrink-0 transition-transform duration-200 hover:translate-x-0.5"
+            className="group flex items-center gap-3 min-w-0 flex-1 lg:flex-initial shrink lg:shrink-0 transition-transform duration-200 hover:translate-x-0.5"
           >
             <OfficialLogo branding={branding} placement="navbar" size="md" showText={false} />
             <div className="min-w-0">
-              <span className="block text-xs sm:text-base xl:text-lg font-extrabold tracking-tight text-[#064E3B] dark:text-white leading-none truncate lg:whitespace-nowrap">
+              <span className="block text-sm sm:text-base xl:text-lg font-extrabold tracking-tight text-[#581C2D] dark:text-white leading-none truncate whitespace-nowrap">
                 {homepageConfig?.unionName || settings.unionName || 'AL-NIBRAS'}
               </span>
-              <span className="block text-[10px] sm:text-[11px] font-semibold text-[#718078] dark:text-[#D4AF37] mt-1 truncate">
+              <span className="block text-[11px] font-semibold text-[#9F1239] dark:text-[#D4A72C] mt-1 truncate">
                 {homepageConfig?.unionSubtitle || settings.academicSession || '11th Batch of DHBC'}
               </span>
             </div>
           </a>
 
-          {/* Desktop Navigation Links with Animated Underlines */}
-          <nav className="hidden lg:flex items-center gap-2.5 xl:gap-4 text-xs font-semibold text-[#17221F] dark:text-[#F0F5F2] whitespace-nowrap">
+          {/* Zone 2: Clean Single-Line Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13px] font-semibold text-[#1E293B] dark:text-[#FFF7ED]/90 whitespace-nowrap">
             {[
-              { label: 'About', href: '#about' },
-              { label: 'Notices', href: '#notices' },
-              { label: 'Announcements', href: '#announcements' },
-              { label: 'Gallery', href: '#gallery' },
-              { label: 'Committee', href: '#committee' },
-              { label: 'Contact', href: '#contact' },
+              { label: copy.nav.about, href: '#about' },
+              { label: copy.nav.notices, href: '#notices' },
+              { label: copy.nav.gallery, href: '#gallery' },
+              { label: copy.nav.committee, href: '#committee' },
+              { label: 'Programs', href: '#programs' },
+              { label: copy.nav.contact, href: '#contact' },
             ].map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="group relative py-1 hover:text-[#064E3B] dark:hover:text-[#D4AF37] transition-colors press-scale"
+                className="group relative py-1.5 hover:text-[#9F1239] dark:hover:text-[#D4A72C] transition-colors press-scale whitespace-nowrap"
               >
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-[#064E3B] dark:bg-[#D4AF37] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200"
+                  className="absolute bottom-0 left-0 w-full h-0.5 bg-[#9F1239] dark:bg-[#D4A72C] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200"
                 />
               </a>
             ))}
           </nav>
 
-          {/* Desktop Global Search Input */}
-          <div ref={desktopSearchContainerRef} className="hidden lg:block relative w-44 xl:w-56 shrink-0">
-            <div className="relative flex items-center group">
-              <Search className="w-3.5 h-3.5 text-[#718078] group-focus-within:text-[#064E3B] dark:group-focus-within:text-[#D4AF37] transition-colors absolute left-3 pointer-events-none" />
-              <input
-                ref={desktopSearchInputRef}
-                type="text"
-                role="searchbox"
-                inputMode="search"
-                value={searchQuery}
-                onFocus={() => setSearchOpen(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSearchOpen(true);
-                }}
-                placeholder="Search notices..."
-                aria-label="Search published notices and announcements"
-                data-testid="global-nav-search-input"
-                className="w-full pl-8 pr-8 py-2 text-xs bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg text-[#17221F] dark:text-[#F0F5F2] placeholder:text-[#718078] focus-glow"
-              />
-              {searchQuery ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSearchOpen(false);
-                    desktopSearchInputRef.current?.focus();
+          {/* Zone 3: Compact Search + Primary Portal CTA */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div ref={desktopSearchContainerRef} className="hidden xl:block relative w-48 shrink-0">
+              <div className="relative flex items-center group">
+                <Search className="w-3.5 h-3.5 text-[#64748B] group-focus-within:text-[#9F1239] dark:group-focus-within:text-[#D4A72C] transition-colors absolute left-3 pointer-events-none" />
+                <input
+                  ref={desktopSearchInputRef}
+                  type="text"
+                  role="searchbox"
+                  inputMode="search"
+                  value={searchQuery}
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
                   }}
-                  aria-label="Clear search query"
-                  data-testid="global-nav-search-clear"
-                  className="absolute right-2 p-0.5 text-[#718078] hover:text-[#17221F] dark:hover:text-white cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <kbd className="absolute right-2 px-1.5 py-0.5 text-[10px] font-mono text-[#718078] bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded pointer-events-none">
-                  /
-                </kbd>
-              )}
+                  placeholder={copy.searchPlaceholder}
+                  aria-label="Search published notices and announcements"
+                  data-testid="global-nav-search-input"
+                  className="w-full pl-8 pr-8 py-2 text-xs bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] placeholder:text-[#64748B] focus-glow"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSearchOpen(false);
+                      desktopSearchInputRef.current?.focus();
+                    }}
+                    aria-label="Clear search query"
+                    data-testid="global-nav-search-clear"
+                    className="absolute right-2 p-0.5 text-[#64748B] hover:text-[#1E293B] dark:hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <kbd className="absolute right-2 px-1.5 py-0.5 text-[10px] font-mono text-[#64748B] bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded pointer-events-none">
+                    /
+                  </kbd>
+                )}
+              </div>
+
+              <AnimatePresence>
+                {searchOpen && searchQuery.trim().length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: ALNIBRAS_EASE }}
+                    className="absolute right-0 mt-2 w-96 z-50"
+                  >
+                    {renderSearchResultsPanel()}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            <AnimatePresence>
-              {searchOpen && searchQuery.trim().length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                  transition={{ duration: 0.18, ease: ALNIBRAS_EASE }}
-                  className="absolute right-0 mt-2 w-96 z-50"
-                >
-                  {renderSearchResultsPanel()}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Action Buttons & Mobile Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
@@ -544,12 +668,10 @@ export function PublicHomePage({
               }}
               aria-label="Toggle search bar"
               data-testid="mobile-search-toggle"
-              className="lg:hidden p-2 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] text-[#17221F] dark:text-white cursor-pointer"
+              className="xl:hidden p-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] text-[#1E293B] dark:text-white cursor-pointer"
             >
               <Search className="w-4 h-4" />
             </motion.button>
-
-            <FloatingThemeToggle />
 
             {currentUser ? (
               <motion.button
@@ -557,10 +679,10 @@ export function PublicHomePage({
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onEnterPortal}
-                className="group inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap cursor-pointer"
+                className="group inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer"
               >
-                <span>{currentUser.role === 'admin' ? 'Admin' : 'Student'} Panel</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#D4AF37] group-hover:translate-x-0.5 transition-transform" />
+                <span>{currentUser.role === 'admin' ? copy.adminPanel : copy.studentPanel}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#D4A72C] group-hover:translate-x-0.5 transition-transform" />
               </motion.button>
             ) : (
               <motion.button
@@ -569,10 +691,10 @@ export function PublicHomePage({
                 whileTap={{ scale: 0.96 }}
                 onClick={onOpenLogin}
                 data-testid="open-login-modal-btn"
-                className="group inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap cursor-pointer"
+                className="group inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer"
               >
-                <span>Portal Login</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#D4AF37] group-hover:translate-x-0.5 transition-transform" />
+                <span>{copy.portalLogin}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#D4A72C] group-hover:translate-x-0.5 transition-transform" />
               </motion.button>
             )}
 
@@ -581,7 +703,7 @@ export function PublicHomePage({
               whileTap={{ scale: 0.92 }}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle mobile navigation"
-              className="lg:hidden p-2 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] text-[#17221F] dark:text-white cursor-pointer"
+              className="lg:hidden p-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] text-[#1E293B] dark:text-white cursor-pointer"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {mobileMenuOpen ? (
@@ -612,7 +734,7 @@ export function PublicHomePage({
           </div>
         </div>
 
-        {/* Expandable Mobile Global Search Bar */}
+        {/* Expandable Search Bar */}
         <AnimatePresence>
           {mobileSearchOpen && (
             <motion.div
@@ -621,10 +743,10 @@ export function PublicHomePage({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18, ease: ALNIBRAS_EASE }}
-              className="lg:hidden border-t border-[#E5EAE6] dark:border-[#1B3B31] bg-white dark:bg-[#0D231D] px-4 py-3 space-y-2"
+              className="xl:hidden border-t border-[#EAD8C8] dark:border-[#4A1D2D] bg-white dark:bg-[#1E293B] px-4 py-3 space-y-2"
             >
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-[#718078] absolute left-3 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 pointer-events-none" />
                 <input
                   ref={mobileSearchInputRef}
                   type="text"
@@ -632,17 +754,17 @@ export function PublicHomePage({
                   inputMode="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search notices & announcements..."
+                  placeholder={copy.searchPlaceholder}
                   aria-label="Search published notices and announcements"
                   data-testid="mobile-nav-search-input"
-                  className="w-full pl-9 pr-9 py-2 text-xs bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg text-[#17221F] dark:text-[#F0F5F2] placeholder:text-[#718078] focus-glow"
+                  className="w-full pl-9 pr-9 py-2 text-xs bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] placeholder:text-[#64748B] focus-glow"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear mobile search query"
-                    className="absolute right-2.5 p-0.5 text-[#718078] hover:text-[#17221F] dark:hover:text-white cursor-pointer"
+                    className="absolute right-2.5 p-0.5 text-[#64748B] hover:text-[#1E293B] dark:hover:text-white cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -662,21 +784,22 @@ export function PublicHomePage({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2, ease: ALNIBRAS_EASE }}
-              className="lg:hidden border-t border-[#E5EAE6] dark:border-[#1B3B31] bg-white dark:bg-[#0D231D] px-4 py-4 space-y-2"
+              className="lg:hidden border-t border-[#EAD8C8] dark:border-[#4A1D2D] bg-white dark:bg-[#1E293B] px-4 py-4 space-y-2"
             >
               {[
-                { label: 'About Al-Nibras', href: '#about' },
-                { label: 'Latest Notices', href: '#notices' },
-                { label: 'Announcements', href: '#announcements' },
-                { label: 'Public Photo Gallery', href: '#gallery' },
-                { label: 'Committee Members', href: '#committee' },
-                { label: 'Contact Us', href: '#contact' },
+                { label: copy.nav.about, href: '#about' },
+                { label: copy.nav.notices, href: '#notices' },
+                { label: copy.nav.announcements, href: '#announcements' },
+                { label: copy.nav.gallery, href: '#gallery' },
+                { label: copy.nav.committee, href: '#committee' },
+                { label: 'Programs', href: '#programs' },
+                { label: copy.nav.contact, href: '#contact' },
               ].map((nav) => (
                 <a
                   key={nav.href}
                   href={nav.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-[#17221F] dark:text-[#F0F5F2] hover:bg-[#F8FAF7] dark:hover:bg-white/5 transition-colors press-scale"
+                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-[#1E293B] dark:text-[#FFF7ED] hover:bg-[#FFF7ED] dark:hover:bg-white/5 transition-colors press-scale"
                 >
                   {nav.label}
                 </a>
@@ -686,11 +809,11 @@ export function PublicHomePage({
         </AnimatePresence>
       </header>
 
-      {/* PART 4: AUTOMATIC HOMEPAGE SLIDESHOW HERO SECTION */}
+      {/* HERO SECTION */}
       <section
         id="top"
         data-testid="homepage-hero-slideshow"
-        className="relative w-full h-[460px] sm:h-[540px] lg:h-[600px] overflow-hidden bg-[#071713]"
+        className="relative w-full h-[470px] sm:h-[540px] lg:h-[600px] overflow-hidden bg-[#1E293B]"
       >
         {activeSlides.map((slide, idx) => (
           <div
@@ -706,15 +829,11 @@ export function PublicHomePage({
                 idx === safeSlideIndex ? 'scale-100' : 'scale-105'
               }`}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#071713]/92 via-[#064E3B]/75 to-black/50" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent pointer-events-none" />
           </div>
         ))}
 
-        {/* Subtle Ambient Aurora Glow over Hero Backdrop */}
-        <AmbientBackground className="z-10" />
-
-        {/* Slideshow Content Overlay with Staggered Slide Text Reveal */}
-        <div className="relative z-20 max-w-7xl mx-auto h-full px-14 sm:px-16 lg:px-20 flex flex-col justify-center">
+        <div className="relative z-20 max-w-7xl mx-auto h-full px-12 sm:px-16 lg:px-20 flex flex-col justify-center">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={activeSlide.id}
@@ -724,20 +843,18 @@ export function PublicHomePage({
               transition={{ duration: 0.28, ease: ALNIBRAS_EASE }}
               className="max-w-3xl space-y-4"
             >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-white/10 backdrop-blur-xs border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <TextScramble
-                  text={homepageConfig?.heroBadgeText || 'Al-Nibras Class Union · 11th Batch of DHBC'}
-                />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-black/35 backdrop-blur-xs border border-[#D4A72C]/55 text-[#FFF7ED] text-xs font-bold uppercase tracking-wider">
+                <ShieldCheck className="w-4 h-4 text-[#D4A72C] shrink-0" />
+                <span>{homepageConfig?.heroBadgeText || 'Al-Nibras Class Union · 11th Batch of DHBC'}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold text-white tracking-tight leading-[1.1] [text-shadow:0_2px_14px_rgba(0,0,0,0.65)]">
                 <TextReveal variant="blur">
                   {activeSlide.title || 'Welcome to Al-Nibras'}
                 </TextReveal>
               </h1>
 
-              <p className="text-base sm:text-xl text-white/90 leading-relaxed max-w-2xl font-medium">
+              <p className="text-base sm:text-xl text-white leading-relaxed max-w-2xl font-medium [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
                 <TextReveal variant="slide-up" delay={0.08}>
                   {activeSlide.subtitle ||
                     'Connecting Students, Building Community, Creating Opportunities.'}
@@ -749,47 +866,41 @@ export function PublicHomePage({
                   {currentUser ? (
                     <RippleButton
                       onClick={onEnterPortal}
-                      className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] text-sm font-bold shadow-lg transition-all cursor-pointer"
+                      className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-sm font-bold shadow-lg transition-all cursor-pointer"
                     >
-                      <span>Enter {currentUser.role === 'admin' ? 'Admin' : 'Student'} Dashboard</span>
+                      <span>
+                        {copy.enterDashboardPrefix}{' '}
+                        {currentUser.role === 'admin' ? copy.adminPanel : copy.studentPanel}
+                      </span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </RippleButton>
                   ) : (
                     <RippleButton
                       onClick={onOpenLogin}
-                      className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] text-sm font-bold shadow-lg transition-all cursor-pointer"
+                      className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-sm font-bold shadow-lg transition-all cursor-pointer"
                     >
-                      <span>Member Portal Login</span>
+                      <span>{copy.memberPortalLogin}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </RippleButton>
                   )}
                 </MagneticAction>
 
                 {(() => {
-                  const targetHref = activeSlide.ctaLink || activeSlide.ctaHref || '#notices';
-                  const ctaLabel = activeSlide.ctaText || 'View Latest Updates';
-                  const isLoginCta =
-                    targetHref === '#login' || /login/i.test(ctaLabel);
-                  if (isLoginCta) {
-                    return (
-                      <button
-                        type="button"
-                        onClick={currentUser ? onEnterPortal : onOpenLogin}
-                        data-testid="hero-member-login-btn"
-                        className="hover-shine press-scale inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-semibold transition-all cursor-pointer"
-                      >
-                        <span>
-                          {currentUser
-                            ? `Open ${currentUser.role === 'admin' ? 'Admin' : 'Student'} Panel`
-                            : ctaLabel}
-                        </span>
-                      </button>
-                    );
-                  }
+                  const rawHref = activeSlide.ctaLink || activeSlide.ctaHref || '#notices';
+                  const isRemovedOrLoginHref =
+                    rawHref === '#login' ||
+                    rawHref === '#services' ||
+                    rawHref === '#events' ||
+                    /login/i.test(activeSlide.ctaText || '');
+                  const resolvedHref = isRemovedOrLoginHref ? '#notices' : rawHref;
+                  const ctaLabel =
+                    isRemovedOrLoginHref || /explore services/i.test(activeSlide.ctaText || '')
+                      ? copy.latestNoticesCta
+                      : activeSlide.ctaText || copy.latestNoticesCta;
                   return (
                     <a
-                      href={targetHref !== '#events' ? targetHref : '#notices'}
-                      className="hover-shine press-scale inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-semibold transition-all hover:-translate-y-0.5"
+                      href={resolvedHref}
+                      className="hover-shine press-scale inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-black/40 hover:bg-black/55 backdrop-blur-xs text-white border border-white/45 text-sm font-semibold shadow-md transition-all hover:-translate-y-0.5"
                     >
                       <span>{ctaLabel}</span>
                     </a>
@@ -800,7 +911,6 @@ export function PublicHomePage({
           </AnimatePresence>
         </div>
 
-        {/* Previous / Next Buttons & Slide Indicators */}
         {activeSlides.length > 1 && (
           <>
             <motion.button
@@ -813,7 +923,7 @@ export function PublicHomePage({
                 )
               }
               aria-label="Previous slide"
-              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/50 hover:bg-[#064E3B] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#581C2D]/70 hover:bg-[#9F1239] text-white border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </motion.button>
@@ -823,21 +933,22 @@ export function PublicHomePage({
               whileTap={{ scale: 0.92 }}
               onClick={() => setCurrentSlideIndex((safeSlideIndex + 1) % activeSlides.length)}
               aria-label="Next slide"
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/50 hover:bg-[#064E3B] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#581C2D]/70 hover:bg-[#9F1239] text-white border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </motion.button>
 
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center flex-wrap justify-center gap-2 max-w-[90vw]">
               {activeSlides.map((slide, idx) => (
                 <button
                   key={slide.id}
                   type="button"
                   onClick={() => setCurrentSlideIndex(idx)}
                   aria-label={`Go to slide ${idx + 1}`}
+                  data-testid={`hero-slide-dot-${idx + 1}`}
                   className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === safeSlideIndex
-                      ? 'w-8 bg-[#D4AF37]'
+                      ? 'w-8 bg-[#D4A72C]'
                       : 'w-2.5 bg-white/45 hover:bg-white/75'
                   }`}
                 />
@@ -849,22 +960,24 @@ export function PublicHomePage({
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-        {/* 1. ABOUT AL-NIBRAS */}
+        {/* 1. ABOUT & IMPACT METRICS */}
         <SectionReveal id="about" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#D4AF37]">
-              About Al-Nibras
+            <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+              {copy.aboutBadge}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#17221F] dark:text-[#F0F5F2] tracking-tight">
-              <GradientText>{homepageConfig?.aboutHeading || 'About Al-Nibras Class Union'}</GradientText>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1E293B] dark:text-[#FFF7ED] tracking-tight">
+              <GradientText>
+                {homepageConfig?.aboutHeading || copy.aboutDefaultHeading}
+              </GradientText>
             </h2>
-            <p className="text-sm sm:text-base text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#1E293B]/80 dark:text-[#CBD5E1] leading-relaxed">
               {homepageConfig?.aboutMission ||
                 settings.missionStatement ||
-                'Al-Nibras serves the 11th Batch of DHBC through academic leadership, cultural programs, transparent union governance, and student welfare.'}
+                copy.aboutDefaultMission}
             </p>
             {homepageConfig?.aboutVision && (
-              <p className="text-sm text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+              <p className="text-sm text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
                 {homepageConfig.aboutVision}
               </p>
             )}
@@ -873,92 +986,96 @@ export function PublicHomePage({
           <StaggerGrid className="lg:col-span-5 grid grid-cols-2 gap-4">
             <StaggerItem>
               <InteractiveCard
-                tilt
                 spotlight
                 shine
-                className="group hover-glow bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/40 dark:hover:border-[#D4AF37]/50 rounded-xl p-5 shadow-xs transition-colors"
+                className="group hover-glow bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/60 rounded-xl p-5 shadow-xs transition-colors"
               >
-                <Users className="w-6 h-6 text-[#064E3B] dark:text-[#D4AF37] mb-2 group-hover-bounce group-hover:scale-110 transition-transform" />
-                <div className="text-2xl font-extrabold text-[#17221F] dark:text-[#F0F5F2]">
+                <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] dark:bg-[#261018] text-[#9F1239] dark:text-[#D4A72C] border border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-center mb-3">
+                  <Users className="w-5 h-5 group-hover-bounce" />
+                </div>
+                <div className="text-2xl font-extrabold text-[#1E293B] dark:text-[#FFF7ED]">
                   <AnimatedCounter value={totalStudentsCount} />
                 </div>
-                <div className="text-xs font-medium text-[#718078] dark:text-[#9AB0A6] mt-0.5">
-                  Registered Students
+                <div className="text-xs font-medium text-[#64748B] dark:text-[#CBD5E1] mt-0.5">
+                  {copy.stats.students}
                 </div>
               </InteractiveCard>
             </StaggerItem>
 
             <StaggerItem>
               <InteractiveCard
-                tilt
                 spotlight
                 shine
-                className="group hover-glow bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/40 dark:hover:border-[#D4AF37]/50 rounded-xl p-5 shadow-xs transition-colors"
+                className="group hover-glow bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/60 rounded-xl p-5 shadow-xs transition-colors"
               >
-                <Bell className="w-6 h-6 text-[#064E3B] dark:text-[#D4AF37] mb-2 group-hover-bounce group-hover:scale-110 transition-transform" />
-                <div className="text-2xl font-extrabold text-[#17221F] dark:text-[#F0F5F2]">
+                <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] dark:bg-[#261018] text-[#581C2D] dark:text-[#FDA4AF] border border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-center mb-3">
+                  <Bell className="w-5 h-5 group-hover-bounce" />
+                </div>
+                <div className="text-2xl font-extrabold text-[#1E293B] dark:text-[#FFF7ED]">
                   <AnimatedCounter value={publishedNotices.length} />
                 </div>
-                <div className="text-xs font-medium text-[#718078] dark:text-[#9AB0A6] mt-0.5">
-                  Official Notices
+                <div className="text-xs font-medium text-[#64748B] dark:text-[#CBD5E1] mt-0.5">
+                  {copy.stats.notices}
                 </div>
               </InteractiveCard>
             </StaggerItem>
 
             <StaggerItem>
               <InteractiveCard
-                tilt
                 spotlight
                 shine
-                className="group hover-glow bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/40 dark:hover:border-[#D4AF37]/50 rounded-xl p-5 shadow-xs transition-colors"
+                className="group hover-glow bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/60 rounded-xl p-5 shadow-xs transition-colors"
               >
-                <Megaphone className="w-6 h-6 text-[#064E3B] dark:text-[#D4AF37] mb-2 group-hover-bounce group-hover:scale-110 transition-transform" />
-                <div className="text-2xl font-extrabold text-[#17221F] dark:text-[#F0F5F2]">
+                <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] dark:bg-[#261018] text-[#9F1239] dark:text-[#FDA4AF] border border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-center mb-3">
+                  <Megaphone className="w-5 h-5 group-hover-bounce" />
+                </div>
+                <div className="text-2xl font-extrabold text-[#1E293B] dark:text-[#FFF7ED]">
                   <AnimatedCounter value={publishedAnnouncements.length} />
                 </div>
-                <div className="text-xs font-medium text-[#718078] dark:text-[#9AB0A6] mt-0.5">
-                  Active Announcements
+                <div className="text-xs font-medium text-[#64748B] dark:text-[#CBD5E1] mt-0.5">
+                  {copy.stats.announcements}
                 </div>
               </InteractiveCard>
             </StaggerItem>
 
             <StaggerItem>
               <InteractiveCard
-                tilt
                 spotlight
                 shine
-                className="group hover-glow bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/40 dark:hover:border-[#D4AF37]/50 rounded-xl p-5 shadow-xs transition-colors"
+                className="group hover-glow bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/60 rounded-xl p-5 shadow-xs transition-colors"
               >
-                <Award className="w-6 h-6 text-[#064E3B] dark:text-[#D4AF37] mb-2 group-hover-bounce group-hover:scale-110 transition-transform" />
-                <div className="text-2xl font-extrabold text-[#17221F] dark:text-[#F0F5F2]">
+                <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] dark:bg-[#261018] text-[#D4A72C] border border-[#D4A72C]/40 flex items-center justify-center mb-3">
+                  <Award className="w-5 h-5 group-hover-bounce" />
+                </div>
+                <div className="text-2xl font-extrabold text-[#1E293B] dark:text-[#FFF7ED]">
                   <AnimatedCounter value={publishedResults.length} />
                 </div>
-                <div className="text-xs font-medium text-[#718078] dark:text-[#9AB0A6] mt-0.5">
-                  Published Programs
+                <div className="text-xs font-medium text-[#64748B] dark:text-[#CBD5E1] mt-0.5">
+                  {copy.stats.programs}
                 </div>
               </InteractiveCard>
             </StaggerItem>
           </StaggerGrid>
         </SectionReveal>
 
-        {/* 2. LATEST NOTICES & 3. ANNOUNCEMENTS */}
+        {/* 2. LATEST NOTICES & ANNOUNCEMENTS */}
         <SectionReveal className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <section
             id="notices"
-            className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6 shadow-xs flex flex-col justify-between"
+            className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 shadow-xs flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between border-b border-[#E5EAE6] dark:border-[#1B3B31] pb-4 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#064E3B]/10 dark:bg-[#D4AF37]/15 text-[#064E3B] dark:text-[#D4AF37] flex items-center justify-center">
-                    <Bell className="w-4 h-4" />
+              <div className="flex items-center justify-between border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-4 mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] dark:bg-[#261018] text-[#9F1239] dark:text-[#D4A72C] border border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-center">
+                    <Bell className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-[#17221F] dark:text-[#F0F5F2]">
-                      Latest Notices
+                    <h2 className="text-lg font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                      {copy.noticesSection.title}
                     </h2>
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
-                      Official circulars and union notifications
+                    <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                      {copy.noticesSection.subtitle}
                     </p>
                   </div>
                 </div>
@@ -966,9 +1083,9 @@ export function PublicHomePage({
 
               {publishedNotices.length === 0 ? (
                 <div className="py-10 text-center">
-                  <Bell className="w-8 h-8 text-[#718078] mx-auto mb-2 opacity-50" />
-                  <p className="text-sm font-semibold text-[#17221F] dark:text-[#F0F5F2]">
-                    No notices available at the moment.
+                  <Bell className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-50" />
+                  <p className="text-sm font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+                    {copy.noticesSection.empty}
                   </p>
                 </div>
               ) : (
@@ -978,18 +1095,18 @@ export function PublicHomePage({
                       <InteractiveCard
                         spotlight
                         shine
-                        className="group hover-glow p-4 rounded-xl bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/45 dark:hover:border-[#D4AF37]/50"
+                        className="group hover-glow p-4 rounded-xl bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/55"
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#064E3B] dark:text-[#D4AF37] mb-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#9F1239] dark:text-[#D4A72C] mb-1">
                           <span>{notice.referenceCode}</span>
-                          <span className="text-[#718078] dark:text-[#9AB0A6] tabular-nums">
+                          <span className="text-[#64748B] dark:text-[#CBD5E1] tabular-nums">
                             {notice.effectiveDate || String(notice.createdAt || '').slice(0, 10)}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2] group-hover:text-[#064E3B] dark:group-hover:text-[#D4AF37] transition-colors">
+                        <h3 className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED] group-hover:text-[#9F1239] dark:group-hover:text-[#D4A72C] transition-colors">
                           {notice.title}
                         </h3>
-                        <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 line-clamp-2">
+                        <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1 line-clamp-2">
                           {notice.content}
                         </p>
                       </InteractiveCard>
@@ -1002,20 +1119,20 @@ export function PublicHomePage({
 
           <section
             id="announcements"
-            className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6 shadow-xs flex flex-col justify-between"
+            className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 shadow-xs flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between border-b border-[#E5EAE6] dark:border-[#1B3B31] pb-4 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#064E3B]/10 dark:bg-[#D4AF37]/15 text-[#064E3B] dark:text-[#D4AF37] flex items-center justify-center">
-                    <Megaphone className="w-4 h-4" />
+              <div className="flex items-center justify-between border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-4 mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] dark:bg-[#261018] text-[#581C2D] dark:text-[#FDA4AF] border border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-center">
+                    <Megaphone className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-[#17221F] dark:text-[#F0F5F2]">
-                      Announcements
+                    <h2 className="text-lg font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                      {copy.announcementsSection.title}
                     </h2>
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
-                      Updates from the Al-Nibras Executive Council
+                    <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                      {copy.announcementsSection.subtitle}
                     </p>
                   </div>
                 </div>
@@ -1023,9 +1140,9 @@ export function PublicHomePage({
 
               {publishedAnnouncements.length === 0 ? (
                 <div className="py-10 text-center">
-                  <Megaphone className="w-8 h-8 text-[#718078] mx-auto mb-2 opacity-50" />
-                  <p className="text-sm font-semibold text-[#17221F] dark:text-[#F0F5F2]">
-                    No announcements available at the moment.
+                  <Megaphone className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-50" />
+                  <p className="text-sm font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+                    {copy.announcementsSection.empty}
                   </p>
                 </div>
               ) : (
@@ -1035,18 +1152,18 @@ export function PublicHomePage({
                       <InteractiveCard
                         spotlight
                         shine
-                        className="group hover-glow p-4 rounded-xl bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/45 dark:hover:border-[#D4AF37]/50"
+                        className="group hover-glow p-4 rounded-xl bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/55"
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#064E3B] dark:text-[#D4AF37] mb-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#581C2D] dark:text-[#D4A72C] mb-1">
                           <span>{ann.category}</span>
-                          <span className="text-[#718078] dark:text-[#9AB0A6] tabular-nums">
+                          <span className="text-[#64748B] dark:text-[#CBD5E1] tabular-nums">
                             {String(ann.createdAt || '').slice(0, 10)}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2] group-hover:text-[#064E3B] dark:group-hover:text-[#D4AF37] transition-colors">
+                        <h3 className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED] group-hover:text-[#9F1239] dark:group-hover:text-[#D4A72C] transition-colors">
                           {ann.title}
                         </h3>
-                        <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 line-clamp-2">
+                        <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1 line-clamp-2">
                           {ann.content}
                         </p>
                       </InteractiveCard>
@@ -1058,25 +1175,25 @@ export function PublicHomePage({
           </section>
         </SectionReveal>
 
-        {/* 5. PUBLIC PHOTO GALLERY */}
+        {/* 4. PUBLIC PHOTO GALLERY */}
         <SectionReveal id="gallery" className="space-y-5">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#D4AF37]">
-              Visual Archive
+            <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+              {copy.gallerySection.badge}
             </span>
-            <h2 className="text-2xl font-bold text-[#17221F] dark:text-[#F0F5F2]">
-              Public Photo Gallery
+            <h2 className="text-2xl font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+              {copy.gallerySection.title}
             </h2>
-            <p className="text-xs sm:text-sm text-[#718078] dark:text-[#9AB0A6] mt-0.5">
-              Click any photo to open the full-screen viewer with Next and Previous controls.
+            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] mt-0.5">
+              {copy.gallerySection.subtitle}
             </p>
           </div>
 
           {publicGallery.length === 0 ? (
-            <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-10 text-center">
-              <ImageIcon className="w-8 h-8 text-[#718078] mx-auto mb-2 opacity-50" />
-              <p className="text-sm font-semibold text-[#17221F] dark:text-[#F0F5F2]">
-                No photos uploaded yet.
+            <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center">
+              <ImageIcon className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-50" />
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+                {copy.gallerySection.empty}
               </p>
             </div>
           ) : (
@@ -1084,31 +1201,30 @@ export function PublicHomePage({
               {publicGallery.map((item, idx) => (
                 <StaggerItem key={item.id}>
                   <InteractiveCard
-                    tilt
                     shine
                     onClick={() => setLightboxIndex(idx)}
-                    className="group hover-glow bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-[#064E3B] dark:hover:border-[#D4AF37] transition-all cursor-pointer"
+                    className="group hover-glow bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-[#9F1239] dark:hover:border-[#D4A72C] transition-all cursor-pointer"
                   >
-                    <ParallaxLayer offset={8} className="relative h-52 overflow-hidden bg-[#071713]">
+                    <ParallaxLayer className="relative h-52 overflow-hidden bg-[#581C2D]">
                       <ShimmerImage
                         src={item.imageUrl}
                         alt={item.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-end p-3">
-                        <span className="px-2.5 py-1 rounded-md bg-black/75 text-white text-[11px] font-semibold">
-                          View Photo
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-end p-3">
+                        <span className="px-2.5 py-1 rounded-md bg-[#581C2D]/90 text-white text-[11px] font-semibold">
+                          {copy.gallerySection.viewPhoto}
                         </span>
                       </div>
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/70 text-white text-[10px] font-bold uppercase tracking-wider">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#581C2D]/85 text-[#D4A72C] text-[10px] font-bold uppercase tracking-wider">
                         {item.category}
                       </span>
                     </ParallaxLayer>
                     <div className="p-4">
-                      <h3 className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2] group-hover:text-[#064E3B] dark:group-hover:text-[#D4AF37] transition-colors">
+                      <h3 className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED] group-hover:text-[#9F1239] dark:group-hover:text-[#D4A72C] transition-colors">
                         {item.title}
                       </h3>
-                      <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 line-clamp-2">
+                      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1 line-clamp-2">
                         {item.caption}
                       </p>
                     </div>
@@ -1119,164 +1235,340 @@ export function PublicHomePage({
           )}
         </SectionReveal>
 
-        {/* 5. COMMITTEE MEMBERS & 6. PROGRAM HIGHLIGHTS */}
-        {(visibleCommittee.length > 0 || publishedResults.length > 0) && (
-          <SectionReveal id="committee" className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <section className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <h2 className="text-lg font-bold text-[#17221F] dark:text-[#F0F5F2]">
-                  Committee Members
+        {/* 5. EXECUTIVE COMMITTEE */}
+        {visibleCommittee.length > 0 && (
+          <SectionReveal id="committee" className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+                  Union Leadership
+                </span>
+                <h2 className="text-xl font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                  {copy.committeeSection.title}
                 </h2>
-                {visibleCommittee.length > 0 && (
-                  <div className="flex items-center gap-1 text-[11px]">
-                    {(['all', 'core', 'sub'] as const).map((tab) => (
-                      <button
-                        key={tab}
-                        type="button"
-                        onClick={() => setCommitteeFilter(tab)}
-                        className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
-                          committeeFilter === tab
-                            ? 'bg-[#064E3B] text-white'
-                            : 'bg-[#F8FAF7] dark:bg-[#071713] text-[#718078] dark:text-[#9AB0A6] border border-[#E5EAE6] dark:border-[#1B3B31]'
-                        }`}
-                      >
-                        {tab === 'all' ? 'All' : tab === 'core' ? 'Core' : 'Sub Wing'}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
-              {filteredCommittee.length === 0 ? (
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
-                  Executive committee members will be listed here.
-                </p>
-              ) : (
-                <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {filteredCommittee.map((m) => {
-                    const isSub = m.committeeType === 'sub';
-                    return (
-                      <StaggerItem key={m.id}>
-                        <InteractiveCard
-                          spotlight
-                          shine
-                          className="group p-3.5 rounded-xl bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/45 dark:hover:border-[#D4AF37]/50 flex items-center gap-3"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <SafeImage
-                              src={m.avatarUrl || '/images/avatar_admin_portrait.jpg'}
-                              alt={m.fullName}
-                              className="w-11 h-11 rounded-full object-cover border border-[#D4AF37]/40 group-hover:scale-105 transition-transform shrink-0"
-                            />
-                            <div className="min-w-0">
-                              <span
-                                className={`inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded mb-0.5 ${
-                                  isSub
-                                    ? 'bg-amber-500/15 text-amber-800 dark:text-[#D4AF37]'
-                                    : 'bg-[#064E3B]/10 dark:bg-[#D4AF37]/15 text-[#064E3B] dark:text-[#D4AF37]'
-                                }`}
-                              >
-                                {isSub ? 'Sub Committee' : 'Core Committee'}
-                              </span>
-                              <div className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2] truncate">
-                                {m.fullName}
-                              </div>
-                              <div className="text-xs font-semibold text-[#064E3B] dark:text-[#D4AF37] truncate">
-                                {isSub
-                                  ? `${m.wingName || m.department || 'Sub Wing'} · ${
-                                      m.subRole || m.position || m.designation
-                                    }`
-                                  : m.designation || m.position}
-                              </div>
-                            </div>
-                          </div>
-                        </InteractiveCard>
-                      </StaggerItem>
-                    );
-                  })}
-                </StaggerGrid>
-              )}
-            </section>
-
-            <section className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6 shadow-xs">
-              <h2 className="text-lg font-bold text-[#17221F] dark:text-[#F0F5F2] mb-4">
-                Program Highlights
-              </h2>
-              {publishedResults.length === 0 ? (
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
-                  Official program results and honors will appear here once published.
-                </p>
-              ) : (
-                <StaggerGrid className="space-y-3">
-                  {publishedResults.slice(0, 4).map((prog) => (
-                    <StaggerItem key={prog.id}>
+              <div className="flex items-center gap-1 text-[11px]">
+                {(['all', 'core', 'sub'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setCommitteeFilter(tab)}
+                    className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                      committeeFilter === tab
+                        ? 'bg-[#9F1239] text-white'
+                        : 'bg-[#FFF7ED] dark:bg-[#14090E] text-[#64748B] dark:text-[#CBD5E1] border border-[#EAD8C8] dark:border-[#4A1D2D]'
+                    }`}
+                  >
+                    {tab === 'all'
+                      ? copy.committeeSection.all
+                      : tab === 'core'
+                      ? copy.committeeSection.core
+                      : copy.committeeSection.sub}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {filteredCommittee.length === 0 ? (
+              <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                {copy.committeeSection.empty}
+              </p>
+            ) : (
+              <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {filteredCommittee.map((m) => {
+                  const isSub = m.committeeType === 'sub';
+                  return (
+                    <StaggerItem key={m.id}>
                       <InteractiveCard
                         spotlight
                         shine
-                        className="p-3.5 rounded-xl bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/45 dark:hover:border-[#D4AF37]/50"
+                        className="group p-3.5 rounded-xl bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C]/60 flex items-center gap-3"
                       >
-                        <div className="flex items-center justify-between text-xs font-semibold text-[#064E3B] dark:text-[#D4AF37]">
-                          <span>{prog.category}</span>
-                          <span className="tabular-nums">{prog.programDate}</span>
-                        </div>
-                        <div className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2] mt-0.5">
-                          {prog.programName}
-                        </div>
-                        <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1">
-                          {prog.winnerSummary}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <SafeImage
+                            src={m.avatarUrl || '/images/avatar_admin_portrait.jpg'}
+                            fallbackSrc="/images/avatar_admin_portrait.jpg"
+                            alt={m.fullName}
+                            className="w-12 h-12 rounded-full object-cover object-top border border-[#9F1239]/40 dark:border-[#D4A72C]/50 group-hover:scale-105 transition-transform shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#CBD5E1] mb-0.5">
+                              {isSub ? copy.committeeSection.subBadge : copy.committeeSection.coreBadge}
+                            </span>
+                            <div className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED] truncate">
+                              {m.fullName}
+                            </div>
+                            <div className="text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C] truncate">
+                              {isSub
+                                ? `${m.wingName || m.department || 'Sub Wing'} · ${
+                                    m.subRole || m.position || m.designation
+                                  }`
+                                : m.designation || m.position}
+                            </div>
+                          </div>
                         </div>
                       </InteractiveCard>
                     </StaggerItem>
-                  ))}
-                </StaggerGrid>
-              )}
-            </section>
+                  );
+                })}
+              </StaggerGrid>
+            )}
           </SectionReveal>
         )}
 
-        {/* 10. CONTACT INFORMATION & MESSAGE FORM */}
+        {/* 6. PROGRAM HIGHLIGHTS SHOWCASE */}
+        <SectionReveal id="programs" data-testid="program-highlights-section" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+                Academic &amp; Cultural Honors
+              </span>
+              <h2 className="text-2xl font-bold text-[#1E293B] dark:text-[#FFF7ED] mt-0.5">
+                {copy.programsSection.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] mt-1">
+                Verified program names, award positions, and candidate honors published by the Al-Nibras Directorate.
+              </p>
+            </div>
+            {programHighlights.length > 0 && (
+              <div className="text-xs font-bold text-[#581C2D] dark:text-[#D4A72C] tabular-nums shrink-0">
+                {programHighlights.length} Published Program{programHighlights.length === 1 ? '' : 's'}
+              </div>
+            )}
+          </div>
+
+          {programHighlights.length === 0 ? (
+            <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center">
+              <Award className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-50" />
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+                {copy.programsSection.empty}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {programHighlights.map((prog) => (
+                <div
+                  key={prog.id}
+                  data-testid={`program-highlight-card-${prog.id}`}
+                  className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-2xl overflow-hidden shadow-xs"
+                >
+                  {/* Program Header Bar */}
+                  <div className="px-5 sm:px-6 py-4 bg-[#FFF7ED] dark:bg-[#14090E] border-b border-[#EAD8C8] dark:border-[#4A1D2D] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+                        {prog.category}
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-extrabold text-[#1E293B] dark:text-[#FFF7ED] tracking-tight mt-0.5">
+                        {prog.programName}
+                      </h3>
+                      {prog.description && (
+                        <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1 line-clamp-2">
+                          {prog.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#64748B] dark:text-[#CBD5E1] shrink-0">
+                      {prog.programDate && (
+                        <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
+                          <Calendar className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C]" />
+                          {prog.programDate}
+                        </span>
+                      )}
+                      {prog.venue && (
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          <MapPin className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C]" />
+                          {prog.venue}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[#581C2D] dark:text-[#FFF7ED] tabular-nums">
+                        <Users className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C]" />
+                        {prog.candidates.length} Candidate{prog.candidates.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Candidate Achievement Grid */}
+                  {prog.candidates.length === 0 ? (
+                    <div className="p-6 text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                      {prog.winnerSummary || 'Published program record.'}
+                    </div>
+                  ) : (
+                    <StaggerGrid
+                      className={`p-5 sm:p-6 grid gap-4 ${
+                        prog.candidates.length === 1
+                          ? 'grid-cols-1 max-w-lg'
+                          : prog.candidates.length === 2
+                          ? 'grid-cols-1 md:grid-cols-2'
+                          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      }`}
+                    >
+                      {prog.candidates.map((cand) => {
+                        const isPlaced = cand.position !== 'None';
+                        return (
+                          <StaggerItem key={cand.id}>
+                            <InteractiveCard
+                              spotlight
+                              shine
+                              className="group h-full p-4 rounded-xl bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/60 dark:hover:border-[#D4A72C]/70 transition-colors"
+                            >
+                              <div
+                                data-testid="program-candidate-card"
+                                className="flex items-center gap-4 min-w-0 h-full"
+                              >
+                                {/* Candidate Photo */}
+                                <div className="w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-xl overflow-hidden shrink-0 border-2 border-[#D4A72C]/65 bg-[#581C2D]/10 shadow-xs">
+                                  <SafeImage
+                                    src={cand.candidatePhoto}
+                                    fallbackSrc="/images/avatar_admin_portrait.jpg"
+                                    alt={cand.candidateName}
+                                    fallbackTitle=""
+                                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                </div>
+
+                                {/* Candidate Name, Program Name & Position */}
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="flex items-center gap-1.5 text-xs font-extrabold tracking-tight">
+                                    <Trophy
+                                      className={`w-3.5 h-3.5 shrink-0 ${
+                                        isPlaced
+                                          ? 'text-[#D4A72C]'
+                                          : 'text-[#64748B] dark:text-[#CBD5E1]'
+                                      }`}
+                                    />
+                                    <span
+                                      className={
+                                        isPlaced
+                                          ? 'text-[#581C2D] dark:text-[#D4A72C]'
+                                          : 'text-[#64748B] dark:text-[#CBD5E1]'
+                                      }
+                                    >
+                                      {cand.position}
+                                    </span>
+                                    {cand.grade && cand.grade !== 'None' && (
+                                      <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1]">
+                                        · Grade {cand.grade}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <h4 className="text-sm sm:text-base font-extrabold text-[#1E293B] dark:text-[#FFF7ED] truncate leading-snug">
+                                    {cand.candidateName}
+                                  </h4>
+
+                                  <div className="text-xs font-bold text-[#9F1239] dark:text-[#FDA4AF] truncate">
+                                    {cand.programName}
+                                  </div>
+
+                                  <div className="text-[11px] text-[#64748B] dark:text-[#CBD5E1] truncate tabular-nums pt-0.5">
+                                    {cand.department}
+                                    {cand.studentId ? ` · #${cand.studentId}` : ''}
+                                  </div>
+                                </div>
+                              </div>
+                            </InteractiveCard>
+                          </StaggerItem>
+                        );
+                      })}
+                    </StaggerGrid>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </SectionReveal>
+
+        {/* 6. INTERACTIVE FAQ ACCORDION */}
+        <SectionReveal id="faq" className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 sm:p-8 shadow-xs">
+          <div className="max-w-2xl mb-6">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+              {copy.faqSection.badge}
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] dark:text-[#FFF7ED] mt-1">
+              {copy.faqSection.title}
+            </h2>
+          </div>
+
+          <div className="divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
+            {copy.faqSection.items.map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div key={item.q} className="py-3">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="w-full flex items-center justify-between gap-4 text-left py-1.5 cursor-pointer group"
+                  >
+                    <span className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED] group-hover:text-[#9F1239] dark:group-hover:text-[#D4A72C] transition-colors">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#9F1239] dark:text-[#D4A72C]' : ''
+                      }`}
+                    />
+                  </button>
+                  <AccordionContent open={isOpen}>
+                    <p className="text-xs sm:text-sm text-[#1E293B]/80 dark:text-[#CBD5E1] pt-1.5 pb-2 leading-relaxed">
+                      {item.a}
+                    </p>
+                  </AccordionContent>
+                </div>
+              );
+            })}
+          </div>
+        </SectionReveal>
+
+        {/* 7. CONTACT INFORMATION & MESSAGE FORM */}
         <section
           id="contact"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6 sm:p-8 shadow-xs"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 sm:p-8 shadow-xs"
         >
           <div className="lg:col-span-5 space-y-5">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#D4AF37]">
-                Get in Touch
+              <span className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+                {copy.contactSection.badge}
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#17221F] dark:text-[#F0F5F2] mt-1">
-                {homepageConfig?.contactHeading || 'Contact Al-Nibras Office'}
+              <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] dark:text-[#FFF7ED] mt-1">
+                {homepageConfig?.contactHeading || copy.contactSection.defaultHeading}
               </h2>
-              <p className="text-xs sm:text-sm text-[#718078] dark:text-[#9AB0A6] mt-1">
-                Reach out to the Union Secretariat for academic inquiries, event participation, or official correspondence.
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] mt-1">
+                {copy.contactSection.subtitle}
               </p>
             </div>
 
-            <div className="space-y-3 text-xs sm:text-sm">
+            <div className="space-y-3.5 text-xs sm:text-sm">
               <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37] shrink-0 mt-1" />
+                <MapPin className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C] shrink-0 mt-1" />
                 <div>
-                  <div className="font-bold text-[#17221F] dark:text-[#F0F5F2]">Office Location</div>
-                  <div className="text-[#718078] dark:text-[#9AB0A6]">
+                  <div className="font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                    {copy.contactSection.officeLabel}
+                  </div>
+                  <div className="text-[#64748B] dark:text-[#CBD5E1]">
                     {homepageConfig?.contactAddress || settings.officeLocation}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37] shrink-0 mt-1" />
+                <Mail className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C] shrink-0 mt-1" />
                 <div>
-                  <div className="font-bold text-[#17221F] dark:text-[#F0F5F2]">Email Address</div>
-                  <div className="text-[#718078] dark:text-[#9AB0A6]">
+                  <div className="font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                    {copy.contactSection.emailLabel}
+                  </div>
+                  <div className="text-[#64748B] dark:text-[#CBD5E1]">
                     {homepageConfig?.contactEmail || settings.officeEmail}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37] shrink-0 mt-1" />
+                <Phone className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C] shrink-0 mt-1" />
                 <div>
-                  <div className="font-bold text-[#17221F] dark:text-[#F0F5F2]">Phone</div>
-                  <div className="text-[#718078] dark:text-[#9AB0A6]">
+                  <div className="font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                    {copy.contactSection.phoneLabel}
+                  </div>
+                  <div className="text-[#64748B] dark:text-[#CBD5E1]">
                     {homepageConfig?.contactPhone || '+91 98765 43210'}
                   </div>
                 </div>
@@ -1299,66 +1591,66 @@ export function PublicHomePage({
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 font-medium flex items-center gap-2"
+                className="p-3 rounded-lg bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 text-xs text-[#16A34A] dark:text-green-300 font-medium flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Your message has been delivered to the Al-Nibras Union Office.</span>
+                <span>{copy.contactSection.successMessage}</span>
               </motion.div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#17221F] dark:text-[#F0F5F2] mb-1">
-                  Your Name *
+                <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                  {copy.contactSection.nameLabel}
                 </label>
                 <input
                   type="text"
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm text-[#17221F] dark:text-[#F0F5F2] focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37] focus:ring-2 focus:ring-[#064E3B]/15 dark:focus:ring-[#D4AF37]/20 transition-all"
+                  placeholder={copy.contactSection.namePlaceholder}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm text-[#1E293B] dark:text-[#FFF7ED] focus-glow"
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#17221F] dark:text-[#F0F5F2] mb-1">
-                  Email Address *
+                <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                  {copy.contactSection.emailInputLabel}
                 </label>
                 <input
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm text-[#17221F] dark:text-[#F0F5F2] focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37] focus:ring-2 focus:ring-[#064E3B]/15 dark:focus:ring-[#D4AF37]/20 transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm text-[#1E293B] dark:text-[#FFF7ED] focus-glow"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#17221F] dark:text-[#F0F5F2] mb-1">
-                Subject *
+              <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                {copy.contactSection.subjectLabel}
               </label>
               <input
                 type="text"
                 value={contactSubject}
                 onChange={(e) => setContactSubject(e.target.value)}
-                placeholder="Subject of your message"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm text-[#17221F] dark:text-[#F0F5F2] focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37] focus:ring-2 focus:ring-[#064E3B]/15 dark:focus:ring-[#D4AF37]/20 transition-all"
+                placeholder={copy.contactSection.subjectPlaceholder}
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm text-[#1E293B] dark:text-[#FFF7ED] focus-glow"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#17221F] dark:text-[#F0F5F2] mb-1">
-                Message *
+              <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                {copy.contactSection.messageLabel}
               </label>
               <textarea
                 rows={3}
                 value={contactBody}
                 onChange={(e) => setContactBody(e.target.value)}
-                placeholder="Write your message here..."
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm text-[#17221F] dark:text-[#F0F5F2] focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37] focus:ring-2 focus:ring-[#064E3B]/15 dark:focus:ring-[#D4AF37]/20 transition-all"
+                placeholder={copy.contactSection.messagePlaceholder}
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm text-[#1E293B] dark:text-[#FFF7ED] focus-glow"
                 required
               />
             </div>
@@ -1366,32 +1658,114 @@ export function PublicHomePage({
             <RippleButton
               type="submit"
               loading={submittingContact}
-              className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors disabled:opacity-50"
+              className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors disabled:opacity-50"
             >
               {!submittingContact && (
-                <Send className="w-3.5 h-3.5 text-[#D4AF37] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <Send className="w-3.5 h-3.5 text-[#D4A72C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               )}
-              <span>{submittingContact ? 'Sending...' : 'Send Message'}</span>
+              <span>
+                {submittingContact
+                  ? copy.contactSection.sendingButton
+                  : copy.contactSection.sendButton}
+              </span>
             </RippleButton>
           </form>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-[#0B3D32] text-white border-t border-[#D4AF37]/30 py-8 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/80">
+      {/* Deep Burgundy Footer */}
+      <footer className="bg-[#581C2D] dark:bg-[#260B13] text-white border-t border-[#D4A72C]/25 py-8 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#FFF7ED]/85">
           <div className="flex items-center gap-3">
             <OfficialLogo branding={branding} placement="footer" size="sm" showText={false} />
             <span className="font-bold text-white">
               {settings.unionName || 'Al-Nibras Class Union'} · {settings.academicSession}
             </span>
           </div>
-          <div>
-            {homepageConfig?.footerCopyright ||
-              '© 2026 Al-Nibras Class Union · 11th Batch of DHBC. All Rights Reserved.'}
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setLegalDialog('privacy')}
+              className="hover:text-[#D4A72C] underline underline-offset-2 cursor-pointer transition-colors"
+            >
+              {copy.footer.privacyPolicy}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDialog('terms')}
+              className="hover:text-[#D4A72C] underline underline-offset-2 cursor-pointer transition-colors"
+            >
+              {copy.footer.termsOfUse}
+            </button>
+            <span>
+              {homepageConfig?.footerCopyright ||
+                '© 2026 Al-Nibras Class Union · 11th Batch of DHBC. All Rights Reserved.'}
+            </span>
           </div>
         </div>
       </footer>
+
+      {/* Privacy & Terms Modal */}
+      <AnimatePresence>
+        {legalDialog && (
+          <motion.div
+            key="legal-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#14090E]/80 backdrop-blur-sm p-4"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setLegalDialog(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl shadow-2xl overflow-hidden"
+            >
+              <div className="bg-gradient-to-r from-[#581C2D] to-[#9F1239] px-5 py-4 text-white flex items-center justify-between">
+                <h3 className="text-base font-bold">
+                  {legalDialog === 'privacy' ? copy.footer.privacyPolicy : copy.footer.termsOfUse}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setLegalDialog(null)}
+                  className="p-1 text-white/80 hover:text-white cursor-pointer"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-5 text-xs sm:text-sm text-[#1E293B]/85 dark:text-[#CBD5E1] space-y-3 leading-relaxed">
+                {legalDialog === 'privacy' ? (
+                  <p>
+                    Al-Nibras Class Union Portal protects member profiles, financial ledgers, and
+                    direct messages using role-scoped access controls and encrypted session tokens.
+                    Personal contact details and individual dues/fines are never exposed publicly.
+                  </p>
+                ) : (
+                  <p>
+                    Official certificates, treasury receipts, and member circulars published on this
+                    portal are intended solely for verified members and administrators of the
+                    11th Batch of DHBC. Unauthorized redistribution or tampering is prohibited.
+                  </p>
+                )}
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setLegalDialog(null)}
+                    className="px-4 py-2 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Search Result Quick-View Modal */}
       <AnimatePresence>
@@ -1402,7 +1776,7 @@ export function PublicHomePage({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#14090E]/80 backdrop-blur-sm p-4"
             role="dialog"
             aria-modal="true"
             onClick={() => setSelectedSearchItem(null)}
@@ -1413,15 +1787,15 @@ export function PublicHomePage({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22, ease: ALNIBRAS_EASE }}
-              className="w-full max-w-lg bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl shadow-2xl overflow-hidden"
+              className="w-full max-w-lg bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-[#064E3B] to-[#0B3D32] px-5 py-4 text-white flex items-center justify-between border-b border-[#D4AF37]/30">
+              <div className="bg-gradient-to-r from-[#581C2D] to-[#9F1239] px-5 py-4 text-white flex items-center justify-between border-b border-white/15">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-[#D4AF37] text-[#071713] text-[10px] font-extrabold uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded bg-[#D4A72C] text-[#1E293B] text-[10px] font-extrabold uppercase tracking-wider">
                     {selectedSearchItem.kind}
                   </span>
-                  <span className="text-xs font-semibold text-white/85">
+                  <span className="text-xs font-semibold text-[#FFF7ED]">
                     {selectedSearchItem.referenceCode || selectedSearchItem.category}
                   </span>
                 </div>
@@ -1435,25 +1809,25 @@ export function PublicHomePage({
                 </button>
               </div>
               <div className="p-5 space-y-3">
-                <h3 className="text-lg font-bold text-[#17221F] dark:text-[#F0F5F2]">
+                <h3 className="text-lg font-bold text-[#1E293B] dark:text-[#FFF7ED]">
                   {selectedSearchItem.title}
                 </h3>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#718078] dark:text-[#9AB0A6]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-[#CBD5E1]">
                   <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#064E3B] dark:text-[#D4AF37]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C]" />
                     {selectedSearchItem.dateLabel}
                   </span>
                   {selectedSearchItem.venue && (
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C]" />
                       {selectedSearchItem.venue}
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-[#17221F]/90 dark:text-[#F0F5F2]/90 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-[#1E293B]/90 dark:text-[#FFF7ED]/90 leading-relaxed whitespace-pre-line">
                   {selectedSearchItem.content}
                 </p>
-                <div className="pt-3 border-t border-[#E5EAE6] dark:border-[#1B3B31] flex items-center justify-end gap-2">
+                <div className="pt-3 border-t border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-end gap-2">
                   <a
                     href={
                       selectedSearchItem.kind === 'notice'
@@ -1461,14 +1835,14 @@ export function PublicHomePage({
                         : '#announcements'
                     }
                     onClick={() => setSelectedSearchItem(null)}
-                    className="px-4 py-2 rounded-lg bg-[#064E3B] text-white text-xs font-bold hover:bg-[#0B3D32] transition-colors press-scale"
+                    className="px-4 py-2 rounded-lg bg-[#9F1239] text-white text-xs font-bold hover:bg-[#581C2D] transition-colors press-scale"
                   >
                     Jump to Section
                   </a>
                   <button
                     type="button"
                     onClick={() => setSelectedSearchItem(null)}
-                    className="px-4 py-2 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] text-xs font-semibold cursor-pointer press-scale"
+                    className="px-4 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-semibold cursor-pointer press-scale"
                   >
                     Close
                   </button>

@@ -142,7 +142,7 @@ const AdminHomepageManagement = dynamic(
 const AdminExportDataView = dynamic(() => import('./AdminExportDataView'), {
   ssr: false,
   loading: () => (
-    <div className="p-8 text-xs text-slate-500 dark:text-[#9AB0A6]">
+    <div className="p-8 text-xs text-slate-500 dark:text-[#94A3B8]">
       Loading spreadsheet export tools...
     </div>
   ),
@@ -153,7 +153,7 @@ const AdminStatsChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-64 rounded-xl border border-slate-200 dark:border-[#1B3B31] bg-white dark:bg-[#0D231D]" />
+      <div className="h-64 rounded-xl border border-slate-200 dark:border-[#4A1D2D] bg-white dark:bg-[#1E293B]" />
     ),
   }
 );
@@ -822,7 +822,7 @@ export function AdminPanel({
   };
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-[#F8FAF7] dark:bg-[#071713] text-[#17221F] dark:text-[#F0F5F2]">
+    <div className="h-screen w-full flex overflow-hidden bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]">
       {/* Mobile Drawer Backdrop */}
       <AnimatePresence>
         {mobileMenuOpen && (
@@ -842,7 +842,7 @@ export function AdminPanel({
       {/* Sidebar Navigation - Fixed with independent scrolling & Official AL-NIBRAS Logo */}
       <aside
         aria-label="Administrator sidebar navigation"
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0B3D32] text-white flex flex-col border-r border-[#D4AF37]/25 transition-transform duration-300 lg:static lg:h-full lg:shrink-0 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#581C2D] text-white flex flex-col border-r border-[#D4A72C]/25 transition-transform duration-300 lg:static lg:h-full lg:shrink-0 lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
@@ -867,7 +867,7 @@ export function AdminPanel({
         <nav className="grow px-3 py-4 space-y-4 overflow-y-auto">
           {navGroups.map((grp) => (
             <div key={grp.group} className="space-y-1">
-              <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
+              <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#D4A72C]">
                 {grp.group}
               </p>
               {grp.items.map((item) => {
@@ -883,7 +883,7 @@ export function AdminPanel({
                     }}
                     className={`relative w-full flex items-center gap-3 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
-                        ? 'text-[#071713] font-bold'
+                        ? 'text-[#14090E] font-bold'
                         : 'text-white/85 hover:bg-white/10 hover:text-white'
                     }`}
                   >
@@ -891,7 +891,7 @@ export function AdminPanel({
                       <motion.span
                         layoutId="admin-sidebar-active"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-[#D4AF37] shadow-xs"
+                        className="absolute inset-0 rounded-lg bg-[#D4A72C] shadow-xs"
                         aria-hidden="true"
                       />
                     )}
@@ -910,7 +910,7 @@ export function AdminPanel({
             onClick={onSwitchToPublic}
             className="w-full flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white rounded-lg transition-colors cursor-pointer"
           >
-            <Globe className="w-4 h-4 shrink-0 text-[#D4AF37]" />
+            <Globe className="w-4 h-4 shrink-0 text-[#D4A72C]" />
             <span>Public Homepage</span>
           </button>
           <button
@@ -927,23 +927,23 @@ export function AdminPanel({
       {/* Main Content Workspace - Only this container scrolls vertically */}
       <div className="grow flex flex-col min-w-0 h-screen overflow-y-auto">
         {/* Workspace Top Header */}
-        <header className="sticky top-0 z-30 bg-white dark:bg-[#0D231D] border-b border-[#E5EAE6] dark:border-[#1B3B31] px-4 lg:px-5 py-3 flex items-center justify-between gap-2">
+        <header className="sticky top-0 z-30 bg-white dark:bg-[#1E293B] border-b border-[#EAD8C8] dark:border-[#4A1D2D] px-4 lg:px-5 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 shrink">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 text-[#17221F] dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg"
+              className="lg:hidden p-2 text-[#1E293B] dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-xs text-[#718078] dark:text-[#9AB0A6] truncate">
+            <div className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
               <span className="hidden 2xl:inline">Al-Nibras Admin</span>
               <span className="2xl:hidden">Admin</span>
               <span aria-hidden="true" className="mx-1.5">
                 /
               </span>
-              <span className="font-bold text-[#064E3B] dark:text-[#D4AF37]">
+              <span className="font-bold text-[#9F1239] dark:text-[#D4A72C]">
                 {allNavItems.find((i) => i.id === activeTab)?.label}
               </span>
             </div>
@@ -978,11 +978,11 @@ export function AdminPanel({
                 type="button"
                 onClick={() => setNotifDropdownOpen((prev) => !prev)}
                 aria-label="Notifications"
-                className="group relative p-2 text-slate-600 dark:text-[#9AB0A6] hover:text-[#0B192C] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex items-center whitespace-nowrap press-scale cursor-pointer"
+                className="group relative p-2 text-slate-600 dark:text-[#94A3B8] hover:text-[#581C2D] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex items-center whitespace-nowrap press-scale cursor-pointer"
               >
                 <Bell className="w-4 h-4 shrink-0 group-hover-bounce" />
                 {unreadNotifCount > 0 && (
-                  <span className="ml-1 text-[11px] font-mono-tabular font-bold text-[#B48A3E] dark:text-[#D4AF37]">
+                  <span className="ml-1 text-[11px] font-mono-tabular font-bold text-[#9F1239] dark:text-[#D4A72C]">
                     ({unreadNotifCount})
                   </span>
                 )}
@@ -995,9 +995,9 @@ export function AdminPanel({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.16, ease: ALNIBRAS_EASE }}
-                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] rounded-xl shadow-xl z-50 overflow-hidden"
                   >
-                    <div className="px-4 py-3 bg-[#0B192C] text-white flex items-center justify-between">
+                    <div className="px-4 py-3 bg-[#581C2D] text-white flex items-center justify-between">
                       <span className="text-xs font-semibold">
                         Portal Notifications ({unreadNotifCount} unread)
                       </span>
@@ -1006,13 +1006,13 @@ export function AdminPanel({
                         onClick={() => {
                           void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
                         }}
-                        className="text-[11px] text-[#C5A059] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] text-[#D4A72C] hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         <span>Mark all read</span>
                       </button>
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-[#1B3B31]">
+                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-[#4A1D2D]">
                       {state.notifications.length === 0 ? (
                         <p className="p-4 text-xs text-slate-500 text-center">
                           No notifications recorded.
@@ -1025,12 +1025,12 @@ export function AdminPanel({
                               key={n.id}
                               className={`p-3.5 text-xs space-y-1 ${
                                 isUnread
-                                  ? 'bg-[#FAF9F5] dark:bg-[#071713]'
-                                  : 'bg-white dark:bg-[#0D231D]'
+                                  ? 'bg-[#FFF7ED] dark:bg-[#14090E]'
+                                  : 'bg-white dark:bg-[#1E293B]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-[#0B192C] dark:text-white">
+                                <span className="font-semibold text-[#581C2D] dark:text-white">
                                   {n.title}
                                 </span>
                                 <div className="flex items-center gap-2 shrink-0">
@@ -1043,7 +1043,7 @@ export function AdminPanel({
                                           notificationId: n.id,
                                         });
                                       }}
-                                      className="text-[11px] text-[#B48A3E] dark:text-[#D4AF37] hover:underline cursor-pointer"
+                                      className="text-[11px] text-[#9F1239] dark:text-[#D4A72C] hover:underline cursor-pointer"
                                     >
                                       Mark read
                                     </button>
@@ -1067,7 +1067,7 @@ export function AdminPanel({
                                   </button>
                                 </div>
                               </div>
-                              <p className="text-slate-600 dark:text-[#9AB0A6]">{n.message}</p>
+                              <p className="text-slate-600 dark:text-[#94A3B8]">{n.message}</p>
                             </div>
                           );
                         })
@@ -1081,7 +1081,7 @@ export function AdminPanel({
             {/* Admin Profile Badge with Official Al-Nibras Logo */}
             <div
               data-testid="admin-header-profile-logo"
-              className="flex items-center gap-2.5 pl-3 border-l border-slate-200 dark:border-[#1B3B31]"
+              className="flex items-center gap-2.5 pl-3 border-l border-slate-200 dark:border-[#4A1D2D]"
             >
               <div className="transition-transform duration-200 hover:scale-105">
                 <OfficialLogo
@@ -1092,10 +1092,10 @@ export function AdminPanel({
                 />
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-xs font-bold text-[#0B192C] dark:text-white leading-none">
+                <p className="text-xs font-bold text-[#581C2D] dark:text-white leading-none">
                   {currentUser.fullName}
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-[#9AB0A6] font-mono-tabular mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] font-mono-tabular mt-0.5">
                   {currentUser.username}
                 </p>
               </div>
@@ -1110,15 +1110,15 @@ export function AdminPanel({
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
               {/* Top Command Title & Quick Actions */}
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-slate-200 dark:border-[#1B3B31]">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-slate-200 dark:border-[#4A1D2D]">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#064E3B] dark:text-[#D4AF37]">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#9F1239] dark:text-[#D4A72C]">
                     Directorate Command Center
                   </p>
-                  <h1 className="text-2xl lg:text-3xl font-serif-display font-bold text-[#0B192C] dark:text-[#F0F5F2] mt-0.5">
+                  <h1 className="text-2xl lg:text-3xl font-serif-display font-bold text-[#581C2D] dark:text-[#FFF7ED] mt-0.5">
                     Executive Union Overview
                   </h1>
-                  <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
+                  <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
                     Signed in as {currentUser.fullName} (@{currentUser.username}) ·{' '}
                     {state.settings.academicSession}
                   </p>
@@ -1131,14 +1131,14 @@ export function AdminPanel({
                       setActiveTab('students');
                       setShowCreateStudentModal(true);
                     }}
-                    className="px-3.5 py-2 bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <Plus className="w-3.5 h-3.5 text-[#D4A72C]" />
                     <span>New Student</span>
                   </RippleButton>
                   <RippleButton
                     onClick={() => setActiveTab('financialDashboard')}
-                    className="px-3.5 py-2 bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <IndianRupee className="w-3.5 h-3.5" />
                     <span>Financial Ledger</span>
@@ -1156,9 +1156,9 @@ export function AdminPanel({
                       setActiveTab('announcements');
                       setShowAnnModal(true);
                     }}
-                    className="px-3.5 py-2 bg-white dark:bg-[#0D231D] hover:bg-slate-50 dark:hover:bg-[#112A22] text-[#0B192C] dark:text-[#F0F5F2] border border-slate-300 dark:border-[#1B3B31] text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3.5 py-2 bg-white dark:bg-[#1E293B] hover:bg-slate-50 dark:hover:bg-[#261018] text-[#581C2D] dark:text-[#FFF7ED] border border-slate-300 dark:border-[#4A1D2D] text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Megaphone className="w-3.5 h-3.5 text-[#064E3B] dark:text-[#D4AF37]" />
+                    <Megaphone className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C]" />
                     <span>Publish Announcement</span>
                   </RippleButton>
                 </div>
@@ -1167,11 +1167,11 @@ export function AdminPanel({
               {/* Architectural Pulse Banner (Single Surface + Hairline Dividers, Zero Nested Card Boxes) */}
               <div
                 data-testid="admin-summary-stats-widget"
-                className="bg-gradient-to-br from-[#064E3B] via-[#083B2E] to-[#0B192C] text-white rounded-xl border border-[#D4AF37]/30 overflow-hidden shadow-sm"
+                className="bg-gradient-to-br from-[#581C2D] via-[#7A1833] to-[#9F1239] text-white rounded-xl border border-[#D4A72C]/30 overflow-hidden shadow-sm"
               >
                 <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#D4AF37]">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#D4A72C]">
                       Institutional Pulse
                     </p>
                     <h2 className="text-base font-serif-display font-bold text-white">
@@ -1187,7 +1187,7 @@ export function AdminPanel({
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
                         Active Scholars
                       </p>
-                      <p className="text-2xl lg:text-3xl font-serif-display font-bold text-[#D4AF37] tabular-nums mt-1">
+                      <p className="text-2xl lg:text-3xl font-serif-display font-bold text-[#D4A72C] tabular-nums mt-1">
                         <AnimatedCounter value={metrics.activeAccounts} />
                       </p>
                       <p className="text-[11px] text-white/70 mt-1 tabular-nums truncate">
@@ -1262,7 +1262,7 @@ export function AdminPanel({
                       onClick={() =>
                         setActiveTab(unreadChatCount > 0 ? 'liveMessages' : 'messages')
                       }
-                      className="px-3 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Respond
                     </button>
@@ -1276,18 +1276,18 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('students')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Total Students
                       </p>
-                      <Users className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Users className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
+                    <p className="text-2xl font-serif-display font-bold text-[#581C2D] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter value={metrics.totalStudents} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1 tabular-nums">
                       {metrics.activeAccounts} Active · {metrics.inactiveAccounts} Inactive
                     </p>
                   </button>
@@ -1297,10 +1297,10 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('fines')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Unpaid Fines
                       </p>
                       <Receipt className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -1308,7 +1308,7 @@ export function AdminPanel({
                     <p className="text-2xl font-serif-display font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-2">
                       <AnimatedCounter value={metrics.totalUnpaidFineAmount} formatter={formatINR} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1 tabular-nums">
                       {metrics.totalUnpaidFines} Pending fine records
                     </p>
                   </button>
@@ -1318,10 +1318,10 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('fines')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-emerald-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-emerald-500/60 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Settled Fines
                       </p>
                       <IndianRupee className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
@@ -1329,7 +1329,7 @@ export function AdminPanel({
                     <p className="text-2xl font-serif-display font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-2">
                       <AnimatedCounter value={metrics.totalPaidFineAmount} formatter={formatINR} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1 tabular-nums">
                       {metrics.totalPaidFines} Cleared payments
                     </p>
                   </button>
@@ -1339,18 +1339,18 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('programResults')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Program Results
                       </p>
-                      <Trophy className="w-4 h-4 text-[#B48A3E] dark:text-[#D4AF37]" />
+                      <Trophy className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <p className="text-2xl font-serif-display font-bold text-[#B48A3E] dark:text-[#D4AF37] tabular-nums mt-2">
+                    <p className="text-2xl font-serif-display font-bold text-[#9F1239] dark:text-[#D4A72C] tabular-nums mt-2">
                       <AnimatedCounter value={metrics.publishedProgramResultsCount} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1 tabular-nums">
                       {metrics.upcomingProgramsCount} Upcoming · {(state.certificates || []).length} Certificates
                     </p>
                   </button>
@@ -1360,18 +1360,18 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('committee')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Committee Roster
                       </p>
-                      <Layers className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Layers className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
+                    <p className="text-2xl font-serif-display font-bold text-[#581C2D] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter value={(state.committeeMembers || []).length} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
                       Core &amp; Sub Committee Members
                     </p>
                   </button>
@@ -1381,18 +1381,18 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('liveMessages')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-sky-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-[#9F1239]/50 dark:hover:border-[#D4A72C] rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Direct Messages
                       </p>
-                      <MessageSquareCode className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                      <MessageSquareCode className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <p className="text-2xl font-serif-display font-bold text-sky-700 dark:text-sky-400 tabular-nums mt-2">
+                    <p className="text-2xl font-serif-display font-bold text-[#9F1239] dark:text-[#D4A72C] tabular-nums mt-2">
                       <AnimatedCounter value={unreadChatCount} /> Unread
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1 tabular-nums">
                       {(state.chatMessages || []).length} Total Chat Records
                     </p>
                   </button>
@@ -1402,20 +1402,20 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('announcements')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Announcements &amp; Notices
                       </p>
-                      <Megaphone className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Megaphone className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <p className="text-2xl font-serif-display font-bold text-[#0B192C] dark:text-white tabular-nums mt-2">
+                    <p className="text-2xl font-serif-display font-bold text-[#581C2D] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter
                         value={metrics.publishedAnnouncementsCount + metrics.publishedNoticesCount}
                       />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1 tabular-nums">
                       {metrics.publishedAnnouncementsCount} Ann. · {metrics.publishedNoticesCount} Notices
                     </p>
                   </button>
@@ -1425,10 +1425,10 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('accountChangeHistory')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#9AB0A6] uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8] uppercase tracking-wider">
                         Account Audit Events
                       </p>
                       <KeyRound className="w-4 h-4 text-purple-700 dark:text-purple-400" />
@@ -1436,7 +1436,7 @@ export function AdminPanel({
                     <p className="text-2xl font-serif-display font-bold text-purple-700 dark:text-purple-400 tabular-nums mt-2">
                       <AnimatedCounter value={metrics.recentAccountChangesCount} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6] mt-1">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
                       Password &amp; Profile Changes
                     </p>
                   </button>
@@ -1453,57 +1453,57 @@ export function AdminPanel({
               />
 
               {/* Recent Activities Table (Full Light & Dark Contrast Parity) */}
-              <div className="bg-white dark:bg-[#0D231D] border border-slate-200 dark:border-[#1B3B31] rounded-xl overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-200 dark:border-[#1B3B31] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#4A1D2D] rounded-xl overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-200 dark:border-[#4A1D2D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-semibold text-[#0B192C] dark:text-[#F0F5F2]">
+                    <h2 className="text-base font-semibold text-[#581C2D] dark:text-[#FFF7ED]">
                       Recent Portal Activities
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-[#9AB0A6]">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                       Live security and content audit trail across the Class Union ({filteredLogs.length} matching records)
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab('activityLogs')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B192C] dark:text-[#F0F5F2] bg-[#FAF9F5] dark:bg-[#071713] border border-[#C5A059]/40 dark:border-[#1B3B31] rounded-lg hover:bg-[#C5A059]/15 dark:hover:bg-white/5 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#581C2D] dark:text-[#FFF7ED] bg-[#FFF7ED] dark:bg-[#14090E] border border-[#9F1239]/40 dark:border-[#4A1D2D] rounded-lg hover:bg-[#9F1239]/15 dark:hover:bg-white/5 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
                   >
-                    <Activity className="w-3.5 h-3.5 text-[#C5A059]" />
+                    <Activity className="w-3.5 h-3.5 text-[#9F1239]" />
                     <span>View Full Audit Log</span>
                   </button>
                 </div>
 
                 {/* Quick Dashboard Search & Date-Range Filter Strip */}
-                <div className="px-6 py-3 bg-[#FAF9F5]/70 dark:bg-[#071713]/70 border-b border-slate-200 dark:border-[#1B3B31] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div className="px-6 py-3 bg-[#FFF7ED]/70 dark:bg-[#14090E]/70 border-b border-slate-200 dark:border-[#4A1D2D] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                   <div className="sm:col-span-5 relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#9AB0A6] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       aria-label="Filter recent dashboard logs"
                       value={logSearch}
                       onChange={(e) => setLogSearch(e.target.value)}
                       placeholder="Quick search logs by actor, action, or details..."
-                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[#0D231D] text-[#17221F] dark:text-[#F0F5F2] border border-slate-300 dark:border-[#1B3B31] rounded-lg focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37]"
+                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[#1E293B] text-[#1E293B] dark:text-[#FFF7ED] border border-slate-300 dark:border-[#4A1D2D] rounded-lg focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C]"
                     />
                   </div>
                   <div className="sm:col-span-3 flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-slate-500 dark:text-[#9AB0A6] shrink-0">From:</span>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8] shrink-0">From:</span>
                     <input
                       type="date"
                       aria-label="Dashboard log start date"
                       value={logStartDate}
                       onChange={(e) => setLogStartDate(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-white dark:bg-[#0D231D] text-[#17221F] dark:text-[#F0F5F2] border border-slate-300 dark:border-[#1B3B31] rounded-lg focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37]"
+                      className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-white dark:bg-[#1E293B] text-[#1E293B] dark:text-[#FFF7ED] border border-slate-300 dark:border-[#4A1D2D] rounded-lg focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C]"
                     />
                   </div>
                   <div className="sm:col-span-3 flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-slate-500 dark:text-[#9AB0A6] shrink-0">To:</span>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8] shrink-0">To:</span>
                     <input
                       type="date"
                       aria-label="Dashboard log end date"
                       value={logEndDate}
                       onChange={(e) => setLogEndDate(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-white dark:bg-[#0D231D] text-[#17221F] dark:text-[#F0F5F2] border border-slate-300 dark:border-[#1B3B31] rounded-lg focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37]"
+                      className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-white dark:bg-[#1E293B] text-[#1E293B] dark:text-[#FFF7ED] border border-slate-300 dark:border-[#4A1D2D] rounded-lg focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C]"
                     />
                   </div>
                   <div className="sm:col-span-1 flex justify-end">
@@ -1511,7 +1511,7 @@ export function AdminPanel({
                       <button
                         type="button"
                         onClick={handleResetLogFilters}
-                        className="text-[11px] font-semibold text-slate-600 dark:text-[#D4AF37] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-slate-600 dark:text-[#D4A72C] hover:underline cursor-pointer"
                       >
                         Reset
                       </button>
@@ -1522,7 +1522,7 @@ export function AdminPanel({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-[#1B3B31] bg-slate-50/70 dark:bg-[#071713] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9AB0A6]">
+                      <tr className="border-b border-slate-200 dark:border-[#4A1D2D] bg-slate-50/70 dark:bg-[#14090E] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8]">
                         <th className="py-3 px-4">Actor</th>
                         <th className="py-3 px-4">Activity Type</th>
                         <th className="py-3 px-4">Description</th>
@@ -1530,17 +1530,17 @@ export function AdminPanel({
                         <th className="py-3 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#1B3B31] text-xs">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#4A1D2D] text-xs">
                       {filteredLogs.slice(0, 6).map((log) => (
                         <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
-                          <td className="py-3 px-4 font-semibold text-[#0B192C] dark:text-[#F0F5F2]">
+                          <td className="py-3 px-4 font-semibold text-[#581C2D] dark:text-[#FFF7ED]">
                             {log.actorName}
                           </td>
-                          <td className="py-3 px-4 font-mono tabular-nums text-slate-600 dark:text-[#D4AF37]">
+                          <td className="py-3 px-4 font-mono tabular-nums text-slate-600 dark:text-[#D4A72C]">
                             {log.actionType}
                           </td>
-                          <td className="py-3 px-4 text-slate-700 dark:text-[#E2ECE7]">{log.details}</td>
-                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-500 dark:text-[#9AB0A6] whitespace-nowrap">
+                          <td className="py-3 px-4 text-slate-700 dark:text-[#EAD8C8]">{log.details}</td>
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-500 dark:text-[#94A3B8] whitespace-nowrap">
                             {formatIndiaDateTime(log.createdAt)}
                           </td>
                           <td className="py-3 px-4 text-right">
@@ -1566,7 +1566,7 @@ export function AdminPanel({
                       ))}
                       {filteredLogs.length === 0 && (
                         <tr>
-                          <td colSpan={5} className="py-8 px-4 text-center text-xs text-slate-500 dark:text-[#9AB0A6]">
+                          <td colSpan={5} className="py-8 px-4 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
                             No activity logs match the selected search or date range.
                           </td>
                         </tr>
@@ -1583,7 +1583,7 @@ export function AdminPanel({
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                  <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                     Student Union Directory &amp; Account Management
                   </h1>
                   <p className="text-xs text-slate-500">
@@ -1593,9 +1593,9 @@ export function AdminPanel({
                 <button
                   type="button"
                   onClick={() => setShowCreateStudentModal(true)}
-                  className="px-4 py-2.5 bg-[#0B192C] hover:bg-[#162944] text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-4 py-2.5 bg-[#581C2D] hover:bg-[#7A1833] text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 text-[#C5A059]" />
+                  <Plus className="w-4 h-4 text-[#D4A72C]" />
                   <span>Create Student Union Account</span>
                 </button>
               </div>
@@ -1610,7 +1610,7 @@ export function AdminPanel({
                     value={studentSearch}
                     onChange={(e) => setStudentSearch(e.target.value)}
                     placeholder="Search by name, @username, Student ID, or Roll No..."
-                    className="w-full pl-10 pr-4 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+                    className="w-full pl-10 pr-4 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
                   />
                 </div>
 
@@ -1622,7 +1622,7 @@ export function AdminPanel({
                       onClick={() => setStudentStatusFilter(st)}
                       className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors capitalize cursor-pointer ${
                         studentStatusFilter === st
-                          ? 'bg-[#0B192C] text-white'
+                          ? 'bg-[#581C2D] text-white'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -1667,7 +1667,7 @@ export function AdminPanel({
                                   />
                                 </div>
                                 <div>
-                                  <p className="font-semibold text-[#0B192C]">
+                                  <p className="font-semibold text-[#581C2D]">
                                     {student.fullName}
                                   </p>
                                   <p className="text-[11px] text-slate-500">
@@ -1708,7 +1708,7 @@ export function AdminPanel({
                                   onClick={() => setViewingStudent(student)}
                                   aria-label={`View profile of ${student.fullName}`}
                                   title="View Full Dossier & Address"
-                                  className="p-1.5 text-slate-600 hover:text-[#0B192C] hover:bg-slate-100 rounded-md cursor-pointer"
+                                  className="p-1.5 text-slate-600 hover:text-[#581C2D] hover:bg-slate-100 rounded-md cursor-pointer"
                                 >
                                   <Eye className="w-4 h-4" />
                                 </button>
@@ -1726,7 +1726,7 @@ export function AdminPanel({
                                   onClick={() => openEditStudentModal(student)}
                                   aria-label={`Edit profile of ${student.fullName}`}
                                   title="Edit Profile & Address"
-                                  className="p-1.5 text-slate-600 hover:text-[#0B192C] hover:bg-slate-100 rounded-md cursor-pointer"
+                                  className="p-1.5 text-slate-600 hover:text-[#581C2D] hover:bg-slate-100 rounded-md cursor-pointer"
                                 >
                                   <Edit3 className="w-4 h-4" />
                                 </button>
@@ -1739,7 +1739,7 @@ export function AdminPanel({
                                       : `Activate ${student.fullName}`
                                   }
                                   title={student.status === 'active' ? 'Deactivate Account' : 'Activate Account'}
-                                  className="p-1.5 text-slate-600 hover:text-[#0B192C] hover:bg-slate-100 rounded-md cursor-pointer"
+                                  className="p-1.5 text-slate-600 hover:text-[#581C2D] hover:bg-slate-100 rounded-md cursor-pointer"
                                 >
                                   {student.status === 'active' ? (
                                     <UserX className="w-4 h-4 text-amber-700" />
@@ -1761,9 +1761,9 @@ export function AdminPanel({
                                   onClick={() => setSelectedAccountForActivity(student)}
                                   aria-label={`Activity history for ${student.fullName}`}
                                   title="Activity History"
-                                  className="p-1.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-md cursor-pointer"
+                                  className="p-1.5 text-slate-600 hover:text-[#9F1239] hover:bg-[#FFF7ED] rounded-md cursor-pointer"
                                 >
-                                  <History className="w-4 h-4 text-blue-600" />
+                                  <History className="w-4 h-4 text-[#9F1239]" />
                                 </button>
                                 <button
                                   type="button"
@@ -1791,7 +1791,7 @@ export function AdminPanel({
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                  <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                     Official Announcements Management
                   </h1>
                   <p className="text-xs text-slate-500">
@@ -1811,9 +1811,9 @@ export function AdminPanel({
                     });
                     setShowAnnModal(true);
                   }}
-                  className="px-4 py-2.5 bg-[#0B192C] hover:bg-[#162944] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-[#581C2D] hover:bg-[#7A1833] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 text-[#C5A059]" />
+                  <Plus className="w-4 h-4 text-[#D4A72C]" />
                   <span>New Announcement</span>
                 </button>
               </div>
@@ -1826,7 +1826,7 @@ export function AdminPanel({
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                        <span className="font-semibold text-[#B48A3E]">{ann.category}</span>
+                        <span className="font-semibold text-[#D4A72C]">{ann.category}</span>
                         <span>·</span>
                         <span
                           className={`font-semibold capitalize ${
@@ -1842,7 +1842,7 @@ export function AdminPanel({
                           {formatIndiaDate(ann.createdAt)}
                         </span>
                       </div>
-                      <h3 className="text-lg font-serif-display font-bold text-[#0B192C]">
+                      <h3 className="text-lg font-serif-display font-bold text-[#581C2D]">
                         {ann.title}
                       </h3>
                       <p className="text-sm text-slate-700 leading-relaxed">{ann.content}</p>
@@ -1870,7 +1870,7 @@ export function AdminPanel({
                           setShowAnnModal(true);
                         }}
                         aria-label={`Edit ${ann.title}`}
-                        className="p-2 text-slate-600 hover:text-[#0B192C] border border-slate-200 rounded-lg cursor-pointer"
+                        className="p-2 text-slate-600 hover:text-[#581C2D] border border-slate-200 rounded-lg cursor-pointer"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
@@ -1894,7 +1894,7 @@ export function AdminPanel({
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                  <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                     Notice Board Management
                   </h1>
                   <p className="text-xs text-slate-500">
@@ -1914,9 +1914,9 @@ export function AdminPanel({
                     });
                     setShowNoticeModal(true);
                   }}
-                  className="px-4 py-2.5 bg-[#0B192C] hover:bg-[#162944] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-[#581C2D] hover:bg-[#7A1833] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 text-[#C5A059]" />
+                  <Plus className="w-4 h-4 text-[#D4A72C]" />
                   <span>Issue Official Notice</span>
                 </button>
               </div>
@@ -1929,7 +1929,7 @@ export function AdminPanel({
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono-tabular">
-                        <span className="font-semibold text-[#0B192C]">
+                        <span className="font-semibold text-[#581C2D]">
                           {notice.referenceCode}
                         </span>
                         <span>·</span>
@@ -1943,7 +1943,7 @@ export function AdminPanel({
                         <span>·</span>
                         <span>Effective: {notice.effectiveDate}</span>
                       </div>
-                      <h3 className="text-base font-semibold text-[#0B192C]">
+                      <h3 className="text-base font-semibold text-[#581C2D]">
                         {notice.title}
                       </h3>
                       <p className="text-sm text-slate-700 leading-relaxed">{notice.content}</p>
@@ -1964,7 +1964,7 @@ export function AdminPanel({
                           setShowNoticeModal(true);
                         }}
                         aria-label={`Edit ${notice.title}`}
-                        className="p-2 text-slate-600 hover:text-[#0B192C] border border-slate-200 rounded-lg cursor-pointer"
+                        className="p-2 text-slate-600 hover:text-[#581C2D] border border-slate-200 rounded-lg cursor-pointer"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
@@ -1995,7 +1995,7 @@ export function AdminPanel({
           {activeTab === 'classInfo' && (
             <div className="space-y-6 max-w-3xl">
               <div>
-                <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                   Class Union Charter &amp; Institutional Information
                 </h1>
                 <p className="text-xs text-slate-500">
@@ -2022,7 +2022,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, unionName: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2040,7 +2040,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, academicSession: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2060,7 +2060,7 @@ export function AdminPanel({
                     onChange={(e) =>
                       setClassInfoForm({ ...classInfoForm, motto: e.target.value })
                     }
-                    className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -2079,7 +2079,7 @@ export function AdminPanel({
                     onChange={(e) =>
                       setClassInfoForm({ ...classInfoForm, missionStatement: e.target.value })
                     }
-                    className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -2099,7 +2099,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, facultyAdvisor: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2117,7 +2117,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, unionPresident: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2135,7 +2135,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, generalSecretary: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2156,7 +2156,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, officeLocation: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2174,7 +2174,7 @@ export function AdminPanel({
                       onChange={(e) =>
                         setClassInfoForm({ ...classInfoForm, officeEmail: e.target.value })
                       }
-                      className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                       required
                     />
                   </div>
@@ -2182,7 +2182,7 @@ export function AdminPanel({
 
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#0B192C] hover:bg-[#162944] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                  className="px-5 py-2.5 bg-[#581C2D] hover:bg-[#7A1833] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   Save Charter Information
                 </button>
@@ -2209,16 +2209,16 @@ export function AdminPanel({
 
                 return (
                   <>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6">
                       <div>
-                        <h1 className="text-xl sm:text-2xl font-bold text-[#17221F] dark:text-white">
+                        <h1 className="text-xl sm:text-2xl font-bold text-[#1E293B] dark:text-white">
                           {activeTab === 'publicGallery'
                             ? 'Public Photo Gallery Management'
                             : activeTab === 'userGallery'
                             ? 'User Panel Photo Gallery Management'
                             : 'Photo Gallery Management (All Destinations)'}
                         </h1>
-                        <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-0.5">
+                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                           {activeTab === 'publicGallery'
                             ? 'Photos published here appear on the Public Homepage without login.'
                             : activeTab === 'userGallery'
@@ -2240,9 +2240,9 @@ export function AdminPanel({
                           });
                           setShowGalleryModal(true);
                         }}
-                        className="px-4 py-2.5 bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold rounded-xl inline-flex items-center gap-2 cursor-pointer"
+                        className="px-4 py-2.5 bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold rounded-xl inline-flex items-center gap-2 cursor-pointer"
                       >
-                        <Plus className="w-4 h-4 text-[#D4AF37]" />
+                        <Plus className="w-4 h-4 text-[#D4A72C]" />
                         <span>
                           Upload {targetDest === 'user' ? 'User Panel' : 'Public'} Photo
                         </span>
@@ -2250,8 +2250,8 @@ export function AdminPanel({
                     </div>
 
                     {displayedPhotos.length === 0 ? (
-                      <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-12 text-center">
-                        <ImageIcon className="w-8 h-8 text-[#718078] mx-auto mb-2 opacity-60" />
+                      <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-12 text-center">
+                        <ImageIcon className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-60" />
                         <p className="text-sm font-bold">No photos uploaded yet.</p>
                       </div>
                     ) : (
@@ -2259,7 +2259,7 @@ export function AdminPanel({
                         {displayedPhotos.map((item, idx) => (
                           <div
                             key={item.id}
-                            className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden flex flex-col justify-between shadow-xs"
+                            className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl overflow-hidden flex flex-col justify-between shadow-xs"
                           >
                             <div>
                               <div
@@ -2284,17 +2284,17 @@ export function AdminPanel({
                                 </span>
                               </div>
                               <div className="p-4 space-y-1.5">
-                                <div className="text-xs text-[#718078]">
-                                  <span className="font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                                <div className="text-xs text-[#64748B]">
+                                  <span className="font-bold text-[#9F1239] dark:text-[#D4A72C]">
                                     {item.category}
                                   </span>
                                   <span className="mx-1.5">·</span>
                                   <span className="capitalize">{item.status}</span>
                                 </div>
-                                <h3 className="text-sm font-bold text-[#17221F] dark:text-white">
+                                <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
                                   {item.title}
                                 </h3>
-                                <p className="text-xs text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+                                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
                                   {item.caption}
                                 </p>
                               </div>
@@ -2314,7 +2314,7 @@ export function AdminPanel({
                                   });
                                   setShowGalleryModal(true);
                                 }}
-                                className="px-3 py-1 text-xs border border-[#E5EAE6] dark:border-[#1B3B31] rounded-md hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer"
+                                className="px-3 py-1 text-xs border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-md hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer"
                               >
                                 Edit
                               </button>
@@ -2330,7 +2330,7 @@ export function AdminPanel({
                                     successMessage: `Gallery item "${item.title}" removed.`,
                                   })
                                 }
-                                className="px-3 py-1 text-xs text-red-600 border border-[#E5EAE6] dark:border-[#1B3B31] rounded-md hover:bg-red-50 cursor-pointer"
+                                className="px-3 py-1 text-xs text-red-600 border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-md hover:bg-red-50 cursor-pointer"
                               >
                                 Delete
                               </button>
@@ -2356,7 +2356,7 @@ export function AdminPanel({
           {activeTab === 'messages' && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                   Secretariat Communications &amp; Public Inquiries
                 </h1>
                 <p className="text-xs text-slate-500">
@@ -2377,9 +2377,9 @@ export function AdminPanel({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <div>
-                          <span className="font-semibold text-[#0B192C]">{msg.senderName}</span>
+                          <span className="font-semibold text-[#581C2D]">{msg.senderName}</span>
                           <span className="mx-1.5">·</span>
-                          <span className="capitalize font-semibold text-[#B48A3E]">
+                          <span className="capitalize font-semibold text-[#D4A72C]">
                             {msg.status}
                           </span>
                         </div>
@@ -2407,12 +2407,12 @@ export function AdminPanel({
                         </div>
                       </div>
 
-                      <h3 className="text-base font-semibold text-[#0B192C]">{msg.subject}</h3>
+                      <h3 className="text-base font-semibold text-[#581C2D]">{msg.subject}</h3>
                       <p className="text-sm text-slate-700 leading-relaxed">{msg.body}</p>
 
                       {msg.replyText && (
-                        <div className="p-4 bg-[#FAF9F5] border border-slate-200 rounded-lg text-xs space-y-1">
-                          <p className="font-semibold text-[#0B192C]">
+                        <div className="p-4 bg-[#FFF7ED] border border-slate-200 rounded-lg text-xs space-y-1">
+                          <p className="font-semibold text-[#581C2D]">
                             Official Secretariat Response:
                           </p>
                           <p className="text-slate-700">{msg.replyText}</p>
@@ -2426,13 +2426,13 @@ export function AdminPanel({
                             value={replyText}
                             onChange={(e) => setReplyText(e.target.value)}
                             placeholder="Write official response..."
-                            className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                            className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                           />
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => void handleSendReply(msg.id)}
-                              className="px-4 py-1.5 bg-[#0B192C] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                              className="px-4 py-1.5 bg-[#581C2D] text-white text-xs font-semibold rounded-lg cursor-pointer"
                             >
                               Send Response
                             </button>
@@ -2456,7 +2456,7 @@ export function AdminPanel({
                               setReplyingMsgId(msg.id);
                               setReplyText(msg.replyText || '');
                             }}
-                            className="text-xs font-semibold text-[#0B192C] hover:text-[#B48A3E] inline-flex items-center gap-1.5 cursor-pointer"
+                            className="text-xs font-semibold text-[#581C2D] hover:text-[#D4A72C] inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Reply className="w-3.5 h-3.5" />
                             <span>{msg.replyText ? 'Update Reply' : 'Reply to Inquiry'}</span>
@@ -2475,7 +2475,7 @@ export function AdminPanel({
             <div className="space-y-6 max-w-3xl">
               <div className="flex items-center justify-between">
                 <div>
-                  <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                  <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                     Notifications Stream
                   </h1>
                   <p className="text-xs text-slate-500">
@@ -2486,9 +2486,9 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' })}
-                    className="px-4 py-2 bg-[#0B192C] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 bg-[#581C2D] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <CheckCheck className="w-4 h-4 text-[#C5A059]" />
+                    <CheckCheck className="w-4 h-4 text-[#D4A72C]" />
                     <span>Mark All Read</span>
                   </button>
                 )}
@@ -2501,7 +2501,7 @@ export function AdminPanel({
                     className="p-5 bg-white border border-slate-200 rounded-xl flex items-start justify-between gap-4"
                   >
                     <div className="space-y-1">
-                      <h3 className="text-sm font-semibold text-[#0B192C]">{n.title}</h3>
+                      <h3 className="text-sm font-semibold text-[#581C2D]">{n.title}</h3>
                       <p className="text-xs text-slate-600">{n.message}</p>
                       <p className="text-[11px] font-mono-tabular text-slate-400">
                         {formatIndiaDateTime(n.createdAt)}
@@ -2531,7 +2531,7 @@ export function AdminPanel({
           {/* 12. CERTIFICATE MANAGEMENT */}
           {activeTab === 'certificateManagement' && (
             <div className="space-y-6">
-              <div className="bg-[#0B192C] text-white rounded-xl p-6 border border-[#C5A059]/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-[#581C2D] text-white rounded-xl p-6 border border-[#9F1239]/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <OfficialLogo
                     branding={state.branding}
@@ -2540,21 +2540,21 @@ export function AdminPanel({
                     showText={false}
                   />
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#D4A72C]">
                       Official A4 Landscape Certificate Registry
                     </p>
                     <h1 className="text-2xl font-serif-display font-bold">
                       Certificate Management
                     </h1>
-                    <p className="text-xs text-slate-300 mt-1">
-                      300 DPI A4 Landscape · Luxurious Navy Blue, Gold &amp; White Design · Print-Ready Institutional Certificates
+                    <p className="text-xs text-[#FFF7ED]/80 mt-1">
+                      300 DPI A4 Landscape · Exact Union Certificate Layout · Print-Ready Institutional Certificates
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('programResults')}
-                  className="px-4 py-2.5 bg-[#C5A059] text-[#0B192C] text-xs font-bold rounded-lg cursor-pointer shrink-0"
+                  className="px-4 py-2.5 bg-[#D4A72C] hover:bg-[#E0B73E] text-[#1E293B] text-xs font-bold rounded-lg cursor-pointer shrink-0 transition-colors"
                 >
                   Issue via Program Results
                 </button>
@@ -2597,40 +2597,40 @@ export function AdminPanel({
                 })().map((cert) => (
                   <div
                     key={cert.id}
-                    className="p-5 bg-white border border-slate-200 rounded-xl flex flex-col justify-between gap-4"
+                    className="p-5 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-tabular font-bold text-[#B48A3E]">
+                        <span className="font-mono-tabular font-bold text-[#9F1239] dark:text-[#D4A72C]">
                           {cert.certificateNumber}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px]">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFF7ED] dark:bg-[#261018] border border-[#D4A72C]/45 text-[#1E293B] dark:text-[#D4A72C] font-bold text-[11px]">
                           {cert.position === '1st Place'
                             ? '1ST POSITION'
                             : cert.position === '2nd Place'
                             ? '2ND POSITION'
                             : cert.position === '3rd Place'
                             ? '3RD POSITION'
-                            : cert.position}
+                            : (cert.position || '').trim() || 'None'}
                         </span>
                       </div>
-                      <h3 className="text-base font-serif-display font-bold text-[#0B192C]">
+                      <h3 className="text-base font-serif-display font-bold text-[#581C2D] dark:text-[#FFF7ED]">
                         {cert.studentName} ({cert.studentId})
                       </h3>
-                      <p className="text-xs text-slate-600">
-                        Program: <span className="font-semibold text-[#0B192C]">{cert.programName}</span> · Grade: {cert.grade}
+                      <p className="text-xs text-[#64748B] dark:text-[#EAD8C8]">
+                        Program: <span className="font-semibold text-[#1E293B] dark:text-[#FFF7ED]">{cert.programName}</span> · Grade: {(cert.grade || '').trim() || 'None'}
                       </p>
-                      <p className="text-[11px] font-mono-tabular text-slate-400">
+                      <p className="text-[11px] font-mono-tabular text-[#64748B] dark:text-[#94A3B8]">
                         Program Date: {cert.programDate}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+                    <div className="flex items-center gap-2 pt-3 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
                       <button
                         type="button"
                         onClick={() => setPreviewCertificate(cert)}
-                        className="flex-1 py-2 px-3 rounded-lg border border-slate-200 bg-[#FAF9F5] hover:bg-slate-100 text-xs font-semibold text-[#0B192C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 py-2 px-3 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] hover:bg-[#FCE7D2]/70 dark:hover:bg-[#261018] text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#B48A3E]" />
+                        <Eye className="w-3.5 h-3.5 text-[#D4A72C]" />
                         Preview
                       </button>
                       <button
@@ -2646,9 +2646,9 @@ export function AdminPanel({
                             { fallbackVenue: matchedProg?.programVenue || matchedProg?.venue }
                           );
                         }}
-                        className="flex-1 py-2 px-3 rounded-lg bg-[#0B192C] hover:bg-[#162944] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 py-2 px-3 rounded-lg bg-[#581C2D] hover:bg-[#7A1833] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <FileBadge className="w-3.5 h-3.5 text-[#C5A059]" />
+                        <FileBadge className="w-3.5 h-3.5 text-[#D4A72C]" />
                         Download PDF
                       </button>
                     </div>
@@ -2662,7 +2662,7 @@ export function AdminPanel({
           {activeTab === 'customTypes' && (
             <div className="space-y-6 max-w-4xl">
               <div>
-                <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                   Custom Categories &amp; Types Management
                 </h1>
                 <p className="text-xs text-slate-500">
@@ -2706,7 +2706,7 @@ export function AdminPanel({
                       { value: 'feedback', label: 'Feedback Category' },
                     ]}
                     customPlaceholder="Type custom module key..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus-glow text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus-glow text-slate-800"
                   />
                 </div>
                 <div className="sm:col-span-5">
@@ -2718,16 +2718,16 @@ export function AdminPanel({
                     value={newCustomTypeName}
                     onChange={(e) => setNewCustomTypeName(e.target.value)}
                     placeholder="e.g. Alumni Endowment, Stage Decoration..."
-                    className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
                 <div className="sm:col-span-3">
                   <button
                     type="submit"
-                    className="w-full py-2 px-4 bg-[#0B192C] text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 px-4 bg-[#581C2D] text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#C5A059]" />
+                    <Plus className="w-3.5 h-3.5 text-[#D4A72C]" />
                     <span>Add Custom Type</span>
                   </button>
                 </div>
@@ -2746,7 +2746,7 @@ export function AdminPanel({
                     {(state.customTypes || []).map((ct) => (
                       <tr key={ct.id}>
                         <td className="py-3 px-4 font-mono-tabular text-slate-600">{ct.module}</td>
-                        <td className="py-3 px-4 font-semibold text-[#0B192C]">{ct.name}</td>
+                        <td className="py-3 px-4 font-semibold text-[#581C2D]">{ct.name}</td>
                         <td className="py-3 px-4 text-right">
                           <button
                             type="button"
@@ -2795,7 +2795,7 @@ export function AdminPanel({
           {activeTab === 'settings' && (
             <div className="space-y-8 max-w-2xl">
               <div>
-                <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+                <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
                   Administrator Account Security Settings
                 </h1>
                 <p className="text-xs text-slate-500">
@@ -2818,7 +2818,7 @@ export function AdminPanel({
                 }}
                 className="p-6 bg-white border border-slate-200 rounded-xl space-y-4"
               >
-                <h2 className="text-base font-semibold text-[#0B192C]">
+                <h2 className="text-base font-semibold text-[#581C2D]">
                   Update Administrator Username
                 </h2>
                 <div>
@@ -2833,13 +2833,13 @@ export function AdminPanel({
                     type="text"
                     value={adminUsernameInput}
                     onChange={(e) => setAdminUsernameInput(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#0B192C] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-4 py-2 bg-[#581C2D] text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   Save Username
                 </button>
@@ -2863,7 +2863,7 @@ export function AdminPanel({
                 }}
                 className="p-6 bg-white border border-slate-200 rounded-xl space-y-4"
               >
-                <h2 className="text-base font-semibold text-[#0B192C]">
+                <h2 className="text-base font-semibold text-[#581C2D]">
                   Change Administrator Password
                 </h2>
                 <div>
@@ -2878,7 +2878,7 @@ export function AdminPanel({
                     type="password"
                     value={adminCurrentPass}
                     onChange={(e) => setAdminCurrentPass(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -2894,13 +2894,13 @@ export function AdminPanel({
                     type="password"
                     value={adminNewPass}
                     onChange={(e) => setAdminNewPass(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#064E3B] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-4 py-2 bg-[#9F1239] text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   Update Password
                 </button>
@@ -3151,14 +3151,14 @@ export function AdminPanel({
       {/* Student Financial Statement Modal */}
       {financialProfileStudent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/75 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#FAF9F5] border border-slate-200 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-8">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+          <div className="bg-[#FFF7ED] border border-slate-200 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-8">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <IndianRupee className="w-5 h-5 text-[#C5A059]" />
+                <IndianRupee className="w-5 h-5 text-[#D4A72C]" />
                 <h2 className="text-lg font-serif-display font-bold">
                   Student Financial Profile · {financialProfileStudent.fullName}
                 </h2>
@@ -3184,18 +3184,18 @@ export function AdminPanel({
       {/* MODAL: Create Student Union Account (Part 10: No Academic Department, Complete 9-field Address, Optional Gmail, Device Photo Upload) */}
       {showCreateStudentModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-student-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full overflow-hidden shadow-xl my-8">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <div>
                 <h2 id="create-student-title" className="text-lg font-serif-display font-bold">
                   Create Student Union Account
                 </h2>
-                <p className="text-xs text-[#C5A059]">
+                <p className="text-xs text-[#D4A72C]">
                   Official AL-NIBRAS Scholar Identity, Address &amp; Credentials
                 </p>
               </div>
@@ -3221,7 +3221,7 @@ export function AdminPanel({
                     value={newStudentForm.fullName}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, fullName: e.target.value })}
                     placeholder="Fatima Al-Zahra"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -3235,7 +3235,7 @@ export function AdminPanel({
                     value={newStudentForm.username}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, username: e.target.value })}
                     placeholder="fatima.zahra"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3252,7 +3252,7 @@ export function AdminPanel({
                     value={newStudentForm.studentId}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, studentId: e.target.value })}
                     placeholder="AN-2026-109"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3266,7 +3266,7 @@ export function AdminPanel({
                     value={newStudentForm.rollNumber}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, rollNumber: e.target.value })}
                     placeholder="09"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3280,7 +3280,7 @@ export function AdminPanel({
                     value={newStudentForm.classInfo}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, classInfo: e.target.value })}
                     placeholder="11th Batch of DHBC"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
@@ -3296,7 +3296,7 @@ export function AdminPanel({
                     value={newStudentForm.contactPhone}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, contactPhone: e.target.value })}
                     placeholder="+91 98470 11223"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3310,14 +3310,14 @@ export function AdminPanel({
                     value={newStudentForm.contactEmail}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, contactEmail: e.target.value })}
                     placeholder="Optional (leave blank if none)"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
 
               {/* Residential Address Section (Part 7: House Name & Street Removed) */}
-              <div className="p-4 bg-[#FAF9F5] border border-slate-200 rounded-xl space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#064E3B]">
+              <div className="p-4 bg-[#FFF7ED] border border-slate-200 rounded-xl space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9F1239]">
                   Residential Address
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3429,7 +3429,7 @@ export function AdminPanel({
               {/* Profile Picture Upload from Device */}
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#C5A059] bg-slate-100 shrink-0">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#9F1239] bg-slate-100 shrink-0">
                     <SafeImage
                       src={newStudentForm.avatarUrl || '/images/avatar_admin_portrait.jpg'}
                       alt={newStudentForm.fullName || 'New student portrait preview'}
@@ -3472,7 +3472,7 @@ export function AdminPanel({
                     value={newStudentForm.password}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, password: e.target.value })}
                     placeholder="At least 6 characters"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -3492,7 +3492,7 @@ export function AdminPanel({
                       { value: 'inactive', label: 'Inactive' },
                     ]}
                     customPlaceholder="Type custom account status..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
               </div>
@@ -3512,7 +3512,7 @@ export function AdminPanel({
                   type="submit"
                   disabled={uploadingNewStudentPhoto}
                   data-testid="create-student-submit-btn"
-                  className="px-5 py-2 bg-[#0B192C] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-5 py-2 bg-[#581C2D] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   {uploadingNewStudentPhoto ? 'Uploading Photo...' : 'Provision Student Account'}
                 </button>
@@ -3525,13 +3525,13 @@ export function AdminPanel({
       {/* MODAL: Edit Student Account (Full Address, Optional Email, Device Photo Upload) */}
       {editingStudent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-student-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full overflow-hidden shadow-xl my-8">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <h2 id="edit-student-title" className="text-lg font-serif-display font-bold">
                 Edit Student Profile · {editingStudent.fullName}
               </h2>
@@ -3555,7 +3555,7 @@ export function AdminPanel({
                     type="text"
                     value={editStudentForm.fullName}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, fullName: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -3568,7 +3568,7 @@ export function AdminPanel({
                     type="text"
                     value={editStudentForm.username}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, username: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3584,7 +3584,7 @@ export function AdminPanel({
                     type="text"
                     value={editStudentForm.studentId}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, studentId: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3597,7 +3597,7 @@ export function AdminPanel({
                     type="text"
                     value={editStudentForm.rollNumber}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, rollNumber: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3609,7 +3609,7 @@ export function AdminPanel({
                     type="text"
                     value={editStudentForm.classInfo}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, classInfo: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
@@ -3624,7 +3624,7 @@ export function AdminPanel({
                     type="text"
                     value={editStudentForm.contactPhone}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, contactPhone: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -3638,14 +3638,14 @@ export function AdminPanel({
                     value={editStudentForm.contactEmail}
                     onChange={(e) => setEditStudentForm({ ...editStudentForm, contactEmail: e.target.value })}
                     placeholder="Optional"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
 
               {/* Residential Address (Part 7: House Name & Street Removed) */}
-              <div className="p-4 bg-[#FAF9F5] border border-slate-200 rounded-xl space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#064E3B]">
+              <div className="p-4 bg-[#FFF7ED] border border-slate-200 rounded-xl space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9F1239]">
                   Residential Address
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3751,7 +3751,7 @@ export function AdminPanel({
               {/* Device Upload for Student Profile Picture */}
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#C5A059] bg-slate-100 shrink-0">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#9F1239] bg-slate-100 shrink-0">
                     <SafeImage
                       src={editStudentForm.avatarUrl || '/images/avatar_admin_portrait.jpg'}
                       alt={editStudentForm.fullName || 'Student portrait preview'}
@@ -3814,7 +3814,7 @@ export function AdminPanel({
                       { value: 'inactive', label: 'Inactive' },
                     ]}
                     customPlaceholder="Type custom status..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
                 <div>
@@ -3829,7 +3829,7 @@ export function AdminPanel({
                       setEditStudentForm({ ...editStudentForm, newPassword: e.target.value })
                     }
                     placeholder="Leave blank to keep existing"
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
@@ -3849,7 +3849,7 @@ export function AdminPanel({
                   type="submit"
                   disabled={uploadingEditStudentPhoto}
                   data-testid="edit-student-submit-btn"
-                  className="px-5 py-2 bg-[#0B192C] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-5 py-2 bg-[#581C2D] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   {uploadingEditStudentPhoto ? 'Uploading Photo...' : 'Save Changes'}
                 </button>
@@ -3862,13 +3862,13 @@ export function AdminPanel({
       {/* MODAL: View Student Profile */}
       {viewingStudent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="view-student-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <h2 id="view-student-title" className="text-lg font-serif-display font-bold">
                 Scholar Dossier &amp; Address
               </h2>
@@ -3883,7 +3883,7 @@ export function AdminPanel({
             </div>
             <div className="p-6 space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#C5A059] shrink-0">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#9F1239] shrink-0">
                   <SafeImage
                     src={viewingStudent.avatarUrl}
                     alt={viewingStudent.fullName}
@@ -3891,7 +3891,7 @@ export function AdminPanel({
                   />
                 </div>
                 <div>
-                  <h3 className="text-lg font-serif-display font-bold text-[#0B192C]">
+                  <h3 className="text-lg font-serif-display font-bold text-[#581C2D]">
                     {viewingStudent.fullName}
                   </h3>
                   <p className="text-xs font-mono-tabular text-slate-500">
@@ -3903,19 +3903,19 @@ export function AdminPanel({
               <div className="grid grid-cols-2 gap-3 text-xs border-t border-slate-100 pt-4">
                 <div>
                   <p className="text-slate-400">Student ID</p>
-                  <p className="font-mono-tabular font-semibold text-[#0B192C]">
+                  <p className="font-mono-tabular font-semibold text-[#581C2D]">
                     {viewingStudent.studentId}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400">Roll Number</p>
-                  <p className="font-mono-tabular font-semibold text-[#0B192C]">
+                  <p className="font-mono-tabular font-semibold text-[#581C2D]">
                     #{viewingStudent.rollNumber}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400">Class / Batch</p>
-                  <p className="font-semibold text-[#0B192C]">
+                  <p className="font-semibold text-[#581C2D]">
                     {viewingStudent.classInfo || '11th Batch of DHBC'}
                   </p>
                 </div>
@@ -3932,11 +3932,11 @@ export function AdminPanel({
                   </p>
                 </div>
                 {viewingStudent.address && (
-                  <div className="col-span-2 p-3 bg-[#FAF9F5] border border-slate-200 rounded-lg space-y-1">
-                    <p className="text-[11px] font-bold uppercase text-[#B48A3E]">
+                  <div className="col-span-2 p-3 bg-[#FFF7ED] border border-slate-200 rounded-lg space-y-1">
+                    <p className="text-[11px] font-bold uppercase text-[#D4A72C]">
                       Residential Address
                     </p>
-                    <p className="text-xs text-[#0B192C]">
+                    <p className="text-xs text-[#581C2D]">
                       {[
                         viewingStudent.address.villageArea,
                         viewingStudent.address.postOffice,
@@ -3960,13 +3960,13 @@ export function AdminPanel({
       {/* MODAL: Save Announcement */}
       {showAnnModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ann-modal-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <h2 id="ann-modal-title" className="text-lg font-serif-display font-bold">
                 {annForm.id ? 'Edit Announcement' : 'Create Official Announcement'}
               </h2>
@@ -3990,7 +3990,7 @@ export function AdminPanel({
                   value={annForm.title}
                   onChange={(e) => setAnnForm({ ...annForm, title: e.target.value })}
                   placeholder="Enter official announcement title"
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   required
                 />
               </div>
@@ -4004,7 +4004,7 @@ export function AdminPanel({
                     type="text"
                     value={annForm.category}
                     onChange={(e) => setAnnForm({ ...annForm, category: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -4021,7 +4021,7 @@ export function AdminPanel({
                       { value: 'draft', label: 'Draft (Hidden)' },
                     ]}
                     customPlaceholder="Type custom visibility..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
                 <div>
@@ -4038,7 +4038,7 @@ export function AdminPanel({
                       { value: 'urgent', label: 'Urgent' },
                     ]}
                     customPlaceholder="Type custom priority..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
               </div>
@@ -4052,7 +4052,7 @@ export function AdminPanel({
                   value={annForm.content}
                   onChange={(e) => setAnnForm({ ...annForm, content: e.target.value })}
                   placeholder="Write detailed announcement content..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   required
                 />
               </div>
@@ -4066,7 +4066,7 @@ export function AdminPanel({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0B192C] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-5 py-2 bg-[#581C2D] text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   Save Announcement
                 </button>
@@ -4079,13 +4079,13 @@ export function AdminPanel({
       {/* MODAL: Save Notice */}
       {showNoticeModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="notice-modal-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <h2 id="notice-modal-title" className="text-lg font-serif-display font-bold">
                 {noticeForm.id ? 'Edit Circular Notice' : 'Issue Official Notice'}
               </h2>
@@ -4108,7 +4108,7 @@ export function AdminPanel({
                   type="text"
                   value={noticeForm.title}
                   onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   required
                 />
               </div>
@@ -4122,7 +4122,7 @@ export function AdminPanel({
                     type="text"
                     value={noticeForm.referenceCode}
                     onChange={(e) => setNoticeForm({ ...noticeForm, referenceCode: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -4135,7 +4135,7 @@ export function AdminPanel({
                     type="text"
                     value={noticeForm.effectiveDate}
                     onChange={(e) => setNoticeForm({ ...noticeForm, effectiveDate: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -4152,7 +4152,7 @@ export function AdminPanel({
                       { value: 'draft', label: 'Draft' },
                     ]}
                     customPlaceholder="Type custom visibility..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
               </div>
@@ -4165,7 +4165,7 @@ export function AdminPanel({
                   rows={4}
                   value={noticeForm.content}
                   onChange={(e) => setNoticeForm({ ...noticeForm, content: e.target.value })}
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   required
                 />
               </div>
@@ -4179,7 +4179,7 @@ export function AdminPanel({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0B192C] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-5 py-2 bg-[#581C2D] text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   Save Notice
                 </button>
@@ -4192,13 +4192,13 @@ export function AdminPanel({
       {/* MODAL: Save Gallery */}
       {showGalleryModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="gallery-modal-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <h2 id="gallery-modal-title" className="text-lg font-serif-display font-bold">
                 {galleryForm.id ? 'Edit Gallery Entry' : 'Add Gallery Photograph'}
               </h2>
@@ -4221,7 +4221,7 @@ export function AdminPanel({
                   type="text"
                   value={galleryForm.title}
                   onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })}
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   required
                 />
               </div>
@@ -4258,7 +4258,7 @@ export function AdminPanel({
                       { value: 'user', label: 'User Panel (Students Only)' },
                     ]}
                     customPlaceholder="Type custom destination..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg font-semibold text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-semibold text-slate-800"
                   />
                 </div>
                 <div>
@@ -4270,7 +4270,7 @@ export function AdminPanel({
                     type="text"
                     value={galleryForm.category}
                     onChange={(e) => setGalleryForm({ ...galleryForm, category: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -4287,7 +4287,7 @@ export function AdminPanel({
                       { value: 'draft', label: 'Draft' },
                     ]}
                     customPlaceholder="Type custom status..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
               </div>
@@ -4300,7 +4300,7 @@ export function AdminPanel({
                   rows={3}
                   value={galleryForm.caption}
                   onChange={(e) => setGalleryForm({ ...galleryForm, caption: e.target.value })}
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   required
                 />
               </div>
@@ -4319,7 +4319,7 @@ export function AdminPanel({
                   type="submit"
                   disabled={uploadingGalleryPhoto}
                   data-testid="gallery-submit-btn"
-                  className="px-5 py-2 bg-[#0B192C] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="px-5 py-2 bg-[#581C2D] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   {uploadingGalleryPhoto ? 'Uploading Photo...' : 'Save Photograph'}
                 </button>
@@ -4332,15 +4332,15 @@ export function AdminPanel({
       {/* MODAL: Quick Password Reset */}
       {resetPasswordTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="quick-reset-pass-title"
         >
           <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full overflow-hidden shadow-xl">
-            <div className="px-6 py-4 bg-[#0B192C] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#581C2D] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-[#C5A059]" />
+                <KeyRound className="w-4 h-4 text-[#D4A72C]" />
                 <h2 id="quick-reset-pass-title" className="text-base font-serif-display font-bold">
                   Reset Account Password
                 </h2>
@@ -4355,8 +4355,8 @@ export function AdminPanel({
               </button>
             </div>
             <form onSubmit={submitQuickPasswordReset} className="p-6 space-y-4">
-              <div className="p-3 bg-[#FAF9F5] border border-slate-200 rounded-lg text-xs">
-                <p className="font-semibold text-[#0B192C]">{resetPasswordTarget.fullName}</p>
+              <div className="p-3 bg-[#FFF7ED] border border-slate-200 rounded-lg text-xs">
+                <p className="font-semibold text-[#581C2D]">{resetPasswordTarget.fullName}</p>
                 <p className="text-slate-500 font-mono-tabular">
                   @{resetPasswordTarget.username} · {resetPasswordTarget.studentId}
                 </p>
@@ -4374,7 +4374,7 @@ export function AdminPanel({
                   value={quickResetPassInput}
                   onChange={(e) => setQuickResetPassInput(e.target.value)}
                   placeholder="Enter new password..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   autoFocus
                   required
                 />
@@ -4390,7 +4390,7 @@ export function AdminPanel({
                 <button
                   type="submit"
                   disabled={isResettingPass}
-                  className="px-5 py-2 bg-[#0B192C] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#581C2D] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
                 >
                   {isResettingPass ? 'Resetting...' : 'Reset Password'}
                 </button>

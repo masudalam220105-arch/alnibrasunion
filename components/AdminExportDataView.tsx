@@ -623,10 +623,10 @@ export default function AdminExportDataView({
   return (
     <div className="space-y-6">
       {/* Header & Master Export Card */}
-      <div className="bg-gradient-to-r from-[#064E3B] to-[#0B3D32] rounded-xl p-6 text-white shadow-md border border-[#D4AF37]/30">
+      <div className="bg-gradient-to-r from-[#9F1239] to-[#581C2D] rounded-xl p-6 text-white shadow-md border border-[#D4A72C]/30">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 text-[#D4A72C] text-xs font-bold uppercase tracking-wider mb-2">
               <FileSpreadsheet className="w-3.5 h-3.5" />
               Official Excel (.XLSX) Data Export Center
             </div>
@@ -641,7 +641,7 @@ export default function AdminExportDataView({
           <button
             type="button"
             onClick={downloadCompleteWebsiteWorkbook}
-            className="hover-lift hover-shine press-scale inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] font-bold text-sm shadow-lg transition-all cursor-pointer shrink-0"
+            className="hover-lift hover-shine press-scale inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] font-bold text-sm shadow-lg transition-all cursor-pointer shrink-0"
           >
             <Layers className="w-4 h-4" />
             <span>Export Complete Website Data (.XLSX)</span>
@@ -650,35 +650,35 @@ export default function AdminExportDataView({
 
         {lastExported && (
           <div className="mt-4 pt-3 border-t border-white/15 flex items-center gap-2 text-xs text-emerald-200">
-            <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#D4A72C] shrink-0" />
             <span>Last generated spreadsheet: <strong>{lastExported}</strong></span>
           </div>
         )}
       </div>
 
       {/* Date Range Filter Bar */}
-      <div className="bg-white dark:bg-[#0D231D] rounded-xl border border-[#E5EAE6] dark:border-[#1B3B31] p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 text-sm font-semibold text-[#17221F] dark:text-[#F0F5F2]">
-          <Filter className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+      <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-[#EAD8C8] dark:border-[#4A1D2D] p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+          <Filter className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
           <span>Filter Exports by Date Range (Optional)</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-[#718078] dark:text-[#9AB0A6]">From:</label>
+            <label className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">From:</label>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-xs font-medium text-[#17221F] dark:text-[#F0F5F2] focus-glow"
+              className="px-3 py-1.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-xs font-medium text-[#1E293B] dark:text-[#FFF7ED] focus-glow"
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-[#718078] dark:text-[#9AB0A6]">To:</label>
+            <label className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">To:</label>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-xs font-medium text-[#17221F] dark:text-[#F0F5F2] focus-glow"
+              className="px-3 py-1.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-xs font-medium text-[#1E293B] dark:text-[#FFF7ED] focus-glow"
             />
           </div>
           {(dateFrom || dateTo) && (
@@ -688,7 +688,7 @@ export default function AdminExportDataView({
                 setDateFrom('');
                 setDateTo('');
               }}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#17221F] dark:text-white hover:bg-slate-200 press-scale cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#1E293B] dark:text-white hover:bg-slate-200 press-scale cursor-pointer"
             >
               Reset Dates
             </button>
@@ -703,21 +703,21 @@ export default function AdminExportDataView({
           return (
             <div
               key={item.id}
-              className="hover-lift hover-glow bg-white dark:bg-[#0D231D] rounded-xl border border-[#E5EAE6] dark:border-[#1B3B31] p-5 flex flex-col justify-between hover:border-[#064E3B] dark:hover:border-[#D4AF37]/50 transition-all shadow-xs"
+              className="hover-lift hover-glow bg-white dark:bg-[#1E293B] rounded-xl border border-[#EAD8C8] dark:border-[#4A1D2D] p-5 flex flex-col justify-between hover:border-[#9F1239] dark:hover:border-[#D4A72C]/50 transition-all shadow-xs"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#064E3B]/10 dark:bg-[#D4AF37]/15 text-[#064E3B] dark:text-[#D4AF37] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[#9F1239]/10 dark:bg-[#D4A72C]/15 text-[#9F1239] dark:text-[#D4A72C] flex items-center justify-center shrink-0">
                     <IconComponent className="w-5 h-5" />
                   </div>
-                  <span className="px-2.5 py-1 rounded-md bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] text-xs font-bold text-[#17221F] dark:text-[#F0F5F2] tabular-nums">
+                  <span className="px-2.5 py-1 rounded-md bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-bold text-[#1E293B] dark:text-[#FFF7ED] tabular-nums">
                     {item.count} {item.count === 1 ? 'record' : 'records'}
                   </span>
                 </div>
-                <h3 className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2]">
+                <h3 className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED]">
                   {idx + 1}. {item.title}
                 </h3>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1 leading-relaxed">
                   {item.subtitle}
                 </p>
               </div>
@@ -725,9 +725,9 @@ export default function AdminExportDataView({
               <button
                 type="button"
                 onClick={item.action}
-                className="hover-shine press-scale mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="hover-shine press-scale mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <Download className="w-3.5 h-3.5 text-[#D4A72C]" />
                 <span>Download .XLSX</span>
               </button>
             </div>
@@ -735,20 +735,20 @@ export default function AdminExportDataView({
         })}
 
         {/* Complete Website Data Export */}
-        <div className="hover-lift hover-glow bg-[#064E3B]/5 dark:bg-[#D4AF37]/10 rounded-xl border-2 border-[#064E3B] dark:border-[#D4AF37] p-5 flex flex-col justify-between">
+        <div className="hover-lift hover-glow bg-[#9F1239]/5 dark:bg-[#D4A72C]/10 rounded-xl border-2 border-[#9F1239] dark:border-[#D4A72C] p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="w-10 h-10 rounded-lg bg-[#064E3B] text-[#D4AF37] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#9F1239] text-[#D4A72C] flex items-center justify-center shrink-0">
                 <Layers className="w-5 h-5" />
               </div>
-              <span className="px-2.5 py-1 rounded-md bg-[#064E3B] text-white text-xs font-bold uppercase tracking-wider">
+              <span className="px-2.5 py-1 rounded-md bg-[#9F1239] text-white text-xs font-bold uppercase tracking-wider">
                 All 16 Sheets
               </span>
             </div>
-            <h3 className="text-sm font-bold text-[#17221F] dark:text-[#F0F5F2]">
+            <h3 className="text-sm font-bold text-[#1E293B] dark:text-[#FFF7ED]">
               Export Complete Website Data
             </h3>
-            <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 leading-relaxed">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1 leading-relaxed">
               Generates a single comprehensive Excel workbook containing separate worksheets for all 16 datasets above.
             </p>
           </div>
@@ -756,7 +756,7 @@ export default function AdminExportDataView({
           <button
             type="button"
             onClick={downloadCompleteWebsiteWorkbook}
-            className="hover-shine press-scale mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] text-xs font-bold transition-colors cursor-pointer"
+            className="hover-shine press-scale mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Complete Workbook (.XLSX)</span>

@@ -3,32 +3,58 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --font-cinzel: 'Cinzel', Georgia, serif;
     --font-playfair: 'Playfair Display', Georgia, serif;
-    --font-poppins: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-montserrat: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-    --alnibras-primary: #064E3B;
-    --alnibras-secondary: #0B3D32;
-    --alnibras-gold: #D4AF37;
-    --alnibras-bg: #F8FAF7;
+    --font-poppins: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-montserrat: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* Royal Burgundy & Antique Gold Portal Design Tokens */
+    --ux4g-royal: #9F1239;
+    --ux4g-indigo: #581C2D;
+    --ux4g-navy: #581C2D;
+    --ux4g-white: #FFFFFF;
+    --ux4g-bg: #FFF7ED;
+    --ux4g-surface-alt: #FEF0DC;
+    --ux4g-text: #1E293B;
+    --ux4g-muted: #64748B;
+    --ux4g-border: #EAD8C8;
+    --ux4g-success: #16A34A;
+    --ux4g-warning: #D4A72C;
+    --ux4g-error: #9F1239;
+    --ux4g-info: #D4A72C;
+
+    /* Theme aliases */
+    --alnibras-primary: #9F1239;
+    --alnibras-secondary: #581C2D;
+    --alnibras-gold: #D4A72C;
+    --alnibras-bg: #FFF7ED;
     --alnibras-card: #FFFFFF;
-    --alnibras-text: #17221F;
-    --alnibras-muted: #718078;
-    --alnibras-border: #E5EAE6;
+    --alnibras-text: #1E293B;
+    --alnibras-muted: #64748B;
+    --alnibras-border: #EAD8C8;
   }
 
   .dark {
-    --alnibras-primary: #064E3B;
-    --alnibras-secondary: #0B3D32;
-    --alnibras-gold: #D4AF37;
-    --alnibras-bg: #071713;
-    --alnibras-card: #0D231D;
-    --alnibras-text: #F0F5F2;
-    --alnibras-muted: #9AB0A6;
-    --alnibras-border: #1B3B31;
+    --ux4g-royal: #9F1239;
+    --ux4g-indigo: #581C2D;
+    --ux4g-navy: #1A0A10;
+    --ux4g-bg: #14090E;
+    --ux4g-surface-alt: #241018;
+    --ux4g-text: #FFF7ED;
+    --ux4g-muted: #CBD5E1;
+    --ux4g-border: #4A1D2D;
+
+    --alnibras-primary: #9F1239;
+    --alnibras-secondary: #1E293B;
+    --alnibras-gold: #D4A72C;
+    --alnibras-bg: #14090E;
+    --alnibras-card: #1E293B;
+    --alnibras-text: #FFF7ED;
+    --alnibras-muted: #CBD5E1;
+    --alnibras-border: #4A1D2D;
   }
 
   html {
@@ -44,7 +70,7 @@
 
   h1, h2, h3, .font-serif-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   .font-mono-tabular {
@@ -136,9 +162,9 @@
   .animate-shimmer {
     background-image: linear-gradient(
       90deg,
-      rgba(6, 78, 59, 0.06) 0%,
-      rgba(212, 175, 55, 0.18) 50%,
-      rgba(6, 78, 59, 0.06) 100%
+      rgba(159, 18, 57, 0.06) 0%,
+      rgba(212, 167, 44, 0.18) 50%,
+      rgba(159, 18, 57, 0.06) 100%
     );
     background-size: 200% 100%;
     animation: alnibras-shimmer 1.8s infinite linear;
@@ -148,7 +174,7 @@
     background-image: linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.04) 0%,
-      rgba(212, 175, 55, 0.18) 50%,
+      rgba(212, 167, 44, 0.22) 50%,
       rgba(255, 255, 255, 0.04) 100%
     );
   }
@@ -156,27 +182,27 @@
   .animate-text-shimmer {
     background-image: linear-gradient(
       110deg,
-      #064E3B 0%,
-      #D4AF37 38%,
-      #F7E396 50%,
-      #D4AF37 62%,
-      #064E3B 100%
+      #581C2D 0%,
+      #9F1239 38%,
+      #D4A72C 54%,
+      #9F1239 72%,
+      #581C2D 100%
     );
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: alnibras-gradient-pan 5.5s ease infinite;
+    animation: alnibras-gradient-pan 6s ease infinite;
   }
 
   .dark .animate-text-shimmer {
     background-image: linear-gradient(
       110deg,
-      #D4AF37 0%,
-      #F7E396 42%,
-      #FFFFFF 50%,
-      #F7E396 58%,
-      #D4AF37 100%
+      #D4A72C 0%,
+      #FFF7ED 42%,
+      #FFFFFF 52%,
+      #D4A72C 68%,
+      #FDE68A 100%
     );
     background-size: 220% 100%;
   }
@@ -236,13 +262,13 @@
 
   .focus-glow:focus {
     outline: none;
-    border-color: #064E3B;
-    box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.14);
+    border-color: #9F1239;
+    box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.16);
   }
 
   .dark .focus-glow:focus {
-    border-color: #D4AF37;
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+    border-color: #D4A72C;
+    box-shadow: 0 0 0 3px rgba(212, 167, 44, 0.22);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -255,11 +281,11 @@
     }
 
     .hover-glow:hover {
-      box-shadow: 0 10px 28px -8px rgba(6, 78, 59, 0.2), 0 0 0 1px rgba(212, 175, 55, 0.35);
+      box-shadow: 0 12px 30px -10px rgba(88, 28, 45, 0.22), 0 0 0 1px rgba(212, 167, 44, 0.35);
     }
 
     .dark .hover-glow:hover {
-      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 55, 0.45);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 167, 44, 0.4);
     }
 
     .group:hover .group-hover-bounce {
@@ -303,7 +329,7 @@
 }
 
 .font-cert-script {
-  font-family: 'Great Vibes', 'Alex Brush', 'Playfair Display', Georgia, cursive;
+  font-family: var(--font-playfair), Georgia, serif;
 }
 
 @page {

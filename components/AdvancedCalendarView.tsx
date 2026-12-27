@@ -210,14 +210,14 @@ export function AdvancedCalendarView({
       case 'examination':
         return 'bg-red-100 text-red-800 border-red-200';
       case 'meeting':
-        return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        return 'bg-[#FFF7ED] text-[#9F1239] border-[#D4A72C]/45';
       case 'holiday':
         return 'bg-emerald-100 text-emerald-800 border-emerald-200';
       case 'program':
       case 'symposium':
         return 'bg-amber-100 text-amber-900 border-amber-200';
       default:
-        return 'bg-slate-100 text-[#0B192C] border-slate-200';
+        return 'bg-slate-100 text-[#581C2D] border-slate-200';
     }
   };
 
@@ -226,7 +226,7 @@ export function AdvancedCalendarView({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+          <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
             Academic &amp; Union Calendar
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -244,7 +244,7 @@ export function AdvancedCalendarView({
                 onClick={() => setViewMode(m)}
                 className={`px-2.5 py-1 rounded capitalize font-medium transition-colors cursor-pointer ${
                   viewMode === m
-                    ? 'bg-[#0B192C] text-white shadow-xs'
+                    ? 'bg-[#581C2D] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -260,7 +260,7 @@ export function AdvancedCalendarView({
                 const today = getIndiaDateISO();
                 handleDateClick(today);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B192C] bg-[#C5A059] hover:bg-[#d4b06a] rounded-lg transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1E293B] bg-[#D4A72C] hover:bg-[#E0B73E] rounded-lg transition-colors cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Event
@@ -291,14 +291,14 @@ export function AdvancedCalendarView({
             </button>
           </div>
 
-          <h2 className="text-base font-bold text-[#0B192C] font-serif-display tracking-wide">
+          <h2 className="text-base font-bold text-[#581C2D] font-serif-display tracking-wide">
             {monthNames[month]} {year}
           </h2>
 
           <button
             type="button"
             onClick={() => setCurrentDate(new Date(`${getIndiaDateISO()}T00:00:00`))}
-            className="px-2.5 py-1 text-xs border border-slate-200 text-slate-600 hover:text-[#0B192C] rounded-md cursor-pointer"
+            className="px-2.5 py-1 text-xs border border-slate-200 text-slate-600 hover:text-[#581C2D] rounded-md cursor-pointer"
           >
             Today
           </button>
@@ -312,7 +312,7 @@ export function AdvancedCalendarView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter events..."
-              className="pl-8 pr-3 py-1.5 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+              className="pl-8 pr-3 py-1.5 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
             />
           </div>
 
@@ -328,7 +328,7 @@ export function AdvancedCalendarView({
               .filter((ct) => ct.module === 'calendar')
               .map((ct) => ct.name)}
             customPlaceholder="Type category..."
-            selectClassName="px-2.5 py-1.5 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-700"
+            selectClassName="px-2.5 py-1.5 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-700"
           />
         </div>
       </div>
@@ -372,13 +372,13 @@ export function AdvancedCalendarView({
                   onClick={() => handleDateClick(dateStr)}
                   className={`p-2 min-h-[90px] flex flex-col justify-between transition-colors relative group ${
                     isAdmin ? 'cursor-pointer hover:bg-slate-50/70' : ''
-                  } ${isToday ? 'bg-[#FAF9F5]' : 'bg-white'}`}
+                  } ${isToday ? 'bg-[#FFF7ED]' : 'bg-white'}`}
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={`text-xs font-mono-tabular font-semibold rounded-full w-6 h-6 flex items-center justify-center ${
                         isToday
-                          ? 'bg-[#0B192C] text-white shadow-xs'
+                          ? 'bg-[#581C2D] text-white shadow-xs'
                           : 'text-slate-700'
                       }`}
                     >
@@ -386,7 +386,7 @@ export function AdvancedCalendarView({
                     </span>
 
                     {isAdmin && (
-                      <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#B48A3E] font-medium transition-opacity">
+                      <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#D4A72C] font-medium transition-opacity">
                         + Add
                       </span>
                     )}
@@ -449,11 +449,11 @@ export function AdvancedCalendarView({
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base font-semibold text-[#0B192C]">{evt.title}</h3>
+                  <h3 className="text-base font-semibold text-[#581C2D]">{evt.title}</h3>
                   <p className="text-xs text-slate-600">{evt.description}</p>
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 font-mono-tabular pt-1">
                     <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <CalendarDays className="w-3.5 h-3.5 text-[#9F1239]" />
                       {evt.startDate} {evt.endDate !== evt.startDate ? `→ ${evt.endDate}` : ''}
                     </span>
                     {!evt.isAllDay && evt.startTime && (
@@ -473,7 +473,7 @@ export function AdvancedCalendarView({
                   <button
                     type="button"
                     onClick={() => setViewingEvent(evt)}
-                    className="px-3 py-1.5 text-xs text-[#0B192C] bg-[#FAF9F5] border border-slate-300 hover:bg-white rounded-lg font-medium cursor-pointer"
+                    className="px-3 py-1.5 text-xs text-[#581C2D] bg-[#FFF7ED] border border-slate-300 hover:bg-white rounded-lg font-medium cursor-pointer"
                   >
                     View Details
                   </button>
@@ -482,7 +482,7 @@ export function AdvancedCalendarView({
                       <button
                         type="button"
                         onClick={(e) => openEditModal(evt, e)}
-                        className="p-1.5 text-slate-600 hover:text-[#0B192C] hover:bg-slate-100 rounded cursor-pointer"
+                        className="p-1.5 text-slate-600 hover:text-[#581C2D] hover:bg-slate-100 rounded cursor-pointer"
                         title="Edit Event"
                       >
                         <Edit className="w-4 h-4" />
@@ -517,7 +517,7 @@ export function AdvancedCalendarView({
               <div
                 key={evt.id}
                 onClick={() => setViewingEvent(evt)}
-                className="p-4 rounded-xl border border-slate-200 hover:border-[#0B192C] transition-all cursor-pointer bg-[#FAF9F5]/40 flex items-center justify-between"
+                className="p-4 rounded-xl border border-slate-200 hover:border-[#581C2D] transition-all cursor-pointer bg-[#FFF7ED]/40 flex items-center justify-between"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -532,11 +532,11 @@ export function AdvancedCalendarView({
                       {evt.startDate}
                     </span>
                   </div>
-                  <h4 className="font-semibold text-sm text-[#0B192C]">{evt.title}</h4>
+                  <h4 className="font-semibold text-sm text-[#581C2D]">{evt.title}</h4>
                   <p className="text-xs text-slate-500">{evt.location}</p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-mono-tabular text-[#B48A3E]">
+                  <span className="text-xs font-mono-tabular text-[#D4A72C]">
                     {evt.isAllDay ? 'All Day' : `${evt.startTime} - ${evt.endTime}`}
                   </span>
                 </div>
@@ -548,11 +548,11 @@ export function AdvancedCalendarView({
 
       {/* Event Details Modal */}
       {viewingEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/75 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 backdrop-blur-xs p-4">
           <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
-            <div className="bg-[#0B192C] px-6 py-4 text-white flex items-center justify-between border-b border-[#C5A059]/30">
+            <div className="bg-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#9F1239]/30">
               <div className="flex items-center gap-2">
-                <CalendarIcon className="w-5 h-5 text-[#C5A059]" />
+                <CalendarIcon className="w-5 h-5 text-[#D4A72C]" />
                 <h3 className="font-serif-display font-bold text-lg text-white">
                   Calendar Event Details
                 </h3>
@@ -575,7 +575,7 @@ export function AdvancedCalendarView({
                 >
                   {viewingEvent.category}
                 </span>
-                <h2 className="text-lg font-serif-display font-bold text-[#0B192C]">
+                <h2 className="text-lg font-serif-display font-bold text-[#581C2D]">
                   {viewingEvent.title}
                 </h2>
               </div>
@@ -584,7 +584,7 @@ export function AdvancedCalendarView({
                 {viewingEvent.description}
               </p>
 
-              <div className="grid grid-cols-2 gap-3 p-3 bg-[#FAF9F5] rounded-lg border border-slate-100 font-mono-tabular">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-[#FFF7ED] rounded-lg border border-slate-100 font-mono-tabular">
                 <div>
                   <span className="text-slate-400 text-[11px] block">Start Date &amp; Time</span>
                   <span className="font-semibold text-slate-800">
@@ -610,9 +610,9 @@ export function AdvancedCalendarView({
                     target="_blank"
                     rel="noreferrer"
                     download={viewingEvent.attachmentName || 'Event_Attachment'}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] border border-slate-300 text-[#0B192C] rounded-lg text-xs font-semibold hover:bg-slate-100"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFF7ED] border border-slate-300 text-[#581C2D] rounded-lg text-xs font-semibold hover:bg-slate-100"
                   >
-                    <Download className="w-4 h-4 text-[#C5A059]" />
+                    <Download className="w-4 h-4 text-[#9F1239]" />
                     Download {viewingEvent.attachmentName || 'Official Attachment'}
                   </a>
                 </div>
@@ -624,7 +624,7 @@ export function AdvancedCalendarView({
                     <button
                       type="button"
                       onClick={() => openEditModal(viewingEvent)}
-                      className="px-3 py-1.5 bg-[#0B192C] text-white rounded-lg text-xs font-semibold"
+                      className="px-3 py-1.5 bg-[#581C2D] text-white rounded-lg text-xs font-semibold"
                     >
                       Edit Event
                     </button>
@@ -652,11 +652,11 @@ export function AdvancedCalendarView({
 
       {/* Admin Add / Edit Event Modal */}
       {showEventModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/75 backdrop-blur-xs p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 backdrop-blur-xs p-4 overflow-y-auto">
           <div className="relative w-full max-w-xl bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden my-8">
-            <div className="bg-[#0B192C] px-6 py-4 text-white flex items-center justify-between border-b border-[#C5A059]/30">
+            <div className="bg-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#9F1239]/30">
               <div className="flex items-center gap-2">
-                <CalendarIcon className="w-5 h-5 text-[#C5A059]" />
+                <CalendarIcon className="w-5 h-5 text-[#D4A72C]" />
                 <h3 className="font-serif-display font-bold text-lg text-white">
                   {editingEvent ? 'Edit Calendar Event' : 'Schedule New Calendar Event'}
                 </h3>
@@ -680,7 +680,7 @@ export function AdvancedCalendarView({
                   value={eventForm.title}
                   onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
                   placeholder="e.g. Mid-Term Jurisprudential Examination Series..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
                   required
                 />
               </div>
@@ -693,7 +693,7 @@ export function AdvancedCalendarView({
                   rows={3}
                   value={eventForm.description}
                   onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
                 />
               </div>
 
@@ -730,7 +730,7 @@ export function AdvancedCalendarView({
                     type="text"
                     value={eventForm.location}
                     onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
-                    className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                     required
                   />
                 </div>
@@ -744,7 +744,7 @@ export function AdvancedCalendarView({
                     type="date"
                     value={eventForm.startDate}
                     onChange={(e) => setEventForm({ ...eventForm, startDate: e.target.value })}
-                    className="w-full px-2 py-1.5 text-xs bg-[#FAF9F5] border border-slate-300 rounded font-mono-tabular"
+                    className="w-full px-2 py-1.5 text-xs bg-[#FFF7ED] border border-slate-300 rounded font-mono-tabular"
                     required
                   />
                 </div>
@@ -754,7 +754,7 @@ export function AdvancedCalendarView({
                     type="date"
                     value={eventForm.endDate}
                     onChange={(e) => setEventForm({ ...eventForm, endDate: e.target.value })}
-                    className="w-full px-2 py-1.5 text-xs bg-[#FAF9F5] border border-slate-300 rounded font-mono-tabular"
+                    className="w-full px-2 py-1.5 text-xs bg-[#FFF7ED] border border-slate-300 rounded font-mono-tabular"
                     required
                   />
                 </div>
@@ -765,7 +765,7 @@ export function AdvancedCalendarView({
                     value={eventForm.startTime}
                     disabled={eventForm.isAllDay}
                     onChange={(e) => setEventForm({ ...eventForm, startTime: e.target.value })}
-                    className="w-full px-2 py-1.5 text-xs bg-[#FAF9F5] border border-slate-300 rounded font-mono-tabular disabled:opacity-40"
+                    className="w-full px-2 py-1.5 text-xs bg-[#FFF7ED] border border-slate-300 rounded font-mono-tabular disabled:opacity-40"
                   />
                 </div>
                 <div>
@@ -775,14 +775,14 @@ export function AdvancedCalendarView({
                     value={eventForm.endTime}
                     disabled={eventForm.isAllDay}
                     onChange={(e) => setEventForm({ ...eventForm, endTime: e.target.value })}
-                    className="w-full px-2 py-1.5 text-xs bg-[#FAF9F5] border border-slate-300 rounded font-mono-tabular disabled:opacity-40"
+                    className="w-full px-2 py-1.5 text-xs bg-[#FFF7ED] border border-slate-300 rounded font-mono-tabular disabled:opacity-40"
                   />
                 </div>
               </div>
 
               {/* Toggles: All Day & Visibility */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border border-slate-200 bg-[#FAF9F5]">
+                <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border border-slate-200 bg-[#FFF7ED]">
                   <input
                     type="checkbox"
                     checked={eventForm.isAllDay}
@@ -809,7 +809,7 @@ export function AdvancedCalendarView({
                       { value: 'private', label: 'Private (Admin Secretariat Only)' },
                     ]}
                     customPlaceholder="Type visibility..."
-                    selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                    selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
@@ -850,7 +850,7 @@ export function AdvancedCalendarView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0B192C] text-white font-semibold rounded-lg hover:bg-[#162944]"
+                  className="px-5 py-2 bg-[#581C2D] text-white font-semibold rounded-lg hover:bg-[#7A1833]"
                 >
                   {editingEvent ? 'Save Changes' : 'Schedule Event'}
                 </button>

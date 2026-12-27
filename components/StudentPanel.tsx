@@ -489,7 +489,7 @@ export function StudentPanel({
   };
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-[#F8FAF7] dark:bg-[#071713] text-[#17221F] dark:text-[#F0F5F2]">
+    <div className="h-screen w-full flex overflow-hidden bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]">
       {/* Mobile Drawer Backdrop */}
       <AnimatePresence>
         {mobileMenuOpen && (
@@ -509,7 +509,7 @@ export function StudentPanel({
       {/* Student Sidebar */}
       <aside
         aria-label="Student sidebar navigation"
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0B3D32] text-white flex flex-col border-r border-[#D4AF37]/25 transition-transform duration-300 lg:static lg:h-full lg:shrink-0 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#581C2D] text-white flex flex-col border-r border-[#D4A72C]/25 transition-transform duration-300 lg:static lg:h-full lg:shrink-0 lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
@@ -545,7 +545,7 @@ export function StudentPanel({
                 }}
                 className={`relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'text-[#071713] font-bold'
+                    ? 'text-[#14090E] font-bold'
                     : 'text-white/85 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -553,7 +553,7 @@ export function StudentPanel({
                   <motion.span
                     layoutId="student-sidebar-active"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-[#D4AF37] shadow-xs"
+                    className="absolute inset-0 rounded-lg bg-[#D4A72C] shadow-xs"
                     aria-hidden="true"
                   />
                 )}
@@ -564,7 +564,7 @@ export function StudentPanel({
                 {item.badge && item.badge > 0 ? (
                   <span
                     className={`relative z-10 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full ${
-                      isActive ? 'bg-[#071713] text-[#D4AF37]' : 'bg-[#D4AF37] text-[#071713]'
+                      isActive ? 'bg-[#14090E] text-[#D4A72C]' : 'bg-[#D4A72C] text-[#1E293B]'
                     }`}
                   >
                     {item.badge}
@@ -581,7 +581,7 @@ export function StudentPanel({
             onClick={onSwitchToPublic}
             className="w-full flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white rounded-lg transition-colors cursor-pointer"
           >
-            <Globe className="w-4 h-4 shrink-0 text-[#D4AF37]" />
+            <Globe className="w-4 h-4 shrink-0 text-[#D4A72C]" />
             <span>Public Homepage</span>
           </button>
           <button
@@ -598,23 +598,23 @@ export function StudentPanel({
       {/* Main Content Area */}
       <div className="grow flex flex-col min-w-0 h-screen overflow-y-auto">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white dark:bg-[#0D231D] border-b border-[#E5EAE6] dark:border-[#1B3B31] px-4 lg:px-5 py-3 flex items-center justify-between gap-2">
+        <header className="sticky top-0 z-30 bg-white dark:bg-[#1E293B] border-b border-[#EAD8C8] dark:border-[#4A1D2D] px-4 lg:px-5 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 shrink">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 text-[#17221F] dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg cursor-pointer"
+              className="lg:hidden p-2 text-[#1E293B] dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-xs text-[#718078] dark:text-[#9AB0A6] truncate">
+            <div className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
               <span className="hidden 2xl:inline">Student Portal</span>
               <span className="2xl:hidden">Portal</span>
               <span aria-hidden="true" className="mx-1.5">
                 /
               </span>
-              <span className="font-bold text-[#064E3B] dark:text-[#D4AF37]">
+              <span className="font-bold text-[#9F1239] dark:text-[#D4A72C]">
                 {navItems.find((i) => i.id === activeTab)?.label}
               </span>
             </div>
@@ -642,11 +642,11 @@ export function StudentPanel({
                 type="button"
                 onClick={() => setNotifDropdownOpen((prev) => !prev)}
                 aria-label="Student notifications"
-                className="group press-scale p-2 text-[#718078] dark:text-[#9AB0A6] hover:text-[#064E3B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex items-center cursor-pointer"
+                className="group press-scale p-2 text-[#64748B] dark:text-[#94A3B8] hover:text-[#9F1239] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex items-center cursor-pointer"
               >
                 <Bell className="w-4 h-4 group-hover-bounce" />
                 {unreadNotifCount > 0 && (
-                  <span className="ml-1 text-[11px] font-mono font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                  <span className="ml-1 text-[11px] font-mono font-bold text-[#9F1239] dark:text-[#D4A72C]">
                     ({unreadNotifCount})
                   </span>
                 )}
@@ -659,9 +659,9 @@ export function StudentPanel({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.16, ease: ALNIBRAS_EASE }}
-                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl shadow-xl z-50 overflow-hidden"
                   >
-                    <div className="px-4 py-3 bg-[#064E3B] text-white flex items-center justify-between">
+                    <div className="px-4 py-3 bg-[#9F1239] text-white flex items-center justify-between">
                       <span className="text-xs font-semibold">
                         Notifications ({unreadNotifCount} unread)
                       </span>
@@ -670,15 +670,15 @@ export function StudentPanel({
                         onClick={() => {
                           void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
                         }}
-                        className="text-[11px] text-[#D4AF37] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] text-[#D4A72C] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         <span>Mark all read</span>
                       </button>
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
                       {state.notifications.length === 0 ? (
-                        <div className="p-4 text-xs text-[#718078] text-center">
+                        <div className="p-4 text-xs text-[#64748B] text-center">
                           No notifications yet.
                         </div>
                       ) : (
@@ -689,12 +689,12 @@ export function StudentPanel({
                               key={n.id}
                               className={`p-3.5 text-xs space-y-1 ${
                                 isUnread
-                                  ? 'bg-[#F8FAF7] dark:bg-[#071713]'
-                                  : 'bg-white dark:bg-[#0D231D]'
+                                  ? 'bg-[#FFF7ED] dark:bg-[#14090E]'
+                                  : 'bg-white dark:bg-[#1E293B]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-[#17221F] dark:text-white">
+                                <span className="font-semibold text-[#1E293B] dark:text-white">
                                   {n.title}
                                 </span>
                                 {isUnread && (
@@ -706,13 +706,13 @@ export function StudentPanel({
                                         notificationId: n.id,
                                       });
                                     }}
-                                    className="text-[11px] text-[#064E3B] dark:text-[#D4AF37] hover:underline shrink-0 cursor-pointer"
+                                    className="text-[11px] text-[#9F1239] dark:text-[#D4A72C] hover:underline shrink-0 cursor-pointer"
                                   >
                                     Mark read
                                   </button>
                                 )}
                               </div>
-                              <p className="text-[#718078] dark:text-[#9AB0A6]">{n.message}</p>
+                              <p className="text-[#64748B] dark:text-[#94A3B8]">{n.message}</p>
                             </div>
                           );
                         })
@@ -723,8 +723,8 @@ export function StudentPanel({
               </AnimatePresence>
             </div>
 
-            <div className="flex items-center gap-2.5 pl-3 border-l border-[#E5EAE6] dark:border-[#1B3B31]">
-              <div className="w-8 h-8 rounded-full overflow-hidden border border-[#D4AF37]">
+            <div className="flex items-center gap-2.5 pl-3 border-l border-[#EAD8C8] dark:border-[#4A1D2D]">
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-[#D4A72C]">
                 <SafeImage
                   src={currentUser.avatarUrl}
                   alt={currentUser.fullName}
@@ -732,10 +732,10 @@ export function StudentPanel({
                 />
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-xs font-bold text-[#17221F] dark:text-white leading-none">
+                <p className="text-xs font-bold text-[#1E293B] dark:text-white leading-none">
                   {currentUser.fullName}
                 </p>
-                <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6] font-mono mt-0.5">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono mt-0.5">
                   {currentUser.studentId}
                 </p>
               </div>
@@ -750,9 +750,9 @@ export function StudentPanel({
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
               {/* Scholar Command Hero Banner */}
-              <div className="p-6 lg:p-7 bg-gradient-to-br from-[#064E3B] via-[#083B2E] to-[#0B192C] text-white rounded-xl border border-[#D4AF37]/30 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+              <div className="p-6 lg:p-7 bg-gradient-to-br from-[#581C2D] via-[#7A1833] to-[#9F1239] text-white rounded-xl border border-[#D4A72C]/30 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
                 <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#D4AF37] shrink-0">
+                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#D4A72C] shrink-0">
                     <SafeImage
                       src={currentUser.avatarUrl}
                       alt={currentUser.fullName}
@@ -760,7 +760,7 @@ export function StudentPanel({
                     />
                   </div>
                   <div className="space-y-1 min-w-0">
-                    <p className="text-[11px] uppercase tracking-widest text-[#D4AF37] font-bold">
+                    <p className="text-[11px] uppercase tracking-widest text-[#D4A72C] font-bold">
                       Al-Nibras Scholar Workspace · {currentUser.classInfo || '11th Batch of DHBC'}
                     </p>
                     <h1 className="text-2xl lg:text-3xl font-serif-display font-bold text-white truncate">
@@ -778,7 +778,7 @@ export function StudentPanel({
                     <RippleButton
                       type="button"
                       onClick={() => setActiveTab('messages')}
-                      className="px-4 py-2 bg-[#D4AF37] hover:bg-[#c29d2f] text-[#071713] text-xs font-bold rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="px-4 py-2 bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <MessageSquareCode className="w-3.5 h-3.5" />
                       <span>Messages ({myUnreadChats})</span>
@@ -788,7 +788,7 @@ export function StudentPanel({
                       onClick={() => setActiveTab('myCertificates')}
                       className="px-4 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      <FileBadge className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <FileBadge className="w-3.5 h-3.5 text-[#D4A72C]" />
                       <span>Certificates</span>
                     </RippleButton>
                     <RippleButton
@@ -808,18 +808,18 @@ export function StudentPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('financialSummary')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                         Union Treasury
                       </span>
-                      <Wallet className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Wallet className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                    <div className="text-2xl font-serif-display font-bold text-[#1E293B] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter value={currentUnionBalance} formatter={formatINR} />
                     </div>
-                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <div className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1 tabular-nums">
                       In {formatINR(totalUnionIncome)} · Out {formatINR(totalUnionExpenses)}
                     </div>
                   </button>
@@ -829,18 +829,18 @@ export function StudentPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('fines')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-amber-500/60 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                         Personal Fines
                       </span>
-                      <Receipt className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Receipt className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                    <div className="text-2xl font-serif-display font-bold text-[#1E293B] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter value={myRemainingFine} formatter={formatINR} />
                     </div>
-                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1">
+                    <div className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
                       {myOpenFinesAndDuesCount === 0
                         ? 'All clear — no pending fines'
                         : myTotalPaidFine > 0
@@ -854,18 +854,18 @@ export function StudentPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab('myResults')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                         Merit &amp; Results
                       </span>
-                      <Award className="w-4 h-4 text-[#B48A3E] dark:text-[#D4AF37]" />
+                      <Award className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                    <div className="text-2xl font-serif-display font-bold text-[#1E293B] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter value={myTotalPoints} /> pts
                     </div>
-                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <div className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1 tabular-nums">
                       {myPublishedResultsCount} Published competition results
                     </div>
                   </button>
@@ -875,18 +875,18 @@ export function StudentPanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab(myUnreadChats > 0 ? 'messages' : 'notifications')}
-                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B] dark:hover:border-[#D4AF37]/70 rounded-xl text-left transition-colors cursor-pointer"
+                    className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239] dark:hover:border-[#D4A72C]/70 rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#718078] dark:text-[#9AB0A6]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                         Inbox &amp; Alerts
                       </span>
-                      <Bell className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Bell className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <div className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white tabular-nums mt-2">
+                    <div className="text-2xl font-serif-display font-bold text-[#1E293B] dark:text-white tabular-nums mt-2">
                       <AnimatedCounter value={myUnreadChats + unreadNotifCount} /> Unread
                     </div>
-                    <div className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-1 tabular-nums">
+                    <div className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1 tabular-nums">
                       {myUnreadChats} Chat · {unreadNotifCount} Notifications
                     </div>
                   </button>
@@ -895,26 +895,26 @@ export function StudentPanel({
 
               {/* 3-Panel Organized Stream: Upcoming Calendar, Latest Notices & Announcements */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#E5EAE6] dark:border-[#1B3B31] pb-3">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white flex items-center gap-2">
-                      <CalendarDays className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-3">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E293B] dark:text-white flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                       <span>Upcoming Calendar</span>
                     </h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('calendar')}
-                      className="text-xs font-bold text-[#064E3B] dark:text-[#D4AF37] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#9F1239] dark:text-[#D4A72C] hover:underline cursor-pointer"
                     >
                       View Calendar
                     </button>
                   </div>
                   {upcomingCalendarDates.length === 0 ? (
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6] py-6 text-center">
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8] py-6 text-center">
                       No upcoming calendar dates scheduled.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
+                    <div className="divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
                       {upcomingCalendarDates.map((evt) => (
                         <button
                           key={evt.id}
@@ -922,10 +922,10 @@ export function StudentPanel({
                           onClick={() => setActiveTab('calendar')}
                           className="w-full py-3 first:pt-1 last:pb-1 text-left hover:opacity-85 transition-opacity cursor-pointer block"
                         >
-                          <div className="text-[11px] font-semibold text-[#064E3B] dark:text-[#D4AF37] tabular-nums">
+                          <div className="text-[11px] font-semibold text-[#9F1239] dark:text-[#D4A72C] tabular-nums">
                             {evt.startDate} · {evt.category || 'Union'}
                           </div>
-                          <div className="text-sm font-bold text-[#17221F] dark:text-white mt-0.5 truncate">
+                          <div className="text-sm font-bold text-[#1E293B] dark:text-white mt-0.5 truncate">
                             {evt.title}
                           </div>
                         </button>
@@ -934,26 +934,26 @@ export function StudentPanel({
                   )}
                 </div>
 
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#E5EAE6] dark:border-[#1B3B31] pb-3">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-3">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E293B] dark:text-white flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                       <span>Latest Notices</span>
                     </h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('notices')}
-                      className="text-xs font-bold text-[#064E3B] dark:text-[#D4AF37] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#9F1239] dark:text-[#D4A72C] hover:underline cursor-pointer"
                     >
                       View All
                     </button>
                   </div>
                   {publishedNotices.length === 0 ? (
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6] py-6 text-center">
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8] py-6 text-center">
                       No notices available at the moment.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
+                    <div className="divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
                       {publishedNotices.slice(0, 4).map((n) => (
                         <button
                           key={n.id}
@@ -961,10 +961,10 @@ export function StudentPanel({
                           onClick={() => setActiveTab('notices')}
                           className="w-full py-3 first:pt-1 last:pb-1 text-left hover:opacity-85 transition-opacity cursor-pointer block"
                         >
-                          <div className="text-[11px] font-semibold text-[#064E3B] dark:text-[#D4AF37] tabular-nums">
+                          <div className="text-[11px] font-semibold text-[#9F1239] dark:text-[#D4A72C] tabular-nums">
                             {n.referenceCode} · {n.effectiveDate}
                           </div>
-                          <div className="text-sm font-bold text-[#17221F] dark:text-white mt-0.5 truncate">
+                          <div className="text-sm font-bold text-[#1E293B] dark:text-white mt-0.5 truncate">
                             {n.title}
                           </div>
                         </button>
@@ -973,26 +973,26 @@ export function StudentPanel({
                   )}
                 </div>
 
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#E5EAE6] dark:border-[#1B3B31] pb-3">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white flex items-center gap-2">
-                      <Megaphone className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#EAD8C8] dark:border-[#4A1D2D] pb-3">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E293B] dark:text-white flex items-center gap-2">
+                      <Megaphone className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                       <span>Announcements</span>
                     </h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('announcements')}
-                      className="text-xs font-bold text-[#064E3B] dark:text-[#D4AF37] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#9F1239] dark:text-[#D4A72C] hover:underline cursor-pointer"
                     >
                       View All
                     </button>
                   </div>
                   {publishedAnnouncements.length === 0 ? (
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6] py-6 text-center">
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8] py-6 text-center">
                       No announcements published yet.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
+                    <div className="divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
                       {publishedAnnouncements.slice(0, 4).map((ann) => (
                         <button
                           key={ann.id}
@@ -1000,10 +1000,10 @@ export function StudentPanel({
                           onClick={() => setActiveTab('announcements')}
                           className="w-full py-3 first:pt-1 last:pb-1 text-left hover:opacity-85 transition-opacity cursor-pointer block"
                         >
-                          <div className="text-[11px] font-semibold text-[#064E3B] dark:text-[#D4AF37] tabular-nums">
+                          <div className="text-[11px] font-semibold text-[#9F1239] dark:text-[#D4A72C] tabular-nums">
                             {ann.category} · {formatIndiaDate(ann.createdAt)}
                           </div>
-                          <div className="text-sm font-bold text-[#17221F] dark:text-white mt-0.5 truncate">
+                          <div className="text-sm font-bold text-[#1E293B] dark:text-white mt-0.5 truncate">
                             {ann.title}
                           </div>
                         </button>
@@ -1019,13 +1019,13 @@ export function StudentPanel({
           {activeTab === 'notices' && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">Notices</h1>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">Notices</h1>
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Official circulars and union notifications
                 </p>
               </div>
               {publishedNotices.length === 0 ? (
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-10 text-center text-sm text-[#718078]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center text-sm text-[#64748B]">
                   No notices available at the moment.
                 </div>
               ) : (
@@ -1033,16 +1033,16 @@ export function StudentPanel({
                   {publishedNotices.map((notice) => (
                     <div
                       key={notice.id}
-                      className="hover-lift p-6 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/40 dark:hover:border-[#D4AF37]/50 rounded-xl space-y-2 transition-colors"
+                      className="hover-lift p-6 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/40 dark:hover:border-[#D4A72C]/50 rounded-xl space-y-2 transition-colors"
                     >
-                      <div className="flex items-center justify-between text-xs font-semibold text-[#064E3B] dark:text-[#D4AF37]">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C]">
                         <span>{notice.referenceCode}</span>
                         <span>Effective: {notice.effectiveDate}</span>
                       </div>
-                      <h2 className="text-base font-bold text-[#17221F] dark:text-white">
+                      <h2 className="text-base font-bold text-[#1E293B] dark:text-white">
                         {notice.title}
                       </h2>
-                      <p className="text-sm text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+                      <p className="text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
                         {notice.content}
                       </p>
                     </div>
@@ -1056,13 +1056,13 @@ export function StudentPanel({
           {activeTab === 'announcements' && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">Announcements</h1>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">Announcements</h1>
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Official updates from the Al-Nibras Executive Council
                 </p>
               </div>
               {publishedAnnouncements.length === 0 ? (
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-10 text-center text-sm text-[#718078]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center text-sm text-[#64748B]">
                   No notices available at the moment.
                 </div>
               ) : (
@@ -1070,19 +1070,19 @@ export function StudentPanel({
                   {publishedAnnouncements.map((ann) => (
                     <article
                       key={ann.id}
-                      className="hover-lift p-6 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#064E3B]/40 dark:hover:border-[#D4AF37]/50 rounded-xl space-y-2 transition-colors"
+                      className="hover-lift p-6 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#9F1239]/40 dark:hover:border-[#D4A72C]/50 rounded-xl space-y-2 transition-colors"
                     >
-                      <div className="flex items-center gap-2 text-xs text-[#718078] dark:text-[#9AB0A6]">
-                        <span className="font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                      <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="font-bold text-[#9F1239] dark:text-[#D4A72C]">
                           {ann.category}
                         </span>
                         <span>·</span>
                         <span>{formatIndiaDate(ann.createdAt)}</span>
                       </div>
-                      <h2 className="text-base font-bold text-[#17221F] dark:text-white">
+                      <h2 className="text-base font-bold text-[#1E293B] dark:text-white">
                         {ann.title}
                       </h2>
-                      <p className="text-sm text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+                      <p className="text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
                         {ann.content}
                       </p>
                     </article>
@@ -1108,10 +1108,10 @@ export function StudentPanel({
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
+                  <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">
                     Photo Gallery
                   </h1>
-                  <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Click any photograph to open the full-screen Lightbox viewer with Next and Previous controls.
                   </p>
                 </div>
@@ -1122,8 +1122,8 @@ export function StudentPanel({
                     onClick={() => setGalleryTabFilter('user')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer ${
                       galleryTabFilter === 'user'
-                        ? 'bg-[#064E3B] text-white'
-                        : 'bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31]'
+                        ? 'bg-[#9F1239] text-white'
+                        : 'bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D]'
                     }`}
                   >
                     User Panel Photos
@@ -1133,8 +1133,8 @@ export function StudentPanel({
                     onClick={() => setGalleryTabFilter('all')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer ${
                       galleryTabFilter === 'all'
-                        ? 'bg-[#064E3B] text-white'
-                        : 'bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31]'
+                        ? 'bg-[#9F1239] text-white'
+                        : 'bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D]'
                     }`}
                   >
                     All Union Photos ({allPublishedGallery.length})
@@ -1143,9 +1143,9 @@ export function StudentPanel({
               </div>
 
               {userPanelGallery.length === 0 ? (
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-12 text-center">
-                  <ImageIcon className="w-8 h-8 text-[#718078] mx-auto mb-2 opacity-60" />
-                  <p className="text-sm font-bold text-[#17221F] dark:text-white">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-12 text-center">
+                  <ImageIcon className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-60" />
+                  <p className="text-sm font-bold text-[#1E293B] dark:text-white">
                     No photos uploaded yet.
                   </p>
                 </div>
@@ -1158,9 +1158,9 @@ export function StudentPanel({
                         spotlight
                         shine
                         onClick={() => setLightboxIndex(idx)}
-                        className="group bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden cursor-pointer hover:border-[#064E3B] dark:hover:border-[#D4AF37] transition-colors h-full"
+                        className="group bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl overflow-hidden cursor-pointer hover:border-[#9F1239] dark:hover:border-[#D4A72C] transition-colors h-full"
                       >
-                        <div className="aspect-4/3 bg-[#071713] overflow-hidden relative">
+                        <div className="aspect-4/3 bg-[#14090E] overflow-hidden relative">
                           <SafeImage
                             src={item.imageUrl}
                             alt={item.title}
@@ -1172,10 +1172,10 @@ export function StudentPanel({
                           </span>
                         </div>
                         <div className="p-4 space-y-1">
-                          <h2 className="text-sm font-bold text-[#17221F] dark:text-white">
+                          <h2 className="text-sm font-bold text-[#1E293B] dark:text-white">
                             {item.title}
                           </h2>
-                          <p className="text-xs text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
                             {item.caption}
                           </p>
                         </div>
@@ -1199,10 +1199,10 @@ export function StudentPanel({
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
+                  <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">
                     Committee Members
                   </h1>
-                  <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Core Committee office bearers and Sub Committee wings of Al-Nibras Class Union
                   </p>
                 </div>
@@ -1214,8 +1214,8 @@ export function StudentPanel({
                       onClick={() => setCommitteeTypeFilter(tab)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                         committeeTypeFilter === tab
-                          ? 'bg-[#064E3B] text-white'
-                          : 'bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] text-[#718078] dark:text-[#9AB0A6]'
+                          ? 'bg-[#9F1239] text-white'
+                          : 'bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] text-[#64748B] dark:text-[#94A3B8]'
                       }`}
                     >
                       {tab === 'all' ? 'All Members' : tab === 'core' ? 'Core Committee' : 'Sub Committee'}
@@ -1229,7 +1229,7 @@ export function StudentPanel({
                   ? true
                   : (m.committeeType === 'sub' ? 'sub' : 'core') === committeeTypeFilter
               ).length === 0 ? (
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-10 text-center text-sm text-[#718078]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center text-sm text-[#64748B]">
                   No committee members found for the selected view.
                 </div>
               ) : (
@@ -1247,37 +1247,37 @@ export function StudentPanel({
                           <InteractiveCard
                             spotlight
                             shine
-                            className="group bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] hover:border-[#D4AF37]/60 rounded-xl p-5 flex items-start gap-4 h-full transition-colors"
+                            className="group bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#D4A72C]/60 rounded-xl p-5 flex items-start gap-4 h-full transition-colors"
                           >
                             <div className="flex items-start gap-4">
                               <SafeImage
                                 src={member.avatarUrl || '/images/avatar_admin_portrait.jpg'}
                                 alt={member.fullName}
-                                className="w-14 h-14 rounded-full object-cover border-2 border-[#D4AF37] shrink-0 transition-transform duration-300 group-hover:scale-105"
+                                className="w-14 h-14 rounded-full object-cover border-2 border-[#D4A72C] shrink-0 transition-transform duration-300 group-hover:scale-105"
                               />
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <span
                                     className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
                                       isSub
-                                        ? 'bg-amber-500/15 text-amber-800 dark:text-[#D4AF37]'
-                                        : 'bg-[#064E3B]/10 dark:bg-[#D4AF37]/15 text-[#064E3B] dark:text-[#D4AF37]'
+                                        ? 'bg-amber-500/15 text-amber-800 dark:text-[#D4A72C]'
+                                        : 'bg-[#9F1239]/10 dark:bg-[#D4A72C]/15 text-[#9F1239] dark:text-[#D4A72C]'
                                     }`}
                                   >
                                     {isSub ? 'Sub Committee' : 'Core Committee'}
                                   </span>
                                 </div>
-                                <h3 className="text-sm font-bold text-[#17221F] dark:text-white mt-1">
+                                <h3 className="text-sm font-bold text-[#1E293B] dark:text-white mt-1">
                                   {member.fullName}
                                 </h3>
-                                <p className="text-xs font-semibold text-[#064E3B] dark:text-[#D4AF37]">
+                                <p className="text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C]">
                                   {isSub
                                     ? `${member.wingName || member.department || 'Sub Wing'} · ${
                                         member.subRole || member.position || member.designation
                                       }`
                                     : member.designation || member.position}
                                 </p>
-                                <p className="text-xs text-[#718078] dark:text-[#9AB0A6] mt-0.5">
+                                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                                   {isSub
                                     ? `Wing Lead (${member.subRole || member.position || 'Convener'})`
                                     : member.department}
@@ -1328,10 +1328,10 @@ export function StudentPanel({
             <div data-testid="student-union-financial-summary" className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-serif-display font-bold text-[#17221F] dark:text-white">
+                  <h1 className="text-2xl font-serif-display font-bold text-[#1E293B] dark:text-white">
                     Union Financial Summary
                   </h1>
-                  <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Live transparent accounts, treasury breakdown, and complete union financial audit history
                   </p>
                 </div>
@@ -1343,8 +1343,8 @@ export function StudentPanel({
 
               <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <StaggerItem>
-                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
-                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
+                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 h-full">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8] mb-1">
                       <span>Total Union Income</span>
                       <TrendingUp className="w-4 h-4 text-emerald-600" />
                     </div>
@@ -1355,8 +1355,8 @@ export function StudentPanel({
                 </StaggerItem>
 
                 <StaggerItem>
-                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
-                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
+                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 h-full">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8] mb-1">
                       <span>Total Union Expenses</span>
                       <TrendingDown className="w-4 h-4 text-rose-600" />
                     </div>
@@ -1367,10 +1367,10 @@ export function StudentPanel({
                 </StaggerItem>
 
                 <StaggerItem>
-                  <InteractiveCard spotlight shine className="bg-[#064E3B] text-white border border-[#D4AF37]/40 rounded-xl p-5 h-full">
-                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#D4AF37] mb-1">
+                  <InteractiveCard spotlight shine className="bg-[#9F1239] text-white border border-[#D4A72C]/40 rounded-xl p-5 h-full">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#D4A72C] mb-1">
                       <span>Current Union Balance</span>
-                      <Wallet className="w-4 h-4 text-[#D4AF37]" />
+                      <Wallet className="w-4 h-4 text-[#D4A72C]" />
                     </div>
                     <div className="text-2xl font-extrabold text-white tabular-nums">
                       <AnimatedCounter value={currentUnionBalance} formatter={formatINR} />
@@ -1379,20 +1379,20 @@ export function StudentPanel({
                 </StaggerItem>
 
                 <StaggerItem>
-                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
-                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
+                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 h-full">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8] mb-1">
                       <span>Student Contributions</span>
-                      <Coins className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
+                      <Coins className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
                     </div>
-                    <div className="text-2xl font-extrabold text-[#17221F] dark:text-white tabular-nums">
+                    <div className="text-2xl font-extrabold text-[#1E293B] dark:text-white tabular-nums">
                       <AnimatedCounter value={totalStudentContributions} formatter={formatINR} />
                     </div>
                   </InteractiveCard>
                 </StaggerItem>
 
                 <StaggerItem>
-                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 h-full">
-                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6] mb-1">
+                  <InteractiveCard spotlight shine className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 h-full">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8] mb-1">
                       <span>Outstanding Dues</span>
                       <AlertCircle className="w-4 h-4 text-amber-600" />
                     </div>
@@ -1405,12 +1405,12 @@ export function StudentPanel({
 
               {/* Category Breakdown */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-3">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-3">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E293B] dark:text-white">
                     Income Breakdown by Category
                   </h2>
                   {Object.keys(unionSummary.incomeByCategory || {}).length === 0 ? (
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">No categorized income recorded yet.</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">No categorized income recorded yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {Object.entries(unionSummary.incomeByCategory || {}).map(([cat, amt]) => {
@@ -1418,12 +1418,12 @@ export function StudentPanel({
                         return (
                           <div key={cat} className="space-y-1">
                             <div className="flex justify-between text-xs">
-                              <span className="font-semibold text-[#17221F] dark:text-white">{cat}</span>
+                              <span className="font-semibold text-[#1E293B] dark:text-white">{cat}</span>
                               <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                 {formatINR(amt)} ({pct}%)
                               </span>
                             </div>
-                            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#071713] overflow-hidden">
+                            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#14090E] overflow-hidden">
                               <div
                                 className="h-full rounded-full bg-emerald-600 transition-all duration-500"
                                 style={{ width: `${pct}%` }}
@@ -1436,12 +1436,12 @@ export function StudentPanel({
                   )}
                 </div>
 
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-3">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#17221F] dark:text-white">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-3">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E293B] dark:text-white">
                     Expense Breakdown by Category
                   </h2>
                   {Object.keys(unionSummary.expenseByCategory || {}).length === 0 ? (
-                    <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">No categorized expenses recorded yet.</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">No categorized expenses recorded yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {Object.entries(unionSummary.expenseByCategory || {}).map(([cat, amt]) => {
@@ -1449,12 +1449,12 @@ export function StudentPanel({
                         return (
                           <div key={cat} className="space-y-1">
                             <div className="flex justify-between text-xs">
-                              <span className="font-semibold text-[#17221F] dark:text-white">{cat}</span>
+                              <span className="font-semibold text-[#1E293B] dark:text-white">{cat}</span>
                               <span className="font-mono font-bold text-rose-700 dark:text-rose-400 tabular-nums">
                                 {formatINR(amt)} ({pct}%)
                               </span>
                             </div>
-                            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#071713] overflow-hidden">
+                            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#14090E] overflow-hidden">
                               <div
                                 className="h-full rounded-full bg-rose-500 transition-all duration-500"
                                 style={{ width: `${pct}%` }}
@@ -1469,29 +1469,29 @@ export function StudentPanel({
               </div>
 
               {/* Complete Financial Transaction History */}
-              <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden">
-                <div className="px-6 py-4 border-b border-[#E5EAE6] dark:border-[#1B3B31] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#EAD8C8] dark:border-[#4A1D2D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-bold text-[#17221F] dark:text-white">
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-white">
                       Complete Financial Transaction History ({filteredUnionTransactions.length})
                     </h2>
-                    <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                       All published union income &amp; expenditure entries
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[#718078] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={txSearch}
                         onChange={(e) => setTxSearch(e.target.value)}
                         placeholder="Search ledger..."
                         aria-label="Search union financial transactions"
-                        className="pl-8 pr-3 py-1.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-xs text-[#17221F] dark:text-white focus:outline-none focus:border-[#064E3B] dark:focus:border-[#D4AF37]"
+                        className="pl-8 pr-3 py-1.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-xs text-[#1E293B] dark:text-white focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C]"
                       />
                     </div>
-                    <div className="inline-flex rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] p-0.5 bg-[#F8FAF7] dark:bg-[#071713]">
+                    <div className="inline-flex rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] p-0.5 bg-[#FFF7ED] dark:bg-[#14090E]">
                       {(['all', 'INCOME', 'EXPENSE'] as const).map((tp) => (
                         <button
                           key={tp}
@@ -1499,8 +1499,8 @@ export function StudentPanel({
                           onClick={() => setTxTypeFilter(tp)}
                           className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                             txTypeFilter === tp
-                              ? 'bg-[#064E3B] text-white'
-                              : 'text-[#718078] dark:text-[#9AB0A6] hover:text-[#17221F] dark:hover:text-white'
+                              ? 'bg-[#9F1239] text-white'
+                              : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white'
                           }`}
                         >
                           {tp === 'all' ? 'All' : tp}
@@ -1511,14 +1511,14 @@ export function StudentPanel({
                 </div>
 
                 {filteredUnionTransactions.length === 0 ? (
-                  <div className="p-10 text-center text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <div className="p-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No financial transactions match your current filter.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F8FAF7] dark:bg-[#071713] border-b border-[#E5EAE6] dark:border-[#1B3B31] text-[#718078] dark:text-[#9AB0A6] uppercase">
+                        <tr className="bg-[#FFF7ED] dark:bg-[#14090E] border-b border-[#EAD8C8] dark:border-[#4A1D2D] text-[#64748B] dark:text-[#94A3B8] uppercase">
                           <th className="py-3 px-4 font-bold">Date</th>
                           <th className="py-3 px-4 font-bold">Transaction Type</th>
                           <th className="py-3 px-4 font-bold">Category</th>
@@ -1527,9 +1527,9 @@ export function StudentPanel({
                           <th className="py-3 px-4 font-bold">Recorded By</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31]">
+                      <tbody className="divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
                         {filteredUnionTransactions.map((tx) => (
-                          <tr key={tx.id} className="hover:bg-[#F8FAF7]/70 dark:hover:bg-white/5 transition-colors">
+                          <tr key={tx.id} className="hover:bg-[#FFF7ED]/70 dark:hover:bg-white/5 transition-colors">
                             <td className="py-3 px-4 font-mono tabular-nums whitespace-nowrap">{tx.date}</td>
                             <td className="py-3 px-4">
                               <span
@@ -1544,10 +1544,10 @@ export function StudentPanel({
                             </td>
                             <td className="py-3 px-4 font-semibold">{tx.category}</td>
                             <td className="py-3 px-4">
-                              <div className="font-semibold text-[#17221F] dark:text-white">
+                              <div className="font-semibold text-[#1E293B] dark:text-white">
                                 {tx.title}
                               </div>
-                              <div className="text-[#718078] dark:text-[#9AB0A6]">
+                              <div className="text-[#64748B] dark:text-[#94A3B8]">
                                 {tx.description}
                               </div>
                             </td>
@@ -1573,42 +1573,42 @@ export function StudentPanel({
               {/* Union Financial Audit History */}
               <div
                 data-testid="student-union-audit-history"
-                className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl overflow-hidden"
+                className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl overflow-hidden"
               >
-                <div className="px-6 py-4 border-b border-[#E5EAE6] dark:border-[#1B3B31] flex items-center justify-between gap-3">
+                <div className="px-6 py-4 border-b border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <History className="w-4 h-4 text-[#064E3B] dark:text-[#D4AF37]" />
-                    <h2 className="text-base font-bold text-[#17221F] dark:text-white">
+                    <History className="w-4 h-4 text-[#9F1239] dark:text-[#D4A72C]" />
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-white">
                       Union Financial Audit History ({(state.financialAuditLogs || []).length})
                     </h2>
                   </div>
                 </div>
                 {(state.financialAuditLogs || []).length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <div className="p-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No financial audit events recorded yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E5EAE6] dark:divide-[#1B3B31] max-h-96 overflow-y-auto">
+                  <div className="divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D] max-h-96 overflow-y-auto">
                     {(state.financialAuditLogs || []).map((log) => (
                       <div
                         key={log.id}
-                        className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-[#F8FAF7]/60 dark:hover:bg-white/5 transition-colors"
+                        className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-[#FFF7ED]/60 dark:hover:bg-white/5 transition-colors"
                       >
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                            <span className="font-mono font-bold text-[#9F1239] dark:text-[#D4A72C]">
                               [{log.action}]
                             </span>
-                            <span className="text-[#17221F] dark:text-white font-medium">
+                            <span className="text-[#1E293B] dark:text-white font-medium">
                               {log.details}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#718078] dark:text-[#9AB0A6] font-mono tabular-nums">
+                          <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono tabular-nums">
                             {log.actorName} · {formatIndiaDateTime(log.createdAt)}
                           </div>
                         </div>
                         {typeof log.amount === 'number' && log.amount > 0 && (
-                          <span className="font-mono font-bold text-[#17221F] dark:text-[#D4AF37] tabular-nums shrink-0">
+                          <span className="font-mono font-bold text-[#1E293B] dark:text-[#D4A72C] tabular-nums shrink-0">
                             {formatINR(log.amount)}
                           </span>
                         )}
@@ -1624,24 +1624,24 @@ export function StudentPanel({
           {activeTab === 'fines' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5">
-                  <span className="text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5">
+                  <span className="text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                     Total Assigned (Fines &amp; Dues)
                   </span>
-                  <div className="text-2xl font-extrabold text-[#17221F] dark:text-white tabular-nums mt-1">
+                  <div className="text-2xl font-extrabold text-[#1E293B] dark:text-white tabular-nums mt-1">
                     {formatINR(myTotalAssignedFine)}
                   </div>
                 </div>
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5">
-                  <span className="text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5">
+                  <span className="text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                     Paid So Far
                   </span>
                   <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
                     {formatINR(myTotalPaidFine)}
                   </div>
                 </div>
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5">
-                  <span className="text-xs font-bold uppercase text-[#718078] dark:text-[#9AB0A6]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5">
+                  <span className="text-xs font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                     Remaining Balance
                   </span>
                   <div className="text-2xl font-extrabold text-rose-700 dark:text-rose-400 tabular-nums mt-1">
@@ -1658,7 +1658,7 @@ export function StudentPanel({
 
               {hasPersonalDuesOrReceipts && (
                 <div className="pt-2 space-y-3">
-                  <h2 className="text-lg font-serif-display font-bold text-[#0B192C] dark:text-white">
+                  <h2 className="text-lg font-serif-display font-bold text-[#581C2D] dark:text-white">
                     Union Dues, Installments &amp; Official Receipts
                   </h2>
                   <StudentFinancialStatementView student={currentUser} state={state} />
@@ -1670,11 +1670,11 @@ export function StudentPanel({
           {/* 14. FEEDBACK */}
           {activeTab === 'feedback' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-5 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-6 space-y-4 self-start">
-                <h2 className="text-lg font-bold text-[#17221F] dark:text-white">
+              <div className="lg:col-span-5 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 space-y-4 self-start">
+                <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
                   Submit Feedback
                 </h2>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Share suggestions or academic feedback with the Al-Nibras Union Administration.
                 </p>
 
@@ -1698,7 +1698,7 @@ export function StudentPanel({
                         void onMutate({ action: 'ADD_CUSTOM_TYPE', module: 'feedback', name });
                       }}
                       customPlaceholder="Type custom feedback category..."
-                      selectClassName="focus-glow w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm"
+                      selectClassName="focus-glow w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm"
                     />
                   </div>
 
@@ -1712,8 +1712,8 @@ export function StudentPanel({
                           onClick={() => setFbRating(num)}
                           className={`press-scale hover-scale p-2 rounded-lg border cursor-pointer transition-colors ${
                             fbRating >= num
-                              ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37]'
-                              : 'border-[#E5EAE6] dark:border-[#1B3B31] text-[#718078]'
+                              ? 'bg-[#D4A72C]/20 border-[#D4A72C] text-[#D4A72C]'
+                              : 'border-[#EAD8C8] dark:border-[#4A1D2D] text-[#64748B]'
                           }`}
                         >
                           <Star className="w-4 h-4 fill-current" />
@@ -1729,7 +1729,7 @@ export function StudentPanel({
                       value={fbSubject}
                       onChange={(e) => setFbSubject(e.target.value)}
                       placeholder="Brief summary"
-                      className="focus-glow w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm"
+                      className="focus-glow w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm"
                       required
                     />
                   </div>
@@ -1741,7 +1741,7 @@ export function StudentPanel({
                       value={fbMessage}
                       onChange={(e) => setFbMessage(e.target.value)}
                       placeholder="Write your feedback or suggestion..."
-                      className="focus-glow w-full px-3.5 py-2.5 rounded-lg border border-[#E5EAE6] dark:border-[#1B3B31] bg-[#F8FAF7] dark:bg-[#071713] text-sm"
+                      className="focus-glow w-full px-3.5 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-sm"
                       required
                     />
                   </div>
@@ -1750,43 +1750,43 @@ export function StudentPanel({
                     type="submit"
                     loading={submittingFb}
                     disabled={submittingFb}
-                    className="w-full py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="w-full py-2.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold uppercase tracking-wider cursor-pointer inline-flex items-center justify-center gap-2"
                   >
-                    {!submittingFb && <Send className="w-3.5 h-3.5 text-[#D4AF37]" />}
+                    {!submittingFb && <Send className="w-3.5 h-3.5 text-[#D4A72C]" />}
                     <span>{submittingFb ? 'Submitting...' : 'Submit Feedback'}</span>
                   </RippleButton>
                 </form>
               </div>
 
               <div className="lg:col-span-7 space-y-4">
-                <h2 className="text-lg font-bold text-[#17221F] dark:text-white">
+                <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
                   My Submitted Feedback ({myFeedbackList.length})
                 </h2>
                 {myFeedbackList.length === 0 ? (
-                  <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-10 text-center text-xs text-[#718078]">
+                  <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center text-xs text-[#64748B]">
                     You have not submitted any feedback yet.
                   </div>
                 ) : (
                   myFeedbackList.map((fb) => (
                     <div
                       key={fb.id}
-                      className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-5 space-y-2"
+                      className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-2"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                        <span className="text-xs font-bold text-[#9F1239] dark:text-[#D4A72C]">
                           {fb.category} · {fb.rating}/5 Stars
                         </span>
                         <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                           {fb.status}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-[#17221F] dark:text-white">
+                      <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
                         {fb.subject}
                       </h3>
-                      <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">{fb.message}</p>
+                      <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{fb.message}</p>
                       {fb.adminResponse && (
-                        <div className="mt-2 p-3 rounded-lg bg-[#F8FAF7] dark:bg-[#071713] border border-[#D4AF37]/40 text-xs">
-                          <span className="font-bold text-[#064E3B] dark:text-[#D4AF37]">
+                        <div className="mt-2 p-3 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#D4A72C]/40 text-xs">
+                          <span className="font-bold text-[#9F1239] dark:text-[#D4A72C]">
                             Admin Response:{' '}
                           </span>
                           <span>{fb.adminResponse}</span>
@@ -1804,10 +1804,10 @@ export function StudentPanel({
             <div className="space-y-6 max-w-3xl">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
+                  <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">
                     Notifications
                   </h1>
-                  <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Official Union alerts, result updates, and fine notices
                   </p>
                 </div>
@@ -1815,16 +1815,16 @@ export function StudentPanel({
                   <RippleButton
                     type="button"
                     onClick={() => void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' })}
-                    className="px-3.5 py-2 bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <CheckCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <CheckCheck className="w-3.5 h-3.5 text-[#D4A72C]" />
                     <span>Mark All Read</span>
                   </RippleButton>
                 )}
               </div>
 
               {state.notifications.length === 0 ? (
-                <div className="bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl p-10 text-center text-xs text-[#718078]">
+                <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center text-xs text-[#64748B]">
                   No notifications available.
                 </div>
               ) : (
@@ -1836,22 +1836,22 @@ export function StudentPanel({
                         key={n.id}
                         className={`hover-lift p-5 rounded-xl border flex items-start justify-between gap-4 transition-colors ${
                           isUnread
-                            ? 'bg-white dark:bg-[#0D231D] border-[#D4AF37]'
-                            : 'bg-white/70 dark:bg-[#0D231D]/70 border-[#E5EAE6] dark:border-[#1B3B31]'
+                            ? 'bg-white dark:bg-[#1E293B] border-[#D4A72C]'
+                            : 'bg-white/70 dark:bg-[#1E293B]/70 border-[#EAD8C8] dark:border-[#4A1D2D]'
                         }`}
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#17221F] dark:text-white">
+                            <span className="text-sm font-bold text-[#1E293B] dark:text-white">
                               {n.title}
                             </span>
                             {isUnread && (
-                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#D4AF37]/25 text-[#064E3B] dark:text-[#D4AF37] rounded-full">
+                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#D4A72C]/25 text-[#9F1239] dark:text-[#D4A72C] rounded-full">
                                 New
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#718078] dark:text-[#9AB0A6] leading-relaxed">
+                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
                             {n.message}
                           </p>
                         </div>
@@ -1864,7 +1864,7 @@ export function StudentPanel({
                                 notificationId: n.id,
                               })
                             }
-                            className="text-xs font-bold text-[#064E3B] dark:text-[#D4AF37] hover:underline shrink-0 cursor-pointer"
+                            className="text-xs font-bold text-[#9F1239] dark:text-[#D4A72C] hover:underline shrink-0 cursor-pointer"
                           >
                             Mark read
                           </button>
@@ -1911,23 +1911,23 @@ export function StudentPanel({
             <div className="space-y-6 max-w-3xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
+                  <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">
                     My Profile
                   </h1>
-                  <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Official Student Union Identity & Residential Record
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#064E3B] text-white text-xs font-semibold">
-                  <ShieldCheck className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#9F1239] text-white text-xs font-semibold">
+                  <ShieldCheck className="w-4 h-4 text-[#D4A72C] shrink-0" />
                   <span>Verified Union Member</span>
                 </div>
               </div>
 
-              <div className="p-6 lg:p-8 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl space-y-6 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[#E5EAE6] dark:border-[#1B3B31]">
+              <div className="p-6 lg:p-8 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl space-y-6 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[#EAD8C8] dark:border-[#4A1D2D]">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#D4AF37] shrink-0 group">
+                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#D4A72C] shrink-0 group">
                       <SafeImage
                         src={selectedAvatarUrl || currentUser.avatarUrl}
                         alt={currentUser.fullName}
@@ -1937,7 +1937,7 @@ export function StudentPanel({
                         title="Upload custom avatar photo"
                         className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white cursor-pointer"
                       >
-                        <Camera className="w-5 h-5 text-[#D4AF37]" />
+                        <Camera className="w-5 h-5 text-[#D4A72C]" />
                         <input
                           type="file"
                           accept="image/*"
@@ -1952,17 +1952,17 @@ export function StudentPanel({
                       <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase">
                         Active Student Member
                       </div>
-                      <h2 className="text-xl font-bold text-[#17221F] dark:text-white">
+                      <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
                         {currentUser.fullName}
                       </h2>
-                      <p className="text-xs font-mono text-[#718078] dark:text-[#9AB0A6]">
+                      <p className="text-xs font-mono text-[#64748B] dark:text-[#94A3B8]">
                         @{currentUser.username} · ID: {currentUser.studentId} · Roll #{currentUser.rollNumber}
                       </p>
                     </div>
                   </div>
 
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0 self-start sm:self-center">
-                    <Upload className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0 self-start sm:self-center">
+                    <Upload className="w-3.5 h-3.5 text-[#D4A72C]" />
                     <span>{uploadingAvatar ? 'Uploading...' : 'Upload Photo'}</span>
                     <input
                       type="file"
@@ -1977,47 +1977,47 @@ export function StudentPanel({
 
                 {/* Personal & Academic Details */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#D4AF37] mb-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C] mb-3">
                     Personal & Academic Details
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">Full Name</p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Full Name</p>
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {currentUser.fullName}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">Student ID</p>
-                      <p className="text-xs font-mono font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Student ID</p>
+                      <p className="text-xs font-mono font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {currentUser.studentId}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">Roll Number</p>
-                      <p className="text-xs font-mono font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Roll Number</p>
+                      <p className="text-xs font-mono font-bold text-[#1E293B] dark:text-white mt-0.5">
                         #{currentUser.rollNumber}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">Class / Batch</p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Class / Batch</p>
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {currentUser.classInfo || '11th Batch of DHBC'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6] flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-[#064E3B] dark:text-[#D4AF37]" /> Phone Number
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-[#9F1239] dark:text-[#D4A72C]" /> Phone Number
                       </p>
-                      <p className="text-xs font-mono font-bold text-[#17221F] dark:text-white mt-0.5">
+                      <p className="text-xs font-mono font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {currentUser.contactPhone || 'Not provided'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6] flex items-center gap-1">
-                        <Mail className="w-3 h-3 text-[#064E3B] dark:text-[#D4AF37]" /> Email Address
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] flex items-center gap-1">
+                        <Mail className="w-3 h-3 text-[#9F1239] dark:text-[#D4A72C]" /> Email Address
                       </p>
-                      <p className="text-xs font-mono font-bold text-[#17221F] dark:text-white mt-0.5">
+                      <p className="text-xs font-mono font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {currentUser.contactEmail || 'Not provided'}
                       </p>
                     </div>
@@ -2025,54 +2025,54 @@ export function StudentPanel({
                 </div>
 
                 {/* Residential Address Section (Part 7: Only the 7 required address fields) */}
-                <div className="pt-4 border-t border-[#E5EAE6] dark:border-[#1B3B31]">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#064E3B] dark:text-[#D4AF37] mb-3 flex items-center gap-1.5">
+                <div className="pt-4 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C] mb-3 flex items-center gap-1.5">
                     <Home className="w-3.5 h-3.5" /> Residential Address
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         Village / Area / Town
                       </p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.villageArea || '—'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">Post Office</p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Post Office</p>
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.postOffice || '—'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         Police Station / Taluk
                       </p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.policeStation || '—'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">District</p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">District</p>
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.district || '—'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">State</p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">State</p>
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.state || '—'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">PIN Code</p>
-                      <p className="text-xs font-mono font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">PIN Code</p>
+                      <p className="text-xs font-mono font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.pinCode || '—'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl">
-                      <p className="text-[11px] text-[#718078] dark:text-[#9AB0A6]">Country</p>
-                      <p className="text-xs font-bold text-[#17221F] dark:text-white mt-0.5">
+                    <div className="p-3.5 bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Country</p>
+                      <p className="text-xs font-bold text-[#1E293B] dark:text-white mt-0.5">
                         {addr.country || 'India'}
                       </p>
                     </div>
@@ -2086,17 +2086,17 @@ export function StudentPanel({
           {activeTab === 'changeUsername' && (
             <div className="max-w-md space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
+                <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">
                   Change Username
                 </h1>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Update your unique Al-Nibras portal sign-in username
                 </p>
               </div>
 
               <form
                 onSubmit={handleUsernameSave}
-                className="p-6 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl space-y-4"
+                className="p-6 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl space-y-4"
               >
                 <div>
                   <label className="block text-xs font-semibold mb-1">Current Username</label>
@@ -2104,7 +2104,7 @@ export function StudentPanel({
                     type="text"
                     disabled
                     value={currentUser.username}
-                    className="w-full px-3.5 py-2 text-sm bg-slate-100 dark:bg-white/5 border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg text-[#718078]"
+                    className="w-full px-3.5 py-2 text-sm bg-slate-100 dark:bg-white/5 border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg text-[#64748B]"
                   />
                 </div>
                 <div>
@@ -2114,7 +2114,7 @@ export function StudentPanel({
                     value={newUsernameInput}
                     onChange={(e) => setNewUsernameInput(e.target.value)}
                     placeholder="Enter new username"
-                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg"
+                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg"
                     required
                   />
                 </div>
@@ -2122,7 +2122,7 @@ export function StudentPanel({
                   type="submit"
                   loading={savingUsername}
                   disabled={savingUsername}
-                  className="px-5 py-2.5 bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold rounded-lg cursor-pointer"
+                  className="px-5 py-2.5 bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold rounded-lg cursor-pointer"
                 >
                   {savingUsername ? 'Updating...' : 'Save New Username'}
                 </RippleButton>
@@ -2134,17 +2134,17 @@ export function StudentPanel({
           {activeTab === 'changePassword' && (
             <div className="max-w-md space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-[#17221F] dark:text-white">
+                <h1 className="text-2xl font-bold text-[#1E293B] dark:text-white">
                   Change Password
                 </h1>
-                <p className="text-xs text-[#718078] dark:text-[#9AB0A6]">
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Update your account password securely
                 </p>
               </div>
 
               <form
                 onSubmit={handlePasswordSave}
-                className="p-6 bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-xl space-y-4"
+                className="p-6 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl space-y-4"
               >
                 <div>
                   <label
@@ -2158,7 +2158,7 @@ export function StudentPanel({
                     type="password"
                     value={currentPasswordInput}
                     onChange={(e) => setCurrentPasswordInput(e.target.value)}
-                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg"
+                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg"
                     required
                   />
                 </div>
@@ -2174,7 +2174,7 @@ export function StudentPanel({
                     type="password"
                     value={newPasswordInput}
                     onChange={(e) => setNewPasswordInput(e.target.value)}
-                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg"
+                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg"
                     required
                   />
                 </div>
@@ -2190,13 +2190,13 @@ export function StudentPanel({
                     type="password"
                     value={confirmPasswordInput}
                     onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-lg"
+                    className="focus-glow w-full px-3.5 py-2 text-sm bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg"
                     required
                   />
                 </div>
                 <RippleButton
                   type="submit"
-                  className="px-5 py-2.5 bg-[#064E3B] hover:bg-[#0B3D32] text-white text-xs font-bold rounded-lg cursor-pointer"
+                  className="px-5 py-2.5 bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold rounded-lg cursor-pointer"
                 >
                   Update Password
                 </RippleButton>
@@ -2229,11 +2229,11 @@ export function StudentPanel({
               exit={{ opacity: 0, scale: 0.96, y: 6 }}
               transition={{ duration: 0.2, ease: ALNIBRAS_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white dark:bg-[#0D231D] border border-[#E5EAE6] dark:border-[#1B3B31] rounded-2xl shadow-2xl overflow-hidden"
+              className="w-full max-w-md bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-2xl shadow-2xl overflow-hidden"
             >
-              <div className="bg-gradient-to-r from-[#064E3B] to-[#0B3D32] px-6 py-4 text-white flex items-center justify-between border-b border-[#D4AF37]/30">
+              <div className="bg-gradient-to-r from-[#9F1239] to-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#D4A72C]/30">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#D4AF37]/60 bg-white/10 shrink-0">
+                  <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#D4A72C]/60 bg-white/10 shrink-0">
                     <SafeImage
                       src={searchedMemberPreview.avatarUrl || '/images/avatar_admin_portrait.jpg'}
                       alt={searchedMemberPreview.title}
@@ -2244,7 +2244,7 @@ export function StudentPanel({
                     <h3 id="searched-member-title" className="text-base font-bold text-white">
                       {searchedMemberPreview.title}
                     </h3>
-                    <p className="text-xs text-[#D4AF37] font-semibold">
+                    <p className="text-xs text-[#D4A72C] font-semibold">
                       {searchedMemberPreview.category}
                     </p>
                   </div>
@@ -2259,30 +2259,30 @@ export function StudentPanel({
                 </button>
               </div>
               <div className="p-6 space-y-3 text-xs">
-                <div className="p-3 rounded-lg bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] space-y-1.5">
-                  <p className="text-[#718078] dark:text-[#9AB0A6] font-semibold uppercase tracking-wider text-[10px]">
+                <div className="p-3 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] space-y-1.5">
+                  <p className="text-[#64748B] dark:text-[#94A3B8] font-semibold uppercase tracking-wider text-[10px]">
                     Department / Batch
                   </p>
-                  <p className="text-sm font-bold text-[#17221F] dark:text-white">
+                  <p className="text-sm font-bold text-[#1E293B] dark:text-white">
                     {searchedMemberPreview.department || '11th Batch of DHBC'}
                   </p>
                 </div>
                 {searchedMemberPreview.designation && (
-                  <div className="p-3 rounded-lg bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] space-y-1.5">
-                    <p className="text-[#718078] dark:text-[#9AB0A6] font-semibold uppercase tracking-wider text-[10px]">
+                  <div className="p-3 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] space-y-1.5">
+                    <p className="text-[#64748B] dark:text-[#94A3B8] font-semibold uppercase tracking-wider text-[10px]">
                       Designation / Position
                     </p>
-                    <p className="text-sm font-semibold text-[#064E3B] dark:text-[#D4AF37]">
+                    <p className="text-sm font-semibold text-[#9F1239] dark:text-[#D4A72C]">
                       {searchedMemberPreview.designation}
                     </p>
                   </div>
                 )}
                 {searchedMemberPreview.classInfo && (
-                  <div className="p-3 rounded-lg bg-[#F8FAF7] dark:bg-[#071713] border border-[#E5EAE6] dark:border-[#1B3B31] space-y-1.5">
-                    <p className="text-[#718078] dark:text-[#9AB0A6] font-semibold uppercase tracking-wider text-[10px]">
+                  <div className="p-3 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] space-y-1.5">
+                    <p className="text-[#64748B] dark:text-[#94A3B8] font-semibold uppercase tracking-wider text-[10px]">
                       Class / Session
                     </p>
-                    <p className="text-xs font-medium text-[#17221F] dark:text-[#F0F5F2]">
+                    <p className="text-xs font-medium text-[#1E293B] dark:text-[#FFF7ED]">
                       {searchedMemberPreview.classInfo}
                     </p>
                   </div>

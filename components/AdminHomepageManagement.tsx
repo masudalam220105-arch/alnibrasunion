@@ -220,9 +220,9 @@ export function AdminHomepageManagement({
   return (
     <div className="space-y-6" data-testid="admin-homepage-management">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#0C1A2E] via-[#132642] to-[#0C1A2E] rounded-2xl p-6 text-white border border-[#C59B27]/30 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#581C2D] via-[#7A1833] to-[#9F1239] rounded-2xl p-6 text-white border border-[#D4A72C]/30 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#C59B27]/20 border border-[#C59B27]/40 text-[#E6C665] text-[11px] font-bold uppercase tracking-widest mb-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#D4A72C]/20 border border-[#D4A72C]/40 text-[#D4A72C] text-[11px] font-bold uppercase tracking-widest mb-1">
             <Globe className="w-3.5 h-3.5" /> Website CMS &amp; Section Builder
           </div>
           <h2 className="font-serif text-2xl font-bold text-white">
@@ -238,8 +238,8 @@ export function AdminHomepageManagement({
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* 1. Hero & Banner Settings */}
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
+          <div className="bg-white border border-[#EAD8C8] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#1E293B] border-b border-[#EAD8C8] pb-3">
               1. Hero Section, Headings &amp; CTA Buttons
             </h3>
 
@@ -252,7 +252,7 @@ export function AdminHomepageManagement({
                   type="text"
                   value={unionName}
                   onChange={(e) => setUnionName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
                 />
               </div>
               <div>
@@ -263,7 +263,7 @@ export function AdminHomepageManagement({
                   type="text"
                   value={unionSubtitle}
                   onChange={(e) => setUnionSubtitle(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
                 />
               </div>
             </div>
@@ -276,7 +276,7 @@ export function AdminHomepageManagement({
                 type="text"
                 value={heroHeading}
                 onChange={(e) => setHeroHeading(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm font-serif font-bold"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm font-serif font-bold"
               />
             </div>
 
@@ -288,7 +288,7 @@ export function AdminHomepageManagement({
                 rows={2}
                 value={heroSubheading}
                 onChange={(e) => setHeroSubheading(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
               />
             </div>
 
@@ -301,7 +301,7 @@ export function AdminHomepageManagement({
                   type="text"
                   value={primaryCtaText}
                   onChange={(e) => setPrimaryCtaText(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
                 />
               </div>
               <div>
@@ -312,12 +312,12 @@ export function AdminHomepageManagement({
                   type="text"
                   value={secondaryCtaText}
                   onChange={(e) => setSecondaryCtaText(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
                 />
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-[#FFF7ED] border border-[#EAD8C8] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-16 h-11 rounded-lg border border-slate-200 overflow-hidden bg-white shrink-0">
                   <img
@@ -327,7 +327,7 @@ export function AdminHomepageManagement({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0C1A2E]">Hero Banner Image</div>
+                  <div className="text-xs font-bold text-[#581C2D]">Hero Banner Image</div>
                   <div className="text-[11px] text-[#64748B] truncate max-w-xs sm:max-w-md">
                     {heroBannerImageUrl.startsWith('data:')
                       ? 'Uploaded Device Image Ready'
@@ -335,7 +335,7 @@ export function AdminHomepageManagement({
                   </div>
                 </div>
               </div>
-              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0C1A2E] text-[#E6C665] text-xs font-bold">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#581C2D] text-[#D4A72C] text-xs font-bold">
                 <Upload className="w-3.5 h-3.5" />
                 {uploadingBanner ? 'Uploading Banner...' : 'Upload Banner Image'}
                 <input
@@ -350,8 +350,8 @@ export function AdminHomepageManagement({
           </div>
 
           {/* 2. Welcome & About Union */}
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
+          <div className="bg-white border border-[#EAD8C8] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#1E293B] border-b border-[#EAD8C8] pb-3">
               2. Welcome Message &amp; About Union Section
             </h3>
 
@@ -363,7 +363,7 @@ export function AdminHomepageManagement({
                 type="text"
                 value={welcomeHeading}
                 onChange={(e) => setWelcomeHeading(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
               />
             </div>
 
@@ -375,7 +375,7 @@ export function AdminHomepageManagement({
                 rows={3}
                 value={aboutMission}
                 onChange={(e) => setAboutMission(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
               />
             </div>
 
@@ -387,14 +387,14 @@ export function AdminHomepageManagement({
                 rows={2}
                 value={aboutVision}
                 onChange={(e) => setAboutVision(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
               />
             </div>
           </div>
 
           {/* 3. Contact, Social Links & Footer */}
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2DDD2] pb-3">
+          <div className="bg-white border border-[#EAD8C8] rounded-2xl p-6 shadow-xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-[#1E293B] border-b border-[#EAD8C8] pb-3">
               3. Contact Information, Social Links &amp; Footer
             </h3>
 
@@ -407,7 +407,7 @@ export function AdminHomepageManagement({
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
                 />
               </div>
               <div>
@@ -418,7 +418,7 @@ export function AdminHomepageManagement({
                   type="text"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
                 />
               </div>
             </div>
@@ -431,7 +431,7 @@ export function AdminHomepageManagement({
                 type="text"
                 value={contactAddress}
                 onChange={(e) => setContactAddress(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
               />
             </div>
 
@@ -441,28 +441,28 @@ export function AdminHomepageManagement({
                 value={facebook}
                 onChange={(e) => setFacebook(e.target.value)}
                 placeholder="Facebook URL"
-                className="px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-xs"
+                className="px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-xs"
               />
               <input
                 type="text"
                 value={instagram}
                 onChange={(e) => setInstagram(e.target.value)}
                 placeholder="Instagram URL"
-                className="px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-xs"
+                className="px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-xs"
               />
               <input
                 type="text"
                 value={youtube}
                 onChange={(e) => setYoutube(e.target.value)}
                 placeholder="YouTube URL"
-                className="px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-xs"
+                className="px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-xs"
               />
               <input
                 type="text"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="WhatsApp Link"
-                className="px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-xs"
+                className="px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-xs"
               />
             </div>
 
@@ -474,7 +474,7 @@ export function AdminHomepageManagement({
                 type="text"
                 value={footerCopyright}
                 onChange={(e) => setFooterCopyright(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAD8C8] text-sm"
               />
             </div>
 
@@ -483,7 +483,7 @@ export function AdminHomepageManagement({
                 type="submit"
                 disabled={saving || uploadingBanner}
                 data-testid="save-homepage-config-btn"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0C1A2E] hover:bg-[#162946] disabled:opacity-60 text-[#E6C665] text-xs font-bold uppercase tracking-wider shadow-md"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#581C2D] hover:bg-[#7A1833] disabled:opacity-60 text-[#D4A72C] text-xs font-bold uppercase tracking-wider shadow-md"
               >
                 <Save className="w-4 h-4" />
                 {uploadingBanner
@@ -497,10 +497,10 @@ export function AdminHomepageManagement({
         </div>
 
         {/* Right Column: Section Visibility & Ordering */}
-        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 shadow-xs space-y-4 h-fit">
-          <div className="flex items-center gap-2 border-b border-[#E2DDD2] pb-3">
-            <Layout className="w-4 h-4 text-[#9A7515]" />
-            <h3 className="font-serif text-base font-bold text-[#0F172A]">
+        <div className="bg-white border border-[#EAD8C8] rounded-2xl p-6 shadow-xs space-y-4 h-fit">
+          <div className="flex items-center gap-2 border-b border-[#EAD8C8] pb-3">
+            <Layout className="w-4 h-4 text-[#9F1239]" />
+            <h3 className="font-serif text-base font-bold text-[#1E293B]">
               Section Visibility &amp; Order
             </h3>
           </div>
@@ -512,16 +512,16 @@ export function AdminHomepageManagement({
             {sections.map((sec, idx) => (
               <div
                 key={sec.id}
-                className="p-3 rounded-xl border border-[#E2DDD2] bg-[#F8FAFC] flex items-center justify-between gap-2"
+                className="p-3 rounded-xl border border-[#EAD8C8] bg-[#FFF7ED] flex items-center justify-between gap-2"
               >
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={sec.visible}
                     onChange={() => toggleSectionVisibility(sec.id)}
-                    className="w-4 h-4 accent-[#0C1A2E] rounded"
+                    className="w-4 h-4 accent-[#581C2D] rounded"
                   />
-                  <span className="text-xs font-bold text-[#0F172A]">{sec.label}</span>
+                  <span className="text-xs font-bold text-[#1E293B]">{sec.label}</span>
                 </label>
 
                 <div className="flex items-center gap-1">

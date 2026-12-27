@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 
-const TEMPLATE_RELATIVE_PATH = '/assets/aistudio/Gemini_Generated_Image_804098dbb7d59406_d2fb6b41.png';
+const TEMPLATE_RELATIVE_PATH = '/assets/aistudio/Gemini_Generated_Image_2b57e423f868f34f_28c72c1b.png';
 
 export async function GET() {
   try {
@@ -11,7 +11,7 @@ export async function GET() {
       'public',
       'assets',
       'aistudio',
-      'Gemini_Generated_Image_804098dbb7d59406_d2fb6b41.png'
+      'Gemini_Generated_Image_2b57e423f868f34f_28c72c1b.png'
     );
     const available = fs.existsSync(absPath);
     return NextResponse.json(

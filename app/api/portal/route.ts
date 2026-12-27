@@ -3920,7 +3920,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       };
     } else {
       const newSlide: SlideshowSlide = {
-        id: `slide_${Date.now()}`,
+        id: id || `slide_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title,
         subtitle,
         imageUrl,

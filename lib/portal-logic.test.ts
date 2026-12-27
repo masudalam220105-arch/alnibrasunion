@@ -786,9 +786,9 @@ test('Supabase client and lib/supabase-schema.sql match all 39 tables (31 domain
   assert.equal(typeof validateStorageFile, 'function');
 });
 
-test('Part 1 & Part 9: Post-reset seed state preserves ONLY SUPER ADMIN, initializes 3 slideshow slides, and enforces private student fines', async () => {
+test('Part 1 & Part 9: Post-reset seed state preserves ONLY SUPER ADMIN, initializes 12 slideshow slides, and enforces private student fines', async () => {
   const { getInitialPortalState } = await import('./seed-data');
-  const { filterFines } = await import('./portal-logic');
+  const { filterFines, buildPublicProgramHighlights } = await import('./portal-logic');
 
   const seed = getInitialPortalState();
   assert.equal(seed.users.length, 1);
@@ -801,7 +801,77 @@ test('Part 1 & Part 9: Post-reset seed state preserves ONLY SUPER ADMIN, initial
   assert.equal(seed.gallery.length, 0);
   assert.equal(seed.videos.length, 0);
   assert.equal(seed.fines.length, 0);
-  assert.equal((seed.slideshow || []).length, 3);
+  assert.equal((seed.slideshow || []).length, 12);
+  const uniqueUrls = new Set((seed.slideshow || []).map((s) => s.imageUrl));
+  assert.equal(uniqueUrls.size, 12);
+
+  // Verify buildPublicProgramHighlights enriches Program Name, Candidate Name, Position ('None' fallback), and Candidate Photo
+  const highlights = buildPublicProgramHighlights(
+    [
+      {
+        id: 'prog_test',
+        programName: 'Annual Debate',
+        description: 'Campus debate finals',
+        programDate: '2026-11-20',
+        category: 'Debate',
+        status: 'published',
+        participants: [
+          {
+            id: 'pt_1',
+            studentUid: 'stu_1',
+            name: 'Candidate One',
+            position: '',
+            grade: '',
+            studentAvatar: '',
+          },
+          {
+            id: 'pt_2',
+            studentUid: 'stu_2',
+            name: 'Candidate Two',
+            position: '1st Place',
+            grade: 'A',
+            studentAvatar: '/images/gallery_convocation.jpg',
+          },
+        ],
+        winnerSummary: 'Candidate Two',
+        authorId: 'admin_super',
+        createdAt: '2026-11-20T10:00:00Z',
+        updatedAt: '2026-11-20T10:00:00Z',
+      },
+    ],
+    [
+      {
+        id: 'sr_1',
+        programId: 'prog_test',
+        programName: 'Annual Debate',
+        programCategory: 'Debate',
+        programDate: '2026-11-20',
+        publicationDate: '2026-11-20',
+        studentUid: 'stu_1',
+        studentId: 'DHBC-101',
+        studentName: 'Candidate One',
+        studentAvatar: '/images/slide_student_debate.jpg',
+        studentDepartment: '11th Batch of DHBC',
+        position: 'None',
+        grade: 'None',
+        positionPoints: 0,
+        gradePoints: 0,
+        totalPoints: 0,
+        status: 'published',
+        certificateId: 'cert_1',
+        createdBy: 'admin_super',
+        createdAt: '2026-11-20T10:00:00Z',
+        updatedAt: '2026-11-20T10:00:00Z',
+      },
+    ]
+  );
+  assert.equal(highlights.length, 1);
+  assert.equal(highlights[0].programName, 'Annual Debate');
+  assert.equal(highlights[0].candidates[0].candidateName, 'Candidate Two');
+  assert.equal(highlights[0].candidates[0].position, '1st Place');
+  assert.equal(highlights[0].candidates[1].candidateName, 'Candidate One');
+  assert.equal(highlights[0].candidates[1].position, 'None');
+  assert.equal(highlights[0].candidates[1].candidatePhoto, '/images/slide_student_debate.jpg');
 
   const sampleFines = [
     {
@@ -3967,5 +4037,79 @@ test('Post-Publish Financial Editing, Batch Multi-Select Collection, Validation 
     resetInMemoryServerStoreCache();
     if (fs.existsSync(tempStorePath)) fs.unlinkSync(tempStorePath);
   }
+});
+
+test('Exact certificate dotted-line layout and bilingual EN/BN portal copy invariants hold', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const {
+    CERT_FIELD_LAYOUT,
+    EXACT_CERTIFICATE_TEMPLATE_URL,
+    formatExactCertificateFields,
+    computePreviewFieldFontSizePx,
+  } = await import('./certificate-layout');
+  const { PUBLIC_PORTAL_COPY } = await import('./portal-i18n');
+
+  // 1. Template image file exists in public assets
+  assert.equal(
+    EXACT_CERTIFICATE_TEMPLATE_URL,
+    '/assets/aistudio/Gemini_Generated_Image_2b57e423f868f34f_28c72c1b.png'
+  );
+  const absImgPath = path.join(process.cwd(), 'public', EXACT_CERTIFICATE_TEMPLATE_URL);
+  assert.equal(fs.existsSync(absImgPath), true);
+
+  // 2. Strictly 4 fields positioned cleanly in descending vertical order without overlap
+  assert.deepEqual(Object.keys(CERT_FIELD_LAYOUT).sort(), [
+    'candidateName',
+    'grade',
+    'position',
+    'programName',
+  ]);
+  assert.ok(
+    CERT_FIELD_LAYOUT.candidateName.canvasBaselineYRatio <
+      CERT_FIELD_LAYOUT.programName.canvasBaselineYRatio
+  );
+  assert.ok(
+    CERT_FIELD_LAYOUT.programName.canvasBaselineYRatio <
+      CERT_FIELD_LAYOUT.position.canvasBaselineYRatio
+  );
+  assert.ok(
+    CERT_FIELD_LAYOUT.position.canvasBaselineYRatio <
+      CERT_FIELD_LAYOUT.grade.canvasBaselineYRatio
+  );
+
+  // 3. Field formatting strips redundant "Grade " prefix because "Grade: ..." is printed on template
+  const formatted = formatExactCertificateFields({
+    studentName: 'Rizwan Reza',
+    programName: 'SPOTLIGHT VIVA',
+    position: '1st Place',
+    grade: 'A',
+  });
+  assert.deepEqual(formatted, {
+    candidateName: 'Rizwan Reza',
+    programName: 'SPOTLIGHT VIVA',
+    positionLabel: '1st Place',
+    gradeLabel: 'A',
+  });
+  const emptyFormatted = formatExactCertificateFields({
+    studentName: 'Amina Noor',
+    programName: 'Annual Debate',
+    position: 'None',
+    grade: '',
+  });
+  assert.deepEqual(emptyFormatted, {
+    candidateName: 'Amina Noor',
+    programName: 'Annual Debate',
+    positionLabel: 'None',
+    gradeLabel: 'None',
+  });
+  assert.ok(computePreviewFieldFontSizePx('Short Name', 26, 15, 22) === 26);
+  assert.ok(computePreviewFieldFontSizePx('Very Long Candidate Name Exceeding Span', 26, 15, 22) < 26);
+
+  // 4. English-only public copy invariants (Bengali & Digital Services Directory removed)
+  assert.equal('bn' in PUBLIC_PORTAL_COPY, false);
+  assert.equal('servicesSection' in PUBLIC_PORTAL_COPY.en, false);
+  assert.equal(PUBLIC_PORTAL_COPY.en.faqSection.items.length, 4);
+  assert.equal(PUBLIC_PORTAL_COPY.en.portalLogin, 'Portal Login');
 });
 

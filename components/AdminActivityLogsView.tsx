@@ -164,7 +164,7 @@ export function AdminActivityLogsView({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+          <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
             Security &amp; Operational Activity Logs
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -187,7 +187,7 @@ export function AdminActivityLogsView({
             onClick={handleExportCsv}
             aria-label="Download CSV"
             title="Download CSV"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B192C] bg-[#C5A059] hover:bg-[#d4b06a] rounded-lg transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1E293B] bg-[#D4A72C] hover:bg-[#E0B73E] rounded-lg transition-colors cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
             Download CSV
@@ -200,9 +200,9 @@ export function AdminActivityLogsView({
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-slate-500 mb-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Matching Logs</span>
-            <Activity className="w-4 h-4 text-[#C5A059]" />
+            <Activity className="w-4 h-4 text-[#9F1239]" />
           </div>
-          <p className="text-2xl font-bold text-[#0B192C] font-mono-tabular">
+          <p className="text-2xl font-bold text-[#581C2D] font-mono-tabular">
             {stats.totalMatching}
             <span className="text-xs font-normal text-slate-400 ml-1.5">
               / {activityLogs.length} total
@@ -215,7 +215,7 @@ export function AdminActivityLogsView({
             <span className="text-[11px] font-semibold uppercase tracking-wider">Student Actions</span>
             <UserCheck className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-bold text-[#0B192C] font-mono-tabular">
+          <p className="text-2xl font-bold text-[#581C2D] font-mono-tabular">
             {stats.studentActions}
           </p>
         </div>
@@ -223,9 +223,9 @@ export function AdminActivityLogsView({
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-slate-500 mb-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Auth &amp; Security</span>
-            <ShieldCheck className="w-4 h-4 text-[#0B192C]" />
+            <ShieldCheck className="w-4 h-4 text-[#581C2D]" />
           </div>
-          <p className="text-2xl font-bold text-[#0B192C] font-mono-tabular">
+          <p className="text-2xl font-bold text-[#581C2D] font-mono-tabular">
             {stats.securityEvents}
           </p>
         </div>
@@ -233,9 +233,9 @@ export function AdminActivityLogsView({
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-slate-500 mb-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider">CMS Operations</span>
-            <FileText className="w-4 h-4 text-indigo-600" />
+            <FileText className="w-4 h-4 text-[#9F1239]" />
           </div>
-          <p className="text-2xl font-bold text-[#0B192C] font-mono-tabular">
+          <p className="text-2xl font-bold text-[#581C2D] font-mono-tabular">
             {stats.contentOps}
           </p>
         </div>
@@ -261,7 +261,7 @@ export function AdminActivityLogsView({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search by actor, details, action type, or record ID..."
-                className="w-full pl-10 pr-9 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+                className="w-full pl-10 pr-9 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
               />
               {searchQuery && (
                 <button
@@ -294,7 +294,7 @@ export function AdminActivityLogsView({
                 ...ACTION_TYPES.map((type) => ({ value: type, label: type })),
               ]}
               customPlaceholder="Type activity type..."
-              selectClassName="w-full px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#0B192C]"
+              selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#581C2D]"
             />
           </div>
 
@@ -313,7 +313,7 @@ export function AdminActivityLogsView({
                 aria-label="Start date"
                 value={startDate}
                 onChange={(e) => onStartDateChange(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono-tabular bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#0B192C]"
+                className="w-full px-3 py-2 text-xs font-mono-tabular bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#581C2D]"
               />
             </div>
           </div>
@@ -333,7 +333,7 @@ export function AdminActivityLogsView({
                 aria-label="End date"
                 value={endDate}
                 onChange={(e) => onEndDateChange(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono-tabular bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#0B192C]"
+                className="w-full px-3 py-2 text-xs font-mono-tabular bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#581C2D]"
               />
             </div>
           </div>
@@ -343,7 +343,7 @@ export function AdminActivityLogsView({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <Calendar className="w-3.5 h-3.5 text-[#C5A059]" />
+              <Calendar className="w-3.5 h-3.5 text-[#9F1239]" />
               Quick Date Range:
             </span>
             <button
@@ -354,7 +354,7 @@ export function AdminActivityLogsView({
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 !startDate && !endDate
-                  ? 'bg-[#0B192C] text-white'
+                  ? 'bg-[#581C2D] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -368,7 +368,7 @@ export function AdminActivityLogsView({
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-mono-tabular font-medium transition-colors cursor-pointer ${
                 startDate === '2026-11-01' && endDate === '2026-11-03'
-                  ? 'bg-[#0B192C] text-white'
+                  ? 'bg-[#581C2D] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -382,7 +382,7 @@ export function AdminActivityLogsView({
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-mono-tabular font-medium transition-colors cursor-pointer ${
                 startDate === '2026-11-04' && endDate === '2026-11-05'
-                  ? 'bg-[#0B192C] text-white'
+                  ? 'bg-[#581C2D] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -396,7 +396,7 @@ export function AdminActivityLogsView({
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-mono-tabular font-medium transition-colors cursor-pointer ${
                 startDate === '2026-11-05' && endDate === '2026-11-05'
-                  ? 'bg-[#0B192C] text-white'
+                  ? 'bg-[#581C2D] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -405,10 +405,10 @@ export function AdminActivityLogsView({
           </div>
 
           <div className="text-xs text-slate-500 font-mono-tabular">
-            Showing <span className="font-semibold text-[#0B192C]">{filteredLogs.length}</span> of{' '}
-            <span className="font-semibold text-[#0B192C]">{activityLogs.length}</span> entries
+            Showing <span className="font-semibold text-[#581C2D]">{filteredLogs.length}</span> of{' '}
+            <span className="font-semibold text-[#581C2D]">{activityLogs.length}</span> entries
             {(startDate || endDate) && (
-              <span className="ml-2 text-[#B48A3E]">
+              <span className="ml-2 text-[#D4A72C]">
                 ({startDate || 'Start'} → {endDate || 'Present'})
               </span>
             )}
@@ -424,7 +424,7 @@ export function AdminActivityLogsView({
               <Activity className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-[#0B192C]">
+              <h3 className="text-sm font-semibold text-[#581C2D]">
                 No Activity Logs Match Your Filter Criteria
               </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
@@ -435,7 +435,7 @@ export function AdminActivityLogsView({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0B192C] rounded-lg hover:bg-[#162a45] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#581C2D] rounded-lg hover:bg-[#162a45] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Search &amp; Date Filters
@@ -467,12 +467,12 @@ export function AdminActivityLogsView({
                   return (
                     <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-[#0B192C]">{log.actorName}</div>
+                        <div className="font-semibold text-[#581C2D]">{log.actorName}</div>
                         <div className="text-[11px] text-slate-500 font-mono-tabular">
                           {isStudent ? 'Student Scholar' : 'Administrator'} · {log.actorId}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono-tabular text-[#B48A3E] font-medium">
+                      <td className="py-3.5 px-4 font-mono-tabular text-[#D4A72C] font-medium">
                         {log.actionType}
                       </td>
                       <td className="py-3.5 px-4 text-slate-700 max-w-md">{log.details}</td>
@@ -480,7 +480,7 @@ export function AdminActivityLogsView({
                         {log.targetId}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono-tabular">
-                        <div className="text-[#0B192C] font-medium">
+                        <div className="text-[#581C2D] font-medium">
                           {formatIndiaDateTime(dateObj)}
                         </div>
                         <div className="text-[11px] text-slate-400">{isoDate}</div>

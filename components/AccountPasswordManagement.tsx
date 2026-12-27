@@ -114,7 +114,7 @@ export function AccountPasswordManagement({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-serif-display font-bold text-[#0B192C]">
+        <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
           Account Security &amp; Password Management
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
@@ -123,10 +123,10 @@ export function AccountPasswordManagement({
       </div>
 
       {/* Security Best Practices Banner */}
-      <div className="bg-[#FAF9F5] border-l-4 border-l-[#C5A059] p-4 rounded-r-xl border border-slate-200 flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-[#C5A059] shrink-0 mt-0.5" />
+      <div className="bg-[#FFF7ED] border-l-4 border-l-[#9F1239] p-4 rounded-r-xl border border-slate-200 flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-[#9F1239] shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-xs">
-          <h4 className="font-semibold text-[#0B192C]">
+          <h4 className="font-semibold text-[#581C2D]">
             Zero-Plaintext Security Enforcement
           </h4>
           <p className="text-slate-600 leading-relaxed">
@@ -145,7 +145,7 @@ export function AccountPasswordManagement({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search scholar by name, username, or ID..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+              className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
             />
           </div>
 
@@ -160,7 +160,7 @@ export function AccountPasswordManagement({
                 { value: 'student', label: 'Student Scholars Only' },
               ]}
               customPlaceholder="Type role..."
-              selectClassName="px-3 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg text-slate-800"
+              selectClassName="px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
             />
           </div>
         </div>
@@ -180,7 +180,7 @@ export function AccountPasswordManagement({
               {filteredUsers.map((user) => (
                 <tr key={user.uid} className="hover:bg-slate-50/70 transition-colors">
                   <td className="py-3 px-4">
-                    <p className="font-semibold text-[#0B192C]">{user.fullName}</p>
+                    <p className="font-semibold text-[#581C2D]">{user.fullName}</p>
                     <p className="text-[11px] text-slate-500 font-mono-tabular">
                       ID: {user.studentId} · {user.department}
                     </p>
@@ -191,7 +191,7 @@ export function AccountPasswordManagement({
                       className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                         user.role === 'teacher'
                           ? 'bg-purple-100 text-purple-800'
-                          : 'bg-blue-100 text-blue-800'
+                          : 'bg-[#FFF7ED] text-[#9F1239]'
                       }`}
                     >
                       {user.role}
@@ -222,16 +222,16 @@ export function AccountPasswordManagement({
                         className="inline-flex items-center gap-1 px-2.5 py-1 text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded text-xs cursor-pointer"
                         title="View Account-Specific Activity History"
                       >
-                        <History className="w-3.5 h-3.5 text-[#C5A059]" />
+                        <History className="w-3.5 h-3.5 text-[#9F1239]" />
                         Activity
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => handleOpenResetModal(user)}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#0B192C] hover:bg-[#162944] text-white rounded text-xs font-semibold cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#581C2D] hover:bg-[#7A1833] text-white rounded text-xs font-semibold cursor-pointer shadow-xs"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <KeyRound className="w-3.5 h-3.5 text-[#D4A72C]" />
                       Reset Password
                     </button>
                   </td>
@@ -245,7 +245,7 @@ export function AccountPasswordManagement({
       {/* Password Reset Audit Logs */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
-          <h3 className="font-semibold text-xs text-[#0B192C] uppercase tracking-wider">
+          <h3 className="font-semibold text-xs text-[#581C2D] uppercase tracking-wider">
             Administrative Password Reset Audit Trail
           </h3>
           <p className="text-[11px] text-slate-500">
@@ -272,7 +272,7 @@ export function AccountPasswordManagement({
               <tbody className="divide-y divide-slate-100">
                 {passwordResetLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/50 font-mono-tabular">
-                    <td className="py-2.5 px-4 font-semibold text-[#0B192C]">
+                    <td className="py-2.5 px-4 font-semibold text-[#581C2D]">
                       {log.targetName} (@{log.targetUsername})
                     </td>
                     <td className="py-2.5 px-4 text-slate-700">{log.initiatedByName}</td>
@@ -298,11 +298,11 @@ export function AccountPasswordManagement({
 
       {/* Reset Password Modal */}
       {selectedUserForReset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B192C]/75 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 backdrop-blur-xs p-4">
           <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
-            <div className="bg-[#0B192C] px-6 py-4 text-white flex items-center justify-between border-b border-[#C5A059]/30">
+            <div className="bg-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#9F1239]/30">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-[#C5A059]" />
+                <KeyRound className="w-5 h-5 text-[#D4A72C]" />
                 <h3 className="font-serif-display font-bold text-base text-white">
                   Reset Password for @{selectedUserForReset.username}
                 </h3>
@@ -333,7 +333,7 @@ export function AccountPasswordManagement({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Enter at least 6 characters..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
                   required
                 />
               </div>
@@ -347,7 +347,7 @@ export function AccountPasswordManagement({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password to confirm..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B192C]"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
                   required
                 />
               </div>
@@ -360,7 +360,7 @@ export function AccountPasswordManagement({
                   rows={2}
                   value={resetNotes}
                   onChange={(e) => setResetNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs bg-[#FAF9F5] border border-slate-300 rounded-lg"
+                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
                 />
               </div>
 
@@ -375,7 +375,7 @@ export function AccountPasswordManagement({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#0B192C] hover:bg-[#162944] text-white font-semibold rounded-lg disabled:opacity-50"
+                  className="px-5 py-2 bg-[#581C2D] hover:bg-[#7A1833] text-white font-semibold rounded-lg disabled:opacity-50"
                 >
                   {isSubmitting ? 'Updating...' : 'Set New Password'}
                 </button>

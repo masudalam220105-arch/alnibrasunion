@@ -77,7 +77,7 @@ export function StudentResultsAndPointsView({
   if (mode === 'myCertificates') {
     return (
       <div className="space-y-6">
-        <div className="bg-[#0B192C] text-white rounded-2xl p-6 sm:p-7 border border-[#C5A059]/40 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-[#581C2D] via-[#7A1833] to-[#9F1239] text-white rounded-2xl p-6 sm:p-7 border border-[#D4A72C]/35 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <OfficialLogo
               branding={state.branding}
@@ -86,27 +86,27 @@ export function StudentResultsAndPointsView({
               showText={false}
             />
             <div>
-              <div className="inline-flex items-center gap-2 text-[#C5A059] text-xs font-bold uppercase tracking-widest mb-1">
+              <div className="inline-flex items-center gap-2 text-[#D4A72C] text-xs font-bold uppercase tracking-widest mb-1">
                 <FileBadge className="w-4 h-4" /> Official Achievement Certificates
               </div>
               <h2 className="font-serif-display text-2xl font-bold">My Certificates</h2>
-              <p className="text-slate-300 text-xs sm:text-sm mt-1">
+              <p className="text-[#FFF7ED]/85 text-xs sm:text-sm mt-1">
                 Preview and download your official A4 landscape AL-NIBRAS Class Union certificates with dynamic position badges.
               </p>
             </div>
           </div>
-          <div className="px-4 py-2.5 rounded-xl bg-white/10 border border-[#C5A059]/30 text-xs font-mono-tabular shrink-0">
-            <span className="text-[#C5A059] font-bold">{myPublishedResults.length}</span> Certificate(s) Issued
+          <div className="px-4 py-2.5 rounded-xl bg-white/10 border border-[#D4A72C]/35 text-xs font-mono-tabular shrink-0">
+            <span className="text-[#D4A72C] font-bold">{myPublishedResults.length}</span> Certificate(s) Issued
           </div>
         </div>
 
         {myPublishedResults.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
-            <Award className="w-10 h-10 text-[#B48A3E] mx-auto mb-3 opacity-60" />
-            <h3 className="font-serif-display text-lg font-bold text-[#0B192C]">
+          <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-12 text-center">
+            <Award className="w-10 h-10 text-[#D4A72C] mx-auto mb-3 opacity-75" />
+            <h3 className="font-serif-display text-lg font-bold text-[#581C2D] dark:text-[#FFF7ED]">
               No Certificates Issued Yet
             </h3>
-            <p className="text-xs text-slate-600 mt-1">
+            <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1">
               When the Union Secretariat publishes program results for you, your official A4 certificates will appear here automatically.
             </p>
           </div>
@@ -116,27 +116,33 @@ export function StudentResultsAndPointsView({
               const cert = resolveCertificateForResult(sr);
               const badgeColor =
                 sr.position === '1st Place'
-                  ? 'bg-amber-100 text-amber-900 border-amber-300'
+                  ? 'bg-[#D4A72C]/20 text-[#1E293B] border-[#D4A72C] dark:text-[#D4A72C]'
                   : sr.position === '2nd Place'
-                  ? 'bg-slate-100 text-slate-800 border-slate-300'
+                  ? 'bg-[#FFF7ED] text-[#581C2D] border-[#EAD8C8] dark:bg-[#261018] dark:text-[#FFF7ED] dark:border-[#4A1D2D]'
                   : sr.position === '3rd Place'
-                  ? 'bg-orange-100 text-orange-900 border-orange-300'
-                  : 'bg-blue-50 text-blue-900 border-blue-200';
+                  ? 'bg-[#FFF7ED] text-[#9F1239] border-[#9F1239]/30 dark:bg-[#261018] dark:text-[#FDA4AF]'
+                  : 'bg-[#FFF7ED] text-[#1E293B] border-[#EAD8C8] dark:bg-[#261018] dark:text-[#CBD5E1] dark:border-[#4A1D2D]';
+              const cleanPos = (sr.position || '').trim();
               const positionDisplay =
-                sr.position === '1st Place'
+                cleanPos === '1st Place'
                   ? '1ST POSITION'
-                  : sr.position === '2nd Place'
+                  : cleanPos === '2nd Place'
                   ? '2ND POSITION'
-                  : sr.position === '3rd Place'
+                  : cleanPos === '3rd Place'
                   ? '3RD POSITION'
-                  : sr.position === 'None'
-                  ? 'MERIT ACHIEVEMENT'
-                  : String(sr.position).toUpperCase();
+                  : !cleanPos || cleanPos.toLowerCase() === 'none'
+                  ? 'NONE'
+                  : cleanPos.toUpperCase();
+              const cleanGrade = (sr.grade || '').trim();
+              const gradeDisplay =
+                !cleanGrade || cleanGrade.toLowerCase() === 'none'
+                  ? 'None'
+                  : `${cleanGrade} Grade`;
 
               return (
                 <div
                   key={sr.id}
-                  className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-[#C5A059] transition-colors"
+                  className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-[#9F1239] dark:hover:border-[#D4A72C] transition-colors"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -146,34 +152,34 @@ export function StudentResultsAndPointsView({
                         <Medal className="w-3.5 h-3.5" />
                         {positionDisplay}
                       </span>
-                      <span className="text-[11px] font-mono-tabular text-slate-500">
+                      <span className="text-[11px] font-mono-tabular text-[#64748B] dark:text-[#CBD5E1]">
                         {cert.certificateNumber}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-serif-display font-bold text-[#0B192C]">
+                    <h3 className="text-lg font-serif-display font-bold text-[#581C2D] dark:text-[#FFF7ED]">
                       {sr.programName}
                     </h3>
 
-                    <p className="text-xs text-slate-600">
-                      Category: <span className="font-semibold text-[#0B192C]">{sr.programCategory}</span> · Grade:{' '}
-                      <span className="font-semibold text-[#0B192C]">
-                        {sr.grade === 'None' ? 'Standard' : `${sr.grade} Grade`}
+                    <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                      Category: <span className="font-semibold text-[#1E293B] dark:text-[#FFF7ED]">{sr.programCategory}</span> · Grade:{' '}
+                      <span className="font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+                        {gradeDisplay}
                       </span>
                     </p>
 
-                    <p className="text-[11px] font-mono-tabular text-slate-500">
+                    <p className="text-[11px] font-mono-tabular text-[#64748B] dark:text-[#CBD5E1]">
                       Program Date: {sr.programDate} · Issued: {sr.publicationDate}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center gap-2.5">
+                  <div className="pt-3 border-t border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => setPreviewCertificate(cert)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-[#FAF9F5] hover:bg-slate-100 text-xs font-semibold text-[#0B192C] cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] hover:bg-[#FCE7D2]/70 dark:hover:bg-[#261018] text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] cursor-pointer"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#B48A3E]" />
+                      <Eye className="w-3.5 h-3.5 text-[#D4A72C]" />
                       Preview Certificate
                     </button>
                     <button
@@ -186,9 +192,9 @@ export function StudentResultsAndPointsView({
                           fallbackVenue: matchedProg?.programVenue || matchedProg?.venue,
                         });
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B192C] hover:bg-[#162944] text-xs font-semibold text-white cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-xs font-semibold text-white cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <Download className="w-3.5 h-3.5 text-[#D4A72C]" />
                       Download PDF
                     </button>
                   </div>
@@ -220,7 +226,7 @@ export function StudentResultsAndPointsView({
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="bg-[#0C1A2E] text-white rounded-2xl p-6 sm:p-7 border border-[#C59B27]/40 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#581C2D] via-[#7A1833] to-[#9F1239] text-white rounded-2xl p-6 sm:p-7 border border-[#D4A72C]/35 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <OfficialLogo
             branding={state.branding}
@@ -229,20 +235,20 @@ export function StudentResultsAndPointsView({
             showText={false}
           />
           <div>
-            <div className="inline-flex items-center gap-2 text-[#E6C665] text-xs font-bold uppercase tracking-widest mb-1">
+            <div className="inline-flex items-center gap-2 text-[#D4A72C] text-xs font-bold uppercase tracking-widest mb-1">
               <Award className="w-4 h-4" /> Personal Scholastic Portfolio
             </div>
             <h2 className="font-serif text-2xl font-bold">My Results &amp; Achievement History</h2>
-            <p className="text-slate-300 text-sm mt-1">
+            <p className="text-[#FFF7ED]/85 text-sm mt-1">
               View your individual program results, positions, grades, result points, and official certificates.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-white/10 border border-[#C59B27]/40 rounded-xl px-4 py-3 shrink-0">
-          <Trophy className="w-6 h-6 text-[#E6C665]" />
+        <div className="flex items-center gap-3 bg-white/10 border border-[#D4A72C]/40 rounded-xl px-4 py-3 shrink-0">
+          <Trophy className="w-6 h-6 text-[#D4A72C]" />
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-300">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-[#FFF7ED]/80">
               Published Achievements
             </div>
             <div className="font-mono text-xl font-bold text-white">
@@ -253,12 +259,12 @@ export function StudentResultsAndPointsView({
       </div>
 
       {myPublishedResults.length === 0 ? (
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-12 text-center">
-          <Award className="w-10 h-10 text-[#9A7515] mx-auto mb-3 opacity-60" />
-          <h3 className="font-serif text-lg font-bold text-[#0C1A2E]">
+        <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-12 text-center">
+          <Award className="w-10 h-10 text-[#D4A72C] mx-auto mb-3 opacity-75" />
+          <h3 className="font-serif text-lg font-bold text-[#581C2D] dark:text-[#FFF7ED]">
             No Personal Results Published Yet
           </h3>
-          <p className="text-sm text-[#475569] mt-1">
+          <p className="text-sm text-[#64748B] dark:text-[#CBD5E1] mt-1">
             When the Union Secretariat publishes results for programs you participated in, your positions, grades, result points, and certificates will appear here automatically.
           </p>
         </div>
@@ -266,73 +272,81 @@ export function StudentResultsAndPointsView({
         <div className="grid grid-cols-1 gap-5">
           {myPublishedResults.map((sr) => {
             const cert = resolveCertificateForResult(sr);
+            const cleanPos = (sr.position || '').trim();
+            const posDisplay =
+              !cleanPos || cleanPos.toLowerCase() === 'none' ? 'None' : cleanPos;
+            const cleanGrade = (sr.grade || '').trim();
+            const gradeDisplay =
+              !cleanGrade || cleanGrade.toLowerCase() === 'none'
+                ? 'None'
+                : `${cleanGrade} Grade`;
             return (
               <div
                 key={sr.id}
                 data-testid={`student-result-card-${sr.id}`}
-                className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-xs hover:shadow-md transition-all"
+                className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 shadow-xs hover:shadow-md transition-all"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#0C1A2E] text-[#E6C665] text-xs font-bold uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#581C2D] text-[#D4A72C] text-xs font-bold uppercase tracking-wider">
                         {sr.programCategory}
                       </span>
-                      <span className="text-xs font-mono text-[#64748B] flex items-center gap-1">
+                      <span className="text-xs font-mono text-[#64748B] dark:text-[#CBD5E1] flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" /> Program Date: {sr.programDate}
                       </span>
-                      <span className="text-xs font-mono text-[#9A7515]">
+                      <span className="text-xs font-mono text-[#9F1239] dark:text-[#D4A72C]">
                         · Published: {sr.publicationDate}
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-xl font-bold text-[#0C1A2E]">
+                    <h3 className="font-serif text-xl font-bold text-[#581C2D] dark:text-[#FFF7ED]">
                       {sr.programName}
                     </h3>
 
                     {sr.remarks && (
-                      <p className="text-sm text-[#475569] italic">
+                      <p className="text-sm text-[#64748B] dark:text-[#CBD5E1] italic">
                         &ldquo;{sr.remarks}&rdquo;
                       </p>
                     )}
 
                     {/* Individual Result Points Breakdown Pills */}
                     <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                      <div className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs">
-                        <span className="text-[#64748B] font-semibold">Position: </span>
-                        <span className="font-bold text-[#0C1A2E]">
-                          {sr.position === 'None' ? 'Participant' : sr.position}
+                      <div className="px-3 py-1.5 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#D4A72C]/40 text-xs">
+                        <span className="text-[#64748B] dark:text-[#CBD5E1] font-semibold">Position: </span>
+                        <span className="font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                          {posDisplay}
                         </span>{' '}
-                        <span className="font-mono font-bold text-[#9A7515]">
+                        <span className="font-mono font-bold text-[#9F1239] dark:text-[#D4A72C]">
                           ({sr.positionPoints} pts)
                         </span>
                       </div>
 
-                      <div className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
-                        <span className="text-[#64748B] font-semibold">Grade: </span>
-                        <span className="font-bold text-[#0C1A2E]">
-                          {sr.grade === 'None' ? 'Standard' : `${sr.grade} Grade`}
+                      <div className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs">
+                        <span className="text-[#64748B] dark:text-[#CBD5E1] font-semibold">Grade: </span>
+                        <span className="font-bold text-[#1E293B] dark:text-[#FFF7ED]">
+                          {gradeDisplay}
                         </span>{' '}
-                        <span className="font-mono font-bold text-emerald-800">
+                        <span className="font-mono font-bold text-emerald-800 dark:text-emerald-400">
                           ({sr.gradePoints} pts)
                         </span>
                       </div>
 
-                      <div className="px-3.5 py-1.5 rounded-lg bg-[#0C1A2E] text-[#E6C665] text-xs font-mono font-bold">
+                      <div className="px-3.5 py-1.5 rounded-lg bg-[#581C2D] text-[#D4A72C] text-xs font-mono font-bold">
                         Result Points: +{sr.totalPoints} pts
                       </div>
                     </div>
                   </div>
 
                   {/* Certificate Preview & Download Buttons */}
-                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E2DDD2]">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#EAD8C8] dark:border-[#4A1D2D]">
                     <button
                       type="button"
                       onClick={() => setPreviewCertificate(cert)}
                       data-testid={`student-preview-cert-${sr.id}`}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E2DDD2] bg-[#F7F5F0] hover:bg-[#E2DDD2]/60 text-xs font-bold text-[#0C1A2E] uppercase tracking-wider transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] hover:bg-[#FCE7D2]/70 dark:hover:bg-[#261018] text-xs font-bold text-[#1E293B] dark:text-[#FFF7ED] uppercase tracking-wider transition-colors cursor-pointer"
                     >
-                      <Eye className="w-4 h-4 text-[#9A7515]" /> Preview Certificate
+                      <Eye className="w-4 h-4 text-[#D4A72C]" /> Preview Certificate
                     </button>
                     <button
                       type="button"
@@ -345,7 +359,7 @@ export function StudentResultsAndPointsView({
                         });
                       }}
                       data-testid={`student-download-cert-${sr.id}`}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C59B27] hover:bg-[#b0891f] text-[#07111F] text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
                     >
                       <Download className="w-4 h-4" /> Download Certificate
                     </button>
