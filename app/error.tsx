@@ -29,26 +29,26 @@ export default function GlobalAppError({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FFF7ED] dark:bg-[#14090E] p-6">
-      <div className="max-w-md w-full rounded-2xl border border-[#EAD8C8] dark:border-[#4A1D2D] bg-white dark:bg-[#1E293B] p-6 shadow-xl text-center space-y-4">
-        <h2 className="text-lg font-bold text-[#581C2D] dark:text-[#D4A72C]">
+    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#061325] p-6">
+      <div className="max-w-md w-full rounded-2xl border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#0D1F38] p-6 shadow-xl text-center space-y-4">
+        <h2 className="text-lg font-bold text-[#0A2240] dark:text-[#F58B00]">
           Al-Nibras Portal Update Detected
         </h2>
-        <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
+        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
           A fresh version of the portal was loaded. Click below to refresh and continue cleanly.
         </p>
         <div className="flex items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => reset()}
-            className="px-4 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] hover:bg-[#FFF7ED] dark:hover:bg-[#2A1019] cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#13294B] cursor-pointer"
           >
             Try Again
           </button>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 rounded-lg bg-[#9F1239] text-white text-xs font-semibold hover:bg-[#581C2D] cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#0A7C7E] text-white text-xs font-semibold hover:bg-[#0A2240] cursor-pointer"
           >
             Reload Portal
           </button>

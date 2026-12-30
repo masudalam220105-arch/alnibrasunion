@@ -221,16 +221,16 @@ export function DeviceFileUpload({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-semibold text-slate-700">
+        <label className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
           {label}
         </label>
         {uploadProgress !== null ? (
-          <span className="text-[11px] text-amber-700 font-medium inline-flex items-center gap-1 font-mono-tabular">
+          <span className="text-[11px] text-[#EA580C] dark:text-[#F58B00] font-medium inline-flex items-center gap-1 font-mono-tabular">
             Uploading... {uploadProgress}%
           </span>
         ) : uploadedMeta ? (
-          <span className="text-[11px] text-emerald-700 font-medium inline-flex items-center gap-1 font-mono-tabular">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium inline-flex items-center gap-1 font-mono-tabular">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
             File Attached
           </span>
         ) : null}
@@ -255,19 +255,19 @@ export function DeviceFileUpload({
             compact ? 'p-3.5' : 'p-5'
           } ${
             isDragging
-              ? 'border-[#9F1239] bg-[#9F1239]/10'
-              : 'border-slate-300 hover:border-[#581C2D] bg-[#FFF7ED]/70 hover:bg-white'
+              ? 'border-[#0A7C7E] bg-[#0A7C7E]/10'
+              : 'border-[#CBD5E1] dark:border-[#1E3A5F] hover:border-[#0A7C7E] bg-[#F8FAFC] dark:bg-[#061325] hover:bg-white dark:hover:bg-[#0D1F38]'
           }`}
         >
           <div className="flex flex-col items-center justify-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#581C2D] flex items-center justify-center shadow-xs">
-              <UploadCloud className="w-5 h-5 text-[#9F1239]" />
+            <div className="w-10 h-10 rounded-full bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] text-[#0A7C7E] dark:text-[#14B8A6] flex items-center justify-center shadow-xs">
+              <UploadCloud className="w-5 h-5" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-[#581C2D]">
+              <p className="text-xs font-semibold text-[#0A2240] dark:text-white">
                 Click to browse or drag and drop your file here
               </p>
-              <p className="text-[11px] text-slate-500">{helpText}</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{helpText}</p>
             </div>
           </div>
         </div>
@@ -275,14 +275,14 @@ export function DeviceFileUpload({
 
       {/* Upload in progress */}
       {uploadProgress !== null && (
-        <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1.5 shadow-xs">
+        <div className="p-3 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl space-y-1.5 shadow-xs">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#581C2D]">Processing upload...</span>
-            <span className="font-mono-tabular text-slate-500">{uploadProgress}%</span>
+            <span className="font-medium text-[#0A2240] dark:text-white">Processing upload...</span>
+            <span className="font-mono-tabular text-[#64748B] dark:text-[#94A3B8]">{uploadProgress}%</span>
           </div>
-          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-slate-100 dark:bg-[#061325] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#581C2D] transition-all duration-200"
+              className="h-full bg-[#0A7C7E] transition-all duration-200"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>
@@ -291,12 +291,12 @@ export function DeviceFileUpload({
 
       {/* Error state */}
       {errorMessage && (
-        <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 flex items-center justify-between">
+        <div className="p-2.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-lg text-xs text-red-700 dark:text-red-300 flex items-center justify-between">
           <span>{errorMessage}</span>
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            className="text-red-500 hover:text-red-800"
+            className="text-red-500 hover:text-red-800 dark:hover:text-red-200 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -305,10 +305,10 @@ export function DeviceFileUpload({
 
       {/* Uploaded file preview card */}
       {uploadedMeta && uploadProgress === null && (
-        <div className="p-3.5 bg-white border border-slate-200 rounded-xl flex items-center justify-between gap-3 shadow-xs">
+        <div className="p-3.5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl flex items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
             {isImage(uploadedMeta) ? (
-              <div className="w-12 h-12 rounded-lg border border-slate-200 overflow-hidden shrink-0 bg-slate-50 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] overflow-hidden shrink-0 bg-[#F8FAFC] dark:bg-[#061325] flex items-center justify-center">
                 <SafeImage
                   src={uploadedMeta.url}
                   alt={uploadedMeta.name}
@@ -316,24 +316,24 @@ export function DeviceFileUpload({
                 />
               </div>
             ) : isVideo(uploadedMeta) ? (
-              <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] border border-[#D4A72C]/45 text-[#9F1239] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#0A7C7E]/10 border border-[#0A7C7E]/30 text-[#0A7C7E] dark:text-[#14B8A6] flex items-center justify-center shrink-0">
                 <Video className="w-5 h-5" />
               </div>
             ) : uploadedMeta.name.endsWith('.pdf') ? (
-              <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
             ) : (
-              <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] flex items-center justify-center shrink-0">
                 <File className="w-5 h-5" />
               </div>
             )}
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#581C2D] truncate max-w-xs sm:max-w-md">
+              <p className="text-xs font-semibold text-[#0A2240] dark:text-white truncate max-w-xs sm:max-w-md">
                 {uploadedMeta.name}
               </p>
-              <p className="text-[11px] text-slate-500 font-mono-tabular">
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tabular">
                 {uploadedMeta.size > 0 ? formatFileSize(uploadedMeta.size) : 'Ready'} ·{' '}
                 {isImage(uploadedMeta) ? 'Image Asset' : 'Document File'}
               </p>
@@ -345,7 +345,7 @@ export function DeviceFileUpload({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               data-testid="device-upload-replace-btn"
-              className="px-2.5 py-1.5 rounded-lg bg-[#9F1239] hover:bg-[#581C2D] text-white text-[11px] font-bold transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-[#0A7C7E] hover:bg-[#086365] text-white text-[11px] font-bold transition-colors cursor-pointer"
               title="Upload a new file from your device"
             >
               Upload New
@@ -357,7 +357,7 @@ export function DeviceFileUpload({
                 rel="noreferrer"
                 download={uploadedMeta.name}
                 aria-label={`View or download ${uploadedMeta.name}`}
-                className="p-1.5 text-slate-600 hover:text-[#581C2D] hover:bg-slate-100 rounded-lg transition-colors"
+                className="p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#0A2240] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E3A5F]/40 rounded-lg transition-colors"
                 title="Preview / Download file"
               >
                 <Download className="w-4 h-4" />
@@ -367,7 +367,7 @@ export function DeviceFileUpload({
               type="button"
               onClick={handleRemove}
               aria-label="Remove attached file"
-              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
               title="Remove file"
             >
               <X className="w-4 h-4" />

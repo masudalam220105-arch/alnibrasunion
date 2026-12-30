@@ -1,10 +1,13 @@
 import { hashPasswordSync } from './portal-logic';
 import type {
+  AssignmentRecord,
   BrandingConfig,
   CertificateSettings,
+  CourseRecord,
   PortalDatabaseState,
   PublicHomepageConfig,
   SlideshowSlide,
+  StudyResource,
 } from './types';
 
 export interface StoredCredentialMap {
@@ -12,6 +15,21 @@ export interface StoredCredentialMap {
 }
 
 export const OFFICIAL_ALNIBRAS_LOGO_URL = '/assets/aistudio/al-nibras_logo_3b0dfbfe.png';
+export const OFFICIAL_TAGLINE = 'Enlightening Minds, Empowering the Future';
+export const OFFICIAL_INSTITUTION = 'DHBC – 11th Batch';
+
+const LEGACY_TAGLINES = new Set([
+  'connecting students, building community, creating opportunities.',
+  'connecting students, building community, creating opportunities',
+]);
+
+export function resolveOfficialTagline(value?: string | null): string {
+  const clean = (value || '').trim();
+  if (!clean || LEGACY_TAGLINES.has(clean.toLowerCase())) {
+    return OFFICIAL_TAGLINE;
+  }
+  return clean;
+}
 
 /**
  * Preserves ONLY the existing SUPER ADMIN credentials after the verified database reset.
@@ -35,7 +53,7 @@ export function getInitialSlideshow(): SlideshowSlide[] {
     {
       id: 'slide_1',
       title: 'Welcome to Al-Nibras',
-      subtitle: 'Connecting Students, Building Community, Creating Opportunities.',
+      subtitle: 'Enlightening Minds, Empowering the Future · DHBC – 11th Batch.',
       imageUrl: '/images/hero_campus_library.jpg',
       ctaText: 'Latest Notices',
       ctaHref: '#notices',
@@ -144,9 +162,9 @@ export function getInitialSlideshow(): SlideshowSlide[] {
 export function getInitialBranding(): BrandingConfig {
   return {
     logoUrl: OFFICIAL_ALNIBRAS_LOGO_URL,
-    unionTitle: 'Al-Nibras Class Union',
-    tagline: 'Connecting Students, Building Community, Creating Opportunities.',
-    batchSubtitle: '11th Batch of DHBC',
+    unionTitle: 'Al-Nibras Educational Portal',
+    tagline: 'Enlightening Minds, Empowering the Future',
+    batchSubtitle: 'DHBC – 11th Batch',
     navbarHeightPx: 44,
     sidebarHeightPx: 40,
     certificateLogoHeightPx: 72,
@@ -173,22 +191,22 @@ export function getInitialBranding(): BrandingConfig {
 export function getInitialHomepageConfig(): PublicHomepageConfig {
   return {
     logoUrl: OFFICIAL_ALNIBRAS_LOGO_URL,
-    unionName: 'Al-Nibras Class Union',
-    unionSubtitle: '11th Batch of DHBC',
-    heroBadgeText: 'Official Class Union Portal · 11th Batch of DHBC',
+    unionName: 'Al-Nibras Educational Portal',
+    unionSubtitle: 'DHBC – 11th Batch',
+    heroBadgeText: 'Official Educational Portal · DHBC – 11th Batch',
     heroHeading: 'Welcome to Al-Nibras',
-    heroSubheading: 'Connecting Students, Building Community, Creating Opportunities.',
+    heroSubheading: 'Enlightening Minds, Empowering the Future',
     heroBannerImageUrl: '/images/hero_campus_library.jpg',
     heroBackgroundUrl: '/images/hero_campus_library.jpg',
-    primaryCtaText: 'Access Member Portal',
-    secondaryCtaText: 'Discover Al-Nibras',
+    primaryCtaText: 'Access Student Portal',
+    secondaryCtaText: 'Explore Curriculum',
     welcomeHeading: 'Welcome to Al-Nibras',
-    welcomeDescription: 'Connecting Students, Building Community, Creating Opportunities.',
-    aboutHeading: 'About Al-Nibras',
+    welcomeDescription: 'Enlightening Minds, Empowering the Future — DHBC – 11th Batch.',
+    aboutHeading: 'About Al-Nibras · DHBC – 11th Batch',
     aboutMission:
-      'Al-Nibras Class Union is dedicated to fostering academic excellence, ethical leadership, and community solidarity among the scholars of the 11th Batch of DHBC.',
+      'Al-Nibras Educational Portal (DHBC – 11th Batch) is dedicated to Enlightening Minds, Empowering the Future through classical Islamic scholarship, academic rigor, and community leadership.',
     aboutVision:
-      'Building an enduring educational community that connects students, supports intellectual growth, and creates meaningful academic and social opportunities.',
+      'Cultivating scholars of integrity and intellectual depth across the 11th Batch of DHBC through unified courses, study materials, mentorship, and transparent governance.',
     contactHeading: 'Contact Information & Secretariat Desk',
     contactEmail: 'secretariat@alnibras-union.edu',
     contactPhone: '+91 98470 22105',
@@ -201,8 +219,8 @@ export function getInitialHomepageConfig(): PublicHomepageConfig {
       whatsapp: 'https://wa.me/919847022105',
     },
     footerDescription:
-      'Official Class Union Portal of Al-Nibras (11th Batch of DHBC). Connecting Students, Building Community, Creating Opportunities.',
-    footerCopyright: '© 2026 Al-Nibras Class Union. All Rights Reserved.',
+      'Official Educational Web Portal for DHBC – 11th Batch. Enlightening Minds, Empowering the Future.',
+    footerCopyright: '© 2026 Al-Nibras · DHBC – 11th Batch. All Rights Reserved.',
     sections: [
       { id: 'hero', label: 'Hero Slideshow Banner', visible: true, order: 1 },
       { id: 'about', label: 'About Al-Nibras', visible: true, order: 2 },
@@ -263,6 +281,9 @@ export function getInitialPortalState(): PortalDatabaseState {
     gallery: [],
     videos: [],
     resources: [],
+    courses: [],
+    assignments: [],
+    assignmentSubmissions: [],
     messages: [],
     notifications: [],
     activityLogs: [
@@ -278,11 +299,11 @@ export function getInitialPortalState(): PortalDatabaseState {
       },
     ],
     settings: {
-      unionName: 'Al-Nibras Class Union',
+      unionName: 'Al-Nibras Educational Portal',
       academicSession: '2026–2027 Academic Session',
-      motto: 'Connecting Students, Building Community, Creating Opportunities.',
+      motto: 'Enlightening Minds, Empowering the Future',
       missionStatement:
-        'Al-Nibras Class Union unites students of the 11th Batch of DHBC through academic leadership, transparent governance, cultural programs, and community service.',
+        'Al-Nibras (DHBC – 11th Batch) unites Islamic scholarship, academic courses, study materials, and transparent student governance under one portal.',
       facultyAdvisor: 'Prof. Dr. Tariq Al-Hashimi',
       unionPresident: 'Union Executive Council',
       generalSecretary: 'Union Secretariat',
@@ -336,3 +357,159 @@ export function getInitialPortalState(): PortalDatabaseState {
     },
   };
 }
+
+export function getDefaultCoursesCatalog(): CourseRecord[] {
+  const now = '2026-11-06T09:00:00.000Z';
+  return [
+    {
+      id: 'course_dhbc_101',
+      code: 'DHBC-101',
+      title: 'Usool al-Fiqh & Islamic Jurisprudence',
+      department: 'Islamic Jurisprudence & Legal Theory',
+      instructorName: 'Ustad Muhammad Ashfaq',
+      semester: 'Semester I · 11th Batch',
+      credits: 4,
+      schedule: 'Mon & Wed · 09:00 AM',
+      description:
+        'Foundational study of legal principles, textual interpretation, and classical juristic methodology in Islamic law.',
+      progressPercent: 72,
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'course_dhbc_102',
+      code: 'DHBC-102',
+      title: 'Arabic Balaghah & Classical Literature',
+      department: 'Arabic Language & Rhetoric',
+      instructorName: 'Dr. Salman Al-Qasimi',
+      semester: 'Semester I · 11th Batch',
+      credits: 4,
+      schedule: 'Tue & Thu · 10:30 AM',
+      description:
+        'Mastering Al-Ma‘ani, Al-Bayan, and Al-Badi‘ alongside curated classical Arabic prose and poetry analysis.',
+      progressPercent: 64,
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'course_dhbc_103',
+      code: 'DHBC-103',
+      title: 'Tafsir & Qur’anic Hermeneutics',
+      department: 'Qur’anic Sciences',
+      instructorName: 'Ustad Abdurahman Darimi',
+      semester: 'Semester I · 11th Batch',
+      credits: 3,
+      schedule: 'Mon & Fri · 11:30 AM',
+      description:
+        'Analytical exegesis exploring thematic coherence, causes of revelation, and comparative commentary traditions.',
+      progressPercent: 80,
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'course_dhbc_104',
+      code: 'DHBC-104',
+      title: 'Academic Research & Ethical Leadership',
+      department: 'Modern Humanities & Leadership',
+      instructorName: 'Prof. Tariq Al-Hashimi',
+      semester: 'Semester I · 11th Batch',
+      credits: 3,
+      schedule: 'Wed & Sat · 02:00 PM',
+      description:
+        'Equipping 11th Batch scholars with academic writing, critical reasoning, and public service leadership skills.',
+      progressPercent: 55,
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
+export function getDefaultStudyResourcesCatalog(): StudyResource[] {
+  const now = '2026-11-06T09:00:00.000Z';
+  return [
+    {
+      id: 'res_dhbc_1',
+      title: 'Usool al-Fiqh Lecture Compendium (Modules 1–4)',
+      description: 'Comprehensive structured notes covering Dalalat al-Alfaz, Qiyas, and Ijtihad.',
+      subject: 'Usool al-Fiqh & Islamic Jurisprudence',
+      courseId: 'course_dhbc_101',
+      fileUrl: '#courses-notes-dhbc101',
+      fileType: 'PDF Study Guide',
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'res_dhbc_2',
+      title: 'Balaghah Rhetoric Summary & Examples Workbook',
+      description: 'Annotated examples of Tashbih, Isti‘arah, and Kinayah for DHBC 11th Batch.',
+      subject: 'Arabic Balaghah & Classical Literature',
+      courseId: 'course_dhbc_102',
+      fileUrl: '#courses-notes-dhbc102',
+      fileType: 'Workbook PDF',
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'res_dhbc_3',
+      title: 'Principles of Academic Citation & Thesis Structure',
+      description: 'Step-by-step formatting handbook for term papers and union seminar journals.',
+      subject: 'Academic Research & Ethical Leadership',
+      courseId: 'course_dhbc_104',
+      fileUrl: '#courses-notes-dhbc104',
+      fileType: 'Reference Manual',
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
+export function getDefaultAssignmentsCatalog(): AssignmentRecord[] {
+  const now = '2026-11-06T09:00:00.000Z';
+  return [
+    {
+      id: 'assign_dhbc_1',
+      title: 'Comparative Analysis of Qiyas in Classical Usool',
+      courseId: 'course_dhbc_101',
+      subject: 'Usool al-Fiqh & Islamic Jurisprudence',
+      instructorName: 'Ustad Muhammad Ashfaq',
+      description:
+        'Submit a 1,200-word analytical paper comparing analogical reasoning conditions across classical juristic schools.',
+      dueDate: '2026-12-15',
+      maxMarks: 100,
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'assign_dhbc_2',
+      title: 'Rhetorical Stylistics Study: Al-Bayan Exercises',
+      courseId: 'course_dhbc_102',
+      subject: 'Arabic Balaghah & Classical Literature',
+      instructorName: 'Dr. Salman Al-Qasimi',
+      description:
+        'Identify and annotate ten metaphors from classical Arabic prose excerpts with structural commentary.',
+      dueDate: '2026-12-22',
+      maxMarks: 50,
+      status: 'published',
+      authorId: 'admin_super',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+

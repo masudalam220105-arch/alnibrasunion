@@ -382,10 +382,10 @@ export function AdminFineManagement({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif-display font-bold text-[#581C2D]">
+          <h1 className="text-2xl font-serif-display font-bold text-[#0A2240] dark:text-white">
             Fine &amp; Dues Management System
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
             Administer institutional fines, partial/full installment payments, and official receipt issuance
           </p>
         </div>
@@ -393,15 +393,15 @@ export function AdminFineManagement({
           <button
             type="button"
             onClick={handleExportReport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0A2240] dark:text-white bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg hover:bg-slate-50 dark:hover:bg-white/5 transition-colors cursor-pointer shadow-xs"
           >
-            <Download className="w-3.5 h-3.5 text-[#9F1239]" />
+            <Download className="w-3.5 h-3.5 text-[#0A7C7E] dark:text-[#14B8A6]" />
             Export Fine Report
           </button>
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1E293B] bg-[#D4A72C] hover:bg-[#E0B73E] rounded-lg transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#0A2240] bg-[#F58B00] hover:bg-[#EA580C] rounded-lg transition-colors cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             Issue New Fine
@@ -411,12 +411,12 @@ export function AdminFineManagement({
 
       {/* KPI Stats Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 mb-1">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 dark:text-[#94A3B8] mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Remaining Dues</span>
-            <AlertTriangle className="w-4 h-4 text-amber-500" />
+            <AlertTriangle className="w-4 h-4 text-[#F58B00]" />
           </div>
-          <p className="text-2xl font-bold text-[#581C2D] font-mono-tabular">
+          <p className="text-2xl font-bold text-[#0A2240] dark:text-white font-mono-tabular tabular-nums">
             {formatINR(stats.unpaidTotal)}
             <span className="text-xs font-normal text-slate-400 ml-1.5">
               ({activeOutstandingCount} open)
@@ -424,12 +424,12 @@ export function AdminFineManagement({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 mb-1">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 dark:text-[#94A3B8] mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Collected / Paid</span>
             <CheckCircle className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-bold text-emerald-700 font-mono-tabular">
+          <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 font-mono-tabular tabular-nums">
             {formatINR(stats.paidTotal)}
             <span className="text-xs font-normal text-slate-400 ml-1.5">
               ({stats.paidCount} full{stats.partialCount > 0 ? `, ${stats.partialCount} partial` : ''})
@@ -437,29 +437,29 @@ export function AdminFineManagement({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 mb-1">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 dark:text-[#94A3B8] mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Overdue Notices</span>
             <Clock className="w-4 h-4 text-red-600" />
           </div>
-          <p className="text-2xl font-bold text-red-600 font-mono-tabular">
+          <p className="text-2xl font-bold text-red-600 font-mono-tabular tabular-nums">
             {stats.overdueCount}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 mb-1">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-4 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 dark:text-[#94A3B8] mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Total Records</span>
-            <IndianRupee className="w-4 h-4 text-[#581C2D]" />
+            <IndianRupee className="w-4 h-4 text-[#0A7C7E] dark:text-[#14B8A6]" />
           </div>
-          <p className="text-2xl font-bold text-[#581C2D] font-mono-tabular">
+          <p className="text-2xl font-bold text-[#0A2240] dark:text-white font-mono-tabular tabular-nums">
             {fines.length}
           </p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+      <div className="bg-white dark:bg-[#0D1F38] p-4 border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
         <div className="sm:col-span-4 relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -467,7 +467,7 @@ export function AdminFineManagement({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by student, title, description, or roll..."
-            className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
+            className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0A7C7E]"
           />
         </div>
 
@@ -485,7 +485,7 @@ export function AdminFineManagement({
               { value: 'cancelled', label: 'Cancelled' },
             ]}
             customPlaceholder="Type status..."
-            selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#581C2D]"
+            selectClassName="w-full px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0A7C7E]"
           />
         </div>
 
@@ -502,7 +502,7 @@ export function AdminFineManagement({
               })),
             ]}
             customPlaceholder="Type student UID..."
-            selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#581C2D]"
+            selectClassName="w-full px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0A7C7E]"
           />
         </div>
 
@@ -519,22 +519,22 @@ export function AdminFineManagement({
               .filter((ct) => ct.module === 'fines')
               .map((ct) => ct.name)}
             customPlaceholder="Type category..."
-            selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#581C2D]"
+            selectClassName="w-full px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0A7C7E]"
           />
         </div>
       </div>
 
       {/* Fines Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+      <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl overflow-hidden shadow-xs">
         {filtered.length === 0 ? (
-          <div className="py-12 text-center text-xs text-slate-500">
+          <div className="py-12 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
             No fines match your search and filter criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8]">
                   <th className="py-3 px-4">Student Scholar</th>
                   <th className="py-3 px-4">Fine Title &amp; Details</th>
                   <th className="py-3 px-4">Category</th>
@@ -544,24 +544,24 @@ export function AdminFineManagement({
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#1E3A5F]">
                 {filtered.map((fine) => {
                   const { total, paid, remaining } = getFineAmounts(fine);
                   const canPay = fine.status !== 'cancelled' && remaining > 0;
                   return (
-                    <tr key={fine.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={fine.id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1E3A5F]/30 transition-colors">
                       <td className="py-3.5 px-4">
-                        <p className="font-semibold text-[#581C2D]">{fine.studentName}</p>
-                        <p className="text-[11px] text-slate-500 font-mono-tabular">
+                        <p className="font-semibold text-[#0A2240] dark:text-white">{fine.studentName}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] font-mono-tabular">
                           Roll: {fine.studentRoll} · {fine.studentDepartment}
                         </p>
                       </td>
 
                       <td className="py-3.5 px-4 max-w-xs">
-                        <p className="font-medium text-slate-900">{fine.title}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{fine.description}</p>
+                        <p className="font-medium text-slate-900 dark:text-white">{fine.title}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] truncate">{fine.description}</p>
                         {fine.payments && fine.payments.length > 0 && (
-                          <p className="text-[10px] text-[#9F1239] font-medium mt-0.5">
+                          <p className="text-[10px] text-[#0A7C7E] dark:text-[#14B8A6] font-medium mt-0.5">
                             {fine.payments.length} payment installment(s) recorded
                           </p>
                         )}
@@ -570,7 +570,7 @@ export function AdminFineManagement({
                             href={fine.documentUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-[#D4A72C] hover:underline mt-0.5"
+                            className="inline-flex items-center gap-1 text-[11px] text-[#F58B00] hover:underline mt-0.5"
                           >
                             <FileText className="w-3 h-3" />
                             {fine.documentName || 'Supporting Notice Attachment'}
@@ -578,23 +578,23 @@ export function AdminFineManagement({
                         )}
                       </td>
 
-                      <td className="py-3.5 px-4 font-medium text-slate-700">{fine.category}</td>
+                      <td className="py-3.5 px-4 font-medium text-slate-700 dark:text-[#CBD5E1]">{fine.category}</td>
 
                       <td className="py-3.5 px-4 font-mono-tabular whitespace-nowrap">
-                        <div className="font-bold text-[#581C2D]">{formatINR(total)}</div>
+                        <div className="font-bold text-[#0A2240] dark:text-white">{formatINR(total)}</div>
                         {(paid > 0 || fine.status === 'partial') && fine.status !== 'cancelled' && (
                           <div className="text-[11px] space-y-0.5 mt-0.5">
-                            <div className="text-emerald-700 font-semibold">
+                            <div className="text-emerald-700 dark:text-emerald-400 font-semibold">
                               Paid: {formatINR(paid)}
                             </div>
-                            <div className={remaining > 0 ? 'text-rose-700 font-semibold' : 'text-slate-400'}>
+                            <div className={remaining > 0 ? 'text-rose-700 dark:text-rose-400 font-semibold' : 'text-slate-400'}>
                               Left: {formatINR(remaining)}
                             </div>
                           </div>
                         )}
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono-tabular text-slate-600">
+                      <td className="py-3.5 px-4 font-mono-tabular text-slate-600 dark:text-[#94A3B8]">
                         <div>{fine.dueDate}</div>
                         <div className="text-[11px] text-slate-400">Issued: {fine.issueDate}</div>
                       </td>
@@ -605,7 +605,7 @@ export function AdminFineManagement({
                             fine.status === 'paid'
                               ? 'bg-emerald-100 text-emerald-800'
                               : fine.status === 'partial'
-                              ? 'bg-[#FFF7ED] text-[#9F1239]'
+                              ? 'bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA]'
                               : fine.status === 'overdue'
                               ? 'bg-red-100 text-red-800'
                               : fine.status === 'cancelled'
@@ -624,7 +624,7 @@ export function AdminFineManagement({
                               type="button"
                               onClick={() => openPaymentModal(fine)}
                               title="Record Partial or Full Payment"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold bg-[#9F1239] text-white hover:bg-[#7A1833] rounded-md cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold bg-[#0A7C7E] text-white hover:bg-[#086365] rounded-md cursor-pointer transition-colors"
                             >
                               <Wallet className="w-3 h-3" />
                               Record Payment
@@ -708,14 +708,14 @@ export function AdminFineManagement({
         const halfAmount = Math.max(1, Math.round((remaining / 2) * 100) / 100);
         return (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 backdrop-blur-xs p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#061325]/75 backdrop-blur-xs p-4 overflow-y-auto"
             role="dialog"
             aria-modal="true"
           >
-            <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden my-8">
-              <div className="bg-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#9F1239]/30">
+            <div className="relative w-full max-w-lg bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-xl overflow-hidden my-8">
+              <div className="bg-[#0A2240] px-6 py-4 text-white flex items-center justify-between border-b border-[#14B8A6]/30">
                 <div className="flex items-center gap-2">
-                  <Wallet className="w-5 h-5 text-[#D4A72C]" />
+                  <Wallet className="w-5 h-5 text-[#F58B00]" />
                   <h3 className="font-serif-display font-bold text-lg text-white">
                     Record Fine Payment (Partial or Full)
                   </h3>
@@ -723,37 +723,37 @@ export function AdminFineManagement({
                 <button
                   type="button"
                   onClick={() => setPayingFine(null)}
-                  className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
+                  className="p-1 text-slate-300 hover:text-white rounded cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <form onSubmit={handleRecordPaymentSubmit} className="p-6 space-y-4 text-xs">
-                <div className="bg-[#FFF7ED] border border-slate-200 rounded-lg p-3.5 space-y-1.5">
-                  <div className="font-bold text-[#581C2D] text-sm">{payingFine.title}</div>
-                  <div className="text-slate-600">
-                    Student: <span className="font-semibold text-slate-900">{payingFine.studentName}</span> ({payingFine.studentRoll})
+                <div className="bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg p-3.5 space-y-1.5">
+                  <div className="font-bold text-[#0A2240] dark:text-white text-sm">{payingFine.title}</div>
+                  <div className="text-slate-600 dark:text-[#94A3B8]">
+                    Student: <span className="font-semibold text-[#0A2240] dark:text-white">{payingFine.studentName}</span> ({payingFine.studentRoll})
                   </div>
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 font-mono-tabular">
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E3A5F] font-mono-tabular">
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-500">Total Fine</span>
-                      <span className="font-bold text-[#581C2D]">{formatINR(total)}</span>
+                      <span className="block text-[10px] uppercase text-slate-500 dark:text-[#94A3B8]">Total Fine</span>
+                      <span className="font-bold text-[#0A2240] dark:text-white">{formatINR(total)}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-500">Already Paid</span>
-                      <span className="font-bold text-emerald-700">{formatINR(paid)}</span>
+                      <span className="block text-[10px] uppercase text-slate-500 dark:text-[#94A3B8]">Already Paid</span>
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatINR(paid)}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-500">Remaining</span>
-                      <span className="font-bold text-rose-700">{formatINR(remaining)}</span>
+                      <span className="block text-[10px] uppercase text-slate-500 dark:text-[#94A3B8]">Remaining</span>
+                      <span className="font-bold text-rose-700 dark:text-rose-400">{formatINR(remaining)}</span>
                     </div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="fine-payment-amount" className="font-semibold text-slate-700">
+                    <label htmlFor="fine-payment-amount" className="font-semibold text-slate-700 dark:text-[#CBD5E1]">
                       Payment Amount Received (₹ INR)
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -761,7 +761,7 @@ export function AdminFineManagement({
                         <button
                           type="button"
                           onClick={() => setPaymentAmount(String(halfAmount))}
-                          className="px-2 py-0.5 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="px-2 py-0.5 rounded border border-[#E2E8F0] dark:border-[#1E3A5F] text-[10px] font-semibold text-slate-700 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#1E3A5F]/40 cursor-pointer"
                         >
                           50% ({formatINR(halfAmount)})
                         </button>
@@ -769,7 +769,7 @@ export function AdminFineManagement({
                       <button
                         type="button"
                         onClick={() => setPaymentAmount(String(remaining))}
-                        className="px-2 py-0.5 rounded border border-[#9F1239] bg-[#9F1239]/15 text-[10px] font-semibold text-[#581C2D] hover:bg-[#9F1239]/30 cursor-pointer"
+                        className="px-2 py-0.5 rounded border border-[#0A7C7E] bg-[#0A7C7E]/10 text-[10px] font-semibold text-[#0A7C7E] dark:text-[#14B8A6] hover:bg-[#0A7C7E]/20 cursor-pointer"
                       >
                         Full ({formatINR(remaining)})
                       </button>
@@ -783,13 +783,13 @@ export function AdminFineManagement({
                     step="any"
                     value={paymentAmount}
                     onChange={(e) => setPaymentAmount(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm font-bold bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular focus:outline-none focus:border-[#581C2D]"
+                    className="w-full px-3.5 py-2 text-sm font-bold bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-white font-mono-tabular focus:outline-none focus:border-[#0A7C7E]"
                     required
                   />
                   {Number(paymentAmount) > 0 && Number(paymentAmount) <= remaining && (
-                    <p className="text-[11px] text-slate-500 mt-1 font-mono-tabular">
+                    <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] mt-1 font-mono-tabular">
                       Balance after this payment:{' '}
-                      <span className="font-bold text-[#581C2D]">
+                      <span className="font-bold text-[#0A2240] dark:text-white">
                         {formatINR(Math.max(0, Math.round((remaining - Number(paymentAmount)) * 100) / 100))}
                       </span>
                     </p>
@@ -798,7 +798,7 @@ export function AdminFineManagement({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="fine-payment-date" className="block font-semibold text-slate-700 mb-1">
+                    <label htmlFor="fine-payment-date" className="block font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1">
                       Payment Date
                     </label>
                     <input
@@ -806,19 +806,19 @@ export function AdminFineManagement({
                       type="date"
                       value={paymentDate}
                       onChange={(e) => setPaymentDate(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-white font-mono-tabular"
                       required
                     />
                   </div>
                   <div>
-                    <label htmlFor="fine-payment-method" className="block font-semibold text-slate-700 mb-1">
+                    <label htmlFor="fine-payment-method" className="block font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1">
                       Payment Method
                     </label>
                     <select
                       id="fine-payment-method"
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodType)}
-                      className="w-full px-3 py-2 bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-white"
                     >
                       {PAYMENT_METHODS.map((pm) => (
                         <option key={pm} value={pm}>
@@ -830,7 +830,7 @@ export function AdminFineManagement({
                 </div>
 
                 <div>
-                  <label htmlFor="fine-payment-ref" className="block font-semibold text-slate-700 mb-1">
+                  <label htmlFor="fine-payment-ref" className="block font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1">
                     Reference / Transaction ID (Optional)
                   </label>
                   <input
@@ -839,12 +839,12 @@ export function AdminFineManagement({
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
                     placeholder="Auto-generated if left blank"
-                    className="w-full px-3 py-2 bg-[#FFF7ED] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="fine-payment-remarks" className="block font-semibold text-slate-700 mb-1">
+                  <label htmlFor="fine-payment-remarks" className="block font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1">
                     Remarks (Optional)
                   </label>
                   <input
@@ -853,22 +853,22 @@ export function AdminFineManagement({
                     value={paymentRemarks}
                     onChange={(e) => setPaymentRemarks(e.target.value)}
                     placeholder="e.g. Paid ₹10 cash first installment"
-                    className="w-full px-3 py-2 bg-[#FFF7ED] border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-white"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2E8F0] dark:border-[#1E3A5F]">
                   <button
                     type="button"
                     onClick={() => setPayingFine(null)}
-                    className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 cursor-pointer"
+                    className="px-4 py-2 border border-[#E2E8F0] dark:border-[#1E3A5F] text-slate-700 dark:text-[#CBD5E1] rounded-lg hover:bg-slate-50 dark:hover:bg-[#1E3A5F]/40 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isRecordingPayment}
-                    className="px-5 py-2 bg-[#581C2D] text-white font-semibold rounded-lg hover:bg-[#7A1833] disabled:opacity-60 cursor-pointer"
+                    className="px-5 py-2 bg-[#0A7C7E] text-white font-semibold rounded-lg hover:bg-[#086365] disabled:opacity-60 cursor-pointer"
                   >
                     {isRecordingPayment ? 'Saving Payment...' : 'Save Payment & Issue Receipt'}
                   </button>
@@ -881,11 +881,11 @@ export function AdminFineManagement({
 
       {/* Create / Edit Fine Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#581C2D]/75 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-xl bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden my-8">
-            <div className="bg-[#581C2D] px-6 py-4 text-white flex items-center justify-between border-b border-[#9F1239]/30">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#061325]/75 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-xl bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-xl overflow-hidden my-8">
+            <div className="bg-[#0A2240] px-6 py-4 text-white flex items-center justify-between border-b border-[#14B8A6]/30">
               <div className="flex items-center gap-2">
-                <IndianRupee className="w-5 h-5 text-[#D4A72C]" />
+                <IndianRupee className="w-5 h-5 text-[#F58B00]" />
                 <h3 className="font-serif-display font-bold text-lg text-white">
                   {editingFine ? 'Edit Fine Record' : 'Issue Institutional Fine Notice'}
                 </h3>
@@ -893,7 +893,7 @@ export function AdminFineManagement({
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="p-1 text-slate-400 hover:text-white rounded"
+                className="p-1 text-slate-400 hover:text-white rounded cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -901,8 +901,8 @@ export function AdminFineManagement({
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
               {!editingFine && (
-                <div className="space-y-2 pb-3 border-b border-slate-100">
-                  <label className="block text-xs font-semibold text-slate-700">
+                <div className="space-y-2 pb-3 border-b border-slate-100 dark:border-[#1E3A5F]">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1]">
                     Recipient Mode
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -911,8 +911,8 @@ export function AdminFineManagement({
                       onClick={() => setRecipientMode('single')}
                       className={`p-2 rounded-lg border font-medium text-center transition-colors cursor-pointer ${
                         recipientMode === 'single'
-                          ? 'border-[#581C2D] bg-[#581C2D] text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-[#0A2240] bg-[#0A2240] text-white'
+                          : 'border-slate-300 dark:border-[#1E3A5F] bg-white dark:bg-[#061325] text-slate-700 dark:text-[#CBD5E1] hover:bg-slate-50'
                       }`}
                     >
                       Single Student
@@ -922,8 +922,8 @@ export function AdminFineManagement({
                       onClick={() => setRecipientMode('multiple')}
                       className={`p-2 rounded-lg border font-medium text-center transition-colors cursor-pointer ${
                         recipientMode === 'multiple'
-                          ? 'border-[#581C2D] bg-[#581C2D] text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-[#0A2240] bg-[#0A2240] text-white'
+                          : 'border-slate-300 dark:border-[#1E3A5F] bg-white dark:bg-[#061325] text-slate-700 dark:text-[#CBD5E1] hover:bg-slate-50'
                       }`}
                     >
                       Multiple Students
@@ -933,8 +933,8 @@ export function AdminFineManagement({
                       onClick={() => setRecipientMode('class')}
                       className={`p-2 rounded-lg border font-medium text-center transition-colors cursor-pointer ${
                         recipientMode === 'class'
-                          ? 'border-[#581C2D] bg-[#581C2D] text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-[#0A2240] bg-[#0A2240] text-white'
+                          : 'border-slate-300 dark:border-[#1E3A5F] bg-white dark:bg-[#061325] text-slate-700 dark:text-[#CBD5E1] hover:bg-slate-50'
                       }`}
                     >
                       Entire Cohort / Class
@@ -953,7 +953,7 @@ export function AdminFineManagement({
                           label: `${s.fullName} (${s.rollNumber}) · ${s.department}`,
                         }))}
                         customPlaceholder="Type student UID..."
-                        selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
+                        selectClassName="w-full px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-slate-800"
                         required
                       />
                     </div>
@@ -986,7 +986,7 @@ export function AdminFineManagement({
                           ...uniqueDepartments.map((dept) => ({ value: dept, label: dept })),
                         ]}
                         customPlaceholder="Type department or cohort..."
-                        selectClassName="w-full px-3 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg text-slate-800"
+                        selectClassName="w-full px-3 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-slate-800"
                       />
                     </div>
                   )}
@@ -1003,7 +1003,7 @@ export function AdminFineManagement({
                   value={fineForm.title}
                   onChange={(e) => setFineForm({ ...fineForm, title: e.target.value })}
                   placeholder="e.g. Late Return of Archival Monograph, AV Equipment Retention..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
+                  className="w-full px-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg focus:outline-none focus:border-[#0A7C7E]"
                   required
                 />
               </div>
@@ -1018,7 +1018,7 @@ export function AdminFineManagement({
                   value={fineForm.description}
                   onChange={(e) => setFineForm({ ...fineForm, description: e.target.value })}
                   placeholder="Provide precise details of the fee or infraction..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg focus:outline-none focus:border-[#581C2D]"
+                  className="w-full px-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg focus:outline-none focus:border-[#0A7C7E]"
                 />
               </div>
 
@@ -1055,7 +1055,7 @@ export function AdminFineManagement({
                     onChange={(e) =>
                       setFineForm({ ...fineForm, amount: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -1071,7 +1071,7 @@ export function AdminFineManagement({
                     type="date"
                     value={fineForm.issueDate}
                     onChange={(e) => setFineForm({ ...fineForm, issueDate: e.target.value })}
-                    className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -1084,7 +1084,7 @@ export function AdminFineManagement({
                     type="date"
                     value={fineForm.dueDate}
                     onChange={(e) => setFineForm({ ...fineForm, dueDate: e.target.value })}
-                    className="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg font-mono-tabular"
                     required
                   />
                 </div>
@@ -1107,7 +1107,7 @@ export function AdminFineManagement({
                       { value: 'cancelled', label: 'Cancelled' },
                     ]}
                     customPlaceholder="Type settlement status..."
-                    selectClassName="w-full px-3.5 py-2 text-xs bg-[#FFF7ED] border border-slate-300 rounded-lg"
+                    selectClassName="w-full px-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg"
                   />
                 </div>
               )}
@@ -1148,7 +1148,7 @@ export function AdminFineManagement({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#581C2D] text-white font-semibold rounded-lg hover:bg-[#7A1833]"
+                  className="px-5 py-2 bg-[#0A7C7E] text-white font-semibold rounded-lg hover:bg-[#086365] cursor-pointer"
                 >
                   {editingFine ? 'Save Changes' : 'Issue Fine Notice'}
                 </button>

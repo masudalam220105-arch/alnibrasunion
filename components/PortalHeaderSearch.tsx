@@ -121,7 +121,7 @@ export function PortalHeaderSearch({
         }}
         aria-label="Toggle portal search"
         data-testid="portal-mobile-search-toggle"
-        className="md:hidden p-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED] hover:border-[#9F1239] dark:hover:border-[#D4A72C] transition-colors cursor-pointer"
+        className="md:hidden p-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-[#F8FAFC] hover:border-[#0A7C7E] dark:hover:border-[#14B8A6] transition-colors cursor-pointer"
       >
         {mobileExpanded ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
       </button>
@@ -135,7 +135,7 @@ export function PortalHeaderSearch({
         }`}
       >
         <div className="relative group">
-          <Search className="w-4 h-4 text-[#64748B] dark:text-[#CBD5E1] group-focus-within:text-[#9F1239] dark:group-focus-within:text-[#D4A72C] transition-colors absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#64748B] dark:text-[#CBD5E1] group-focus-within:text-[#0A7C7E] dark:group-focus-within:text-[#14B8A6] transition-colors absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             ref={inputRef}
             type="search"
@@ -148,7 +148,7 @@ export function PortalHeaderSearch({
             placeholder="Search announcements, notices, users, dept..."
             aria-label="Search announcements, notices, or users by name or department"
             data-testid="portal-header-search-input"
-            className="w-full pl-9 pr-14 py-2 text-xs bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C] focus:ring-2 focus:ring-[#9F1239]/15 dark:focus:ring-[#D4A72C]/20 transition-all shadow-xs"
+            className="w-full pl-9 pr-14 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0A7C7E] dark:focus:border-[#14B8A6] focus:ring-2 focus:ring-[#0A7C7E]/15 dark:focus:ring-[#14B8A6]/20 transition-all shadow-xs"
           />
           {query ? (
             <button
@@ -159,14 +159,14 @@ export function PortalHeaderSearch({
               }}
               data-testid="portal-header-search-clear"
               aria-label="Clear portal search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#1E293B] dark:hover:text-white rounded cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0A2240] dark:hover:text-white rounded cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
             <kbd
               aria-hidden="true"
-              className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[#64748B] dark:text-[#CBD5E1] bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded absolute right-2.5 top-1/2 -translate-y-1/2"
+              className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[#64748B] dark:text-[#CBD5E1] bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded absolute right-2.5 top-1/2 -translate-y-1/2"
             >
               /
             </kbd>
@@ -182,10 +182,10 @@ export function PortalHeaderSearch({
               exit={{ opacity: 0, y: 4, scale: 0.98 }}
               transition={{ duration: 0.16, ease: ALNIBRAS_EASE }}
               data-testid="portal-header-search-results"
-              className="absolute left-0 right-0 md:left-auto md:right-0 md:w-[430px] mt-2 bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl shadow-2xl z-50 overflow-hidden"
+              className="absolute left-0 right-0 md:left-auto md:right-0 md:w-[430px] mt-2 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-2xl z-50 overflow-hidden"
             >
               {/* Category Filter Strip */}
-              <div className="px-3 py-2.5 bg-[#FFF7ED] dark:bg-[#14090E] border-b border-[#EAD8C8] dark:border-[#4A1D2D] flex flex-wrap items-center gap-1.5">
+              <div className="px-3 py-2.5 bg-[#F8FAFC] dark:bg-[#061325] border-b border-[#E2E8F0] dark:border-[#1E3A5F] flex flex-wrap items-center gap-1.5">
                 {FILTER_TABS.map((tab) => {
                   const active = filter === tab.id;
                   return (
@@ -196,8 +196,8 @@ export function PortalHeaderSearch({
                       data-testid={`portal-search-filter-${tab.id}`}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#9F1239] text-white dark:bg-[#D4A72C] dark:text-[#1E293B]'
-                          : 'bg-white dark:bg-[#1E293B] text-[#64748B] dark:text-[#CBD5E1] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:text-[#1E293B] dark:hover:text-white'
+                          ? 'bg-[#0A7C7E] text-white dark:bg-[#F58B00] dark:text-[#0A2240]'
+                          : 'bg-white dark:bg-[#0D1F38] text-[#64748B] dark:text-[#CBD5E1] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:text-[#0A2240] dark:hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -210,7 +210,7 @@ export function PortalHeaderSearch({
               </div>
 
               {/* Result Items */}
-              <div className="max-h-80 overflow-y-auto divide-y divide-[#EAD8C8] dark:divide-[#4A1D2D]">
+              <div className="max-h-80 overflow-y-auto divide-y divide-[#E2E8F0] dark:divide-[#1E3A5F]">
                 {results.length === 0 ? (
                   <div className="p-6 text-center text-xs text-[#64748B] dark:text-[#CBD5E1]">
                     No announcements, notices, or users matched &ldquo;{query}&rdquo;.
@@ -222,10 +222,10 @@ export function PortalHeaderSearch({
                       type="button"
                       onClick={() => handleChoose(item)}
                       data-testid={`portal-search-item-${item.kind}-${item.id}`}
-                      className="w-full text-left px-3.5 py-3 hover:bg-[#FFF7ED] dark:hover:bg-[#261018] transition-colors flex items-start gap-3 cursor-pointer group"
+                      className="w-full text-left px-3.5 py-3 hover:bg-[#F8FAFC] dark:hover:bg-[#0F2D52] transition-colors flex items-start gap-3 cursor-pointer group"
                     >
                       {item.kind === 'user' && item.avatarUrl ? (
-                        <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D4A72C]/60 shrink-0 mt-0.5">
+                        <div className="w-9 h-9 rounded-full overflow-hidden border border-[#F58B00]/60 shrink-0 mt-0.5">
                           <SafeImage
                             src={item.avatarUrl}
                             alt={item.title}
@@ -236,10 +236,10 @@ export function PortalHeaderSearch({
                         <div
                           className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
                             item.kind === 'announcement'
-                              ? 'bg-[#FFF7ED] dark:bg-[#261018] border-[#D4A72C]/40 text-[#9F1239] dark:text-[#D4A72C]'
+                              ? 'bg-[#FFF7ED] dark:bg-[#0F2D52] border-[#FED7AA] dark:border-[#F58B00]/40 text-[#F58B00]'
                               : item.kind === 'notice'
-                              ? 'bg-[#FFF7ED] dark:bg-[#261018] border-[#581C2D]/25 dark:border-[#D4A72C]/35 text-[#581C2D] dark:text-[#FDA4AF]'
-                              : 'bg-[#FFF7ED] dark:bg-[#261018] border-[#9F1239]/25 dark:border-[#D4A72C]/35 text-[#9F1239] dark:text-[#D4A72C]'
+                              ? 'bg-[#F8FAFC] dark:bg-[#0F2D52] border-[#0A2240]/20 dark:border-[#14B8A6]/35 text-[#0A2240] dark:text-[#14B8A6]'
+                              : 'bg-[#F0FDFA] dark:bg-[#0F2D52] border-[#0A7C7E]/25 dark:border-[#14B8A6]/35 text-[#0A7C7E] dark:text-[#14B8A6]'
                           }`}
                         >
                           {item.kind === 'announcement' ? (
@@ -254,12 +254,12 @@ export function PortalHeaderSearch({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-white truncate">
+                          <p className="text-xs font-bold text-[#0A2240] dark:text-white truncate">
                             {item.title}
                           </p>
                           <ArrowUpRight className="w-3.5 h-3.5 text-[#64748B] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                         </div>
-                        <p className="text-[11px] font-medium text-[#9F1239] dark:text-[#D4A72C] truncate mt-0.5">
+                        <p className="text-[11px] font-medium text-[#0A7C7E] dark:text-[#14B8A6] truncate mt-0.5">
                           {item.kind === 'user' && item.department ? (
                             <span className="inline-flex items-center gap-1">
                               <Building2 className="w-3 h-3 shrink-0" />

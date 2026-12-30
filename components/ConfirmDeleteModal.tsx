@@ -64,9 +64,9 @@ export function ConfirmDeleteModal({
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ duration: 0.22, ease: ALNIBRAS_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl max-w-md w-full overflow-hidden shadow-2xl"
+            className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl max-w-md w-full overflow-hidden shadow-2xl"
           >
-            <div className="bg-[#581C2D] text-white px-6 py-4 flex items-center justify-between border-b border-[#D4A72C]/30">
+            <div className="bg-[#0A2240] text-white px-6 py-4 flex items-center justify-between border-b border-[#F58B00]/30">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#991B1B]/30 border border-[#EF4444]/40 flex items-center justify-center text-[#FCA5A5]">
                   <AlertTriangle className="w-4 h-4" />
@@ -90,7 +90,7 @@ export function ConfirmDeleteModal({
 
             <div className="p-6 space-y-5">
               {itemLabel && (
-                <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-[#14090E] border border-slate-200 dark:border-[#4A1D2D] rounded-lg text-xs font-semibold text-[#581C2D] dark:text-[#FFF7ED] truncate">
+                <div className="px-3.5 py-2.5 bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] truncate">
                   {itemLabel}
                 </div>
               )}
@@ -101,13 +101,13 @@ export function ConfirmDeleteModal({
                 This action will permanently remove the selected record from the AL-NIBRAS database and update all associated logs.
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E2E8F0] dark:border-[#1E3A5F]">
                 <motion.button
                   type="button"
                   onClick={onCancel}
                   disabled={busy}
                   whileTap={{ scale: 0.97 }}
-                  className="px-4 py-2.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-semibold text-[#475569] dark:text-[#94A3B8] hover:bg-[#FFF7ED] dark:hover:bg-white/5 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold text-[#475569] dark:text-[#94A3B8] hover:bg-[#F8FAFC] dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   Cancel
                 </motion.button>

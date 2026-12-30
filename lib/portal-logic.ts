@@ -3,9 +3,12 @@ import type {
   ActivityActionType,
   ActivityLog,
   Announcement,
+  AssignmentRecord,
+  AssignmentSubmissionRecord,
   CalendarEvent,
   ChatMessage,
   ContentStatus,
+  CourseRecord,
   DirectMessage,
   ExpenseRecord,
   FineRecord,
@@ -22,6 +25,7 @@ import type {
   StudentDueRecord,
   StudentPointSummary,
   StudentResultRecord,
+  StudyResource,
   UnionFinancialSummary,
   UserProfile,
   UserRole,
@@ -1327,4 +1331,85 @@ export function buildPublicProgramHighlights(
     };
   });
 }
+
+export function filterCourses(
+  courses: CourseRecord[],
+  options: { query?: string; department?: string; includeDrafts?: boolean } = {}
+): CourseRecord[] {
+  const { query = '', department = 'all', includeDrafts = false } = options;
+  const q = query.trim().toLowerCase();
+  return (courses || []).filter((c) => {
+    if (!includeDrafts && c.status !== 'published') return false;
+    if (department !== 'all' && c.department !== department) return false;
+    if (!q) return true;
+    return (
+      c.title.toLowerCase().includes(q) ||
+      c.code.toLowerCase().includes(q) ||
+      c.instructorName.toLowerCase().includes(q) ||
+      c.department.toLowerCase().includes(q)
+    );
+  });
+}
+
+export function filterStudyResources(
+  resources: StudyResource[],
+  options: { query?: string; subject?: string; includeDrafts?: boolean } = {}
+): StudyResource[] {
+  const { query = '', subject = 'all', includeDrafts = false } = options;
+  const q = query.trim().toLowerCase();
+  return (resources || []).filter((r) => {
+    if (!includeDrafts && r.status !== 'published') return false;
+    if (subject !== 'all' && r.subject !== subject) return false;
+    if (!q) return true;
+    return (
+      r.title.toLowerCase().includes(q) ||
+      r.description.toLowerCase().includes(q) ||
+      r.subject.toLowerCase().includes(q) ||
+      r.fileType.toLowerCase().includes(q)
+    );
+  });
+}
+
+export function getAssignmentStatusForStudent(
+  assignment: AssignmentRecord,
+  submission?: AssignmentSubmissionRecord | null,
+  nowDateISO: string = getIndiaDateISO()
+): 'graded' | 'submitted' | 'overdue' | 'pending' {
+  if (submission) {
+    return submission.status === 'graded' ? 'graded' : 'submitted';
+  }
+  if (assignment.dueDate && assignment.dueDate < nowDateISO) {
+    return 'overdue';
+  }
+  return 'pending';
+}
+
+export function computeAcademicOverviewMetrics(params: {
+  courses: CourseRecord[];
+  resources: StudyResource[];
+  assignments: AssignmentRecord[];
+  submissions: AssignmentSubmissionRecord[];
+  studentUid?: string;
+}) {
+  const publishedCourses = (params.courses || []).filter((c) => c.status === 'published');
+  const publishedResources = (params.resources || []).filter((r) => r.status === 'published');
+  const publishedAssignments = (params.assignments || []).filter((a) => a.status === 'published');
+  const studentSubs = params.studentUid
+    ? (params.submissions || []).filter((s) => s.studentUid === params.studentUid)
+    : params.submissions || [];
+
+  const submittedIds = new Set(studentSubs.map((s) => s.assignmentId));
+  const pendingCount = publishedAssignments.filter((a) => !submittedIds.has(a.id)).length;
+  const gradedSubs = studentSubs.filter((s) => s.status === 'graded');
+
+  return {
+    courseCount: publishedCourses.length,
+    materialCount: publishedResources.length,
+    assignmentCount: publishedAssignments.length,
+    submittedCount: studentSubs.length,
+    pendingAssignmentCount: pendingCount,
+    gradedCount: gradedSubs.length,
+  };
+}
+
 

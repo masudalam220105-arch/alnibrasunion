@@ -2,12 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { computeFinancialSummary, recomputeStudentPointSummaries } from './portal-logic';
 import {
+  OFFICIAL_ALNIBRAS_LOGO_URL,
+  OFFICIAL_INSTITUTION,
+  OFFICIAL_TAGLINE,
   getInitialBranding,
   getInitialCertificateSettings,
   getInitialCredentials,
   getInitialHomepageConfig,
   getInitialPortalState,
   getInitialSlideshow,
+  resolveOfficialTagline,
   type StoredCredentialMap,
 } from './seed-data';
 import { emitPortalUpdate, type PortalEventTopic } from './portal-events';
@@ -300,13 +304,35 @@ export function loadServerStore(): PersistedServerStore {
           if (!Array.isArray(parsed.state.gallery)) parsed.state.gallery = [];
           if (!Array.isArray(parsed.state.videos)) parsed.state.videos = [];
           if (!Array.isArray(parsed.state.resources)) parsed.state.resources = [];
+          if (!Array.isArray(parsed.state.courses)) parsed.state.courses = [];
+          if (!Array.isArray(parsed.state.assignments)) parsed.state.assignments = [];
+          if (!Array.isArray(parsed.state.assignmentSubmissions)) {
+            parsed.state.assignmentSubmissions = [];
+          }
           if (!Array.isArray(parsed.state.messages)) parsed.state.messages = [];
           if (!Array.isArray(parsed.state.notifications)) parsed.state.notifications = [];
           if (!Array.isArray(parsed.state.activityLogs))
             parsed.state.activityLogs = freshSeed.activityLogs;
           if (!parsed.state.settings) parsed.state.settings = freshSeed.settings;
+          else {
+            parsed.state.settings.motto = resolveOfficialTagline(parsed.state.settings.motto);
+          }
           if (!parsed.state.branding) parsed.state.branding = getInitialBranding();
+          else {
+            parsed.state.branding.logoUrl = parsed.state.branding.logoUrl || OFFICIAL_ALNIBRAS_LOGO_URL;
+            parsed.state.branding.tagline = resolveOfficialTagline(parsed.state.branding.tagline);
+            parsed.state.branding.batchSubtitle =
+              parsed.state.branding.batchSubtitle || OFFICIAL_INSTITUTION;
+          }
           if (!parsed.state.homepageConfig) parsed.state.homepageConfig = getInitialHomepageConfig();
+          else {
+            parsed.state.homepageConfig.heroSubheading = resolveOfficialTagline(
+              parsed.state.homepageConfig.heroSubheading
+            );
+            parsed.state.homepageConfig.welcomeDescription = resolveOfficialTagline(
+              parsed.state.homepageConfig.welcomeDescription
+            );
+          }
           if (!Array.isArray(parsed.state.fines)) parsed.state.fines = [];
           if (!Array.isArray(parsed.state.chatMessages)) parsed.state.chatMessages = [];
           if (!Array.isArray(parsed.state.programResults)) parsed.state.programResults = [];
@@ -824,6 +850,11 @@ export function scopeStateForActor(
       gallery: (state.gallery || []).filter((g) => g.status === 'published'),
       videos: (state.videos || []).filter((v) => v.status === 'published'),
       resources: (state.resources || []).filter((r) => r.status === 'published'),
+      courses: (state.courses || []).filter((c) => c.status === 'published'),
+      assignments: (state.assignments || []).filter((a) => a.status === 'published'),
+      assignmentSubmissions: (state.assignmentSubmissions || []).filter(
+        (sub) => sub.studentUid === actor.uid
+      ),
       programResults: (state.programResults || []).filter((p) => p.status === 'published'),
       studentResults: (state.studentResults || []).filter((sr) => sr.status === 'published'),
       certificates: (state.certificates || []).filter((c) => c.status === 'active'),
@@ -899,6 +930,10 @@ export function scopeStateForActor(
     videos: (state.videos || []).filter(
       (v) => (v.destination || 'public') === 'public' && v.status === 'published'
     ),
+    courses: (state.courses || []).filter((c) => c.status === 'published'),
+    resources: [],
+    assignments: [],
+    assignmentSubmissions: [],
   };
 }
 

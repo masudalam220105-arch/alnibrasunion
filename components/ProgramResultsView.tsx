@@ -347,13 +347,13 @@ export function ProgramResultsView({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#581C2D] text-white rounded-xl p-6 border border-[#D4A72C]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#0A2240] text-white rounded-xl p-6 border border-[#14B8A6]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-[#D4A72C] text-xs font-bold uppercase tracking-widest mb-1">
-            <Trophy className="w-4 h-4" /> Official Result, Automatic Points & Certificate Engine
+          <div className="inline-flex items-center gap-2 text-[#14B8A6] text-xs font-bold uppercase tracking-widest mb-1">
+            <Trophy className="w-4 h-4 text-[#F58B00]" /> Official Result, Automatic Points &amp; Certificate Engine
           </div>
           <h2 className="font-serif text-2xl font-bold">
-            Program Results & Honors Conferment
+            Program Results &amp; Honors Conferment
           </h2>
           <p className="text-slate-300 text-sm mt-1">
             {isAdmin
@@ -366,7 +366,7 @@ export function ProgramResultsView({
             type="button"
             onClick={openCreateModal}
             data-testid="open-publish-result-modal"
-            className="inline-flex items-center gap-2 bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] font-semibold px-5 py-2.5 rounded-lg text-sm transition-all shadow-md shrink-0"
+            className="inline-flex items-center gap-2 bg-[#F58B00] hover:bg-[#EA580C] text-[#0A2240] font-bold px-5 py-2.5 rounded-lg text-sm transition-all shadow-md shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Publish New Program Result
           </button>
@@ -374,36 +374,36 @@ export function ProgramResultsView({
       </div>
 
       {/* Automatic Point Formula Reference Strip */}
-      <div className="bg-white border border-[#EAD8C8] rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#581C2D]">
-          <Sparkles className="w-4 h-4 text-[#D4A72C]" /> Official Point Calculation Formula:
+      <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A2240] dark:text-white">
+          <Sparkles className="w-4 h-4 text-[#F58B00]" /> Official Point Calculation Formula:
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+          <span className="px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-semibold">
             1st Place = 3 pts
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-semibold">
+          <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold">
             2nd Place = 2 pts
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-orange-900 font-semibold">
+          <span className="px-2.5 py-1 rounded-md bg-[#FFF7ED] dark:bg-orange-950/40 border border-[#FED7AA] dark:border-orange-900 text-[#EA580C] dark:text-[#F58B00] font-semibold">
             3rd Place = 1 pt
           </span>
           <span className="text-slate-400 font-bold">+</span>
-          <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">
+          <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-semibold">
             A Grade = 5 pts
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-[#FFF7ED] border border-[#D4A72C]/45 text-[#9F1239] font-semibold">
+          <span className="px-2.5 py-1 rounded-md bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-[#0A7C7E] dark:text-[#14B8A6] font-semibold">
             B Grade = 3 pts
           </span>
           <span className="text-slate-400 font-bold">=</span>
-          <span className="px-2.5 py-1 rounded-md bg-[#581C2D] text-[#D4A72C] font-mono font-bold">
+          <span className="px-2.5 py-1 rounded-md bg-[#0A2240] text-[#F58B00] font-mono font-bold tabular-nums">
             Max 8 pts / Program
           </span>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-[#EAD8C8] p-4 flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
+      <div className="bg-white dark:bg-[#0D1F38] rounded-xl border border-[#E2E8F0] dark:border-[#1E3A5F] p-4 flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
         <div className="relative w-full sm:max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -411,17 +411,17 @@ export function ProgramResultsView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search programs, winners, student names, or categories..."
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[#EAD8C8] focus:outline-none focus:border-[#581C2D]"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
               categoryFilter === 'all'
-                ? 'bg-[#581C2D] text-white'
-                : 'bg-[#FFF7ED] text-[#475569] hover:bg-[#EAD8C8]/60'
+                ? 'bg-[#0A2240] text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#061325] text-[#475569] dark:text-[#94A3B8] hover:bg-slate-200/70'
             }`}
           >
             All Categories
@@ -431,10 +431,10 @@ export function ProgramResultsView({
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 categoryFilter === cat
-                  ? 'bg-[#581C2D] text-white'
-                  : 'bg-[#FFF7ED] text-[#475569] hover:bg-[#EAD8C8]/60'
+                  ? 'bg-[#0A2240] text-white'
+                  : 'bg-[#F8FAFC] dark:bg-[#061325] text-[#475569] dark:text-[#94A3B8] hover:bg-slate-200/70'
               }`}
             >
               {cat}
@@ -445,10 +445,10 @@ export function ProgramResultsView({
 
       {/* Results List */}
       {filteredResults.length === 0 ? (
-        <div className="bg-white rounded-xl border border-[#EAD8C8] p-12 text-center">
-          <Trophy className="w-10 h-10 text-[#9F1239] mx-auto mb-3 opacity-60" />
-          <h3 className="font-serif text-lg font-bold text-[#581C2D]">No Program Results Found</h3>
-          <p className="text-sm text-[#475569] mt-1">
+        <div className="bg-white dark:bg-[#0D1F38] rounded-xl border border-[#E2E8F0] dark:border-[#1E3A5F] p-12 text-center">
+          <Trophy className="w-10 h-10 text-[#0A7C7E] mx-auto mb-3 opacity-60" />
+          <h3 className="font-serif text-lg font-bold text-[#0A2240] dark:text-white">No Program Results Found</h3>
+          <p className="text-sm text-[#475569] dark:text-[#94A3B8] mt-1">
             No program results match your current filter criteria.
           </p>
         </div>
@@ -458,20 +458,20 @@ export function ProgramResultsView({
             <div
               key={res.id}
               data-testid={`program-result-card-${res.id}`}
-              className="bg-white rounded-xl border border-[#EAD8C8] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
+              className="bg-white dark:bg-[#0D1F38] rounded-xl border border-[#E2E8F0] dark:border-[#1E3A5F] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
             >
               <div className="p-6 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#581C2D]/10 text-[#581C2D] text-xs font-bold uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#0A7C7E]/10 text-[#0A7C7E] dark:text-[#14B8A6] text-xs font-bold uppercase tracking-wider">
                         {res.category}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs text-[#64748B] font-mono">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#64748B] dark:text-[#94A3B8] font-mono">
                         <Calendar className="w-3.5 h-3.5" /> Program: {res.programDate}
                       </span>
                       {res.publicationDate && (
-                        <span className="inline-flex items-center gap-1 text-xs text-[#9F1239] font-mono">
+                        <span className="inline-flex items-center gap-1 text-xs text-[#0A7C7E] dark:text-[#14B8A6] font-mono">
                           · Published: {res.publicationDate}
                         </span>
                       )}
@@ -487,10 +487,10 @@ export function ProgramResultsView({
                         </span>
                       )}
                     </div>
-                    <h3 className="font-serif text-xl font-bold text-[#581C2D]">
+                    <h3 className="font-serif text-xl font-bold text-[#0A2240] dark:text-white">
                       {res.programName}
                     </h3>
-                    <p className="text-sm text-[#475569] leading-relaxed">{res.description}</p>
+                    <p className="text-sm text-[#475569] dark:text-[#CBD5E1] leading-relaxed">{res.description}</p>
                   </div>
 
                   {isAdmin && (
@@ -499,9 +499,9 @@ export function ProgramResultsView({
                         type="button"
                         onClick={() => openEditModal(res)}
                         data-testid={`edit-program-result-${res.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAD8C8] text-xs font-semibold text-[#581C2D] hover:bg-[#FFF7ED] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold text-[#0A2240] dark:text-white hover:bg-[#F8FAFC] dark:hover:bg-white/5 transition-colors cursor-pointer"
                       >
-                        <Edit3 className="w-3.5 h-3.5" /> Edit Result
+                        <Edit3 className="w-3.5 h-3.5 text-[#0A7C7E]" /> Edit Result
                       </button>
                       <button
                         type="button"
@@ -513,7 +513,7 @@ export function ProgramResultsView({
                           })
                         }
                         data-testid={`delete-program-result-${res.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50/50 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/30 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-100 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Delete
                       </button>
@@ -523,54 +523,54 @@ export function ProgramResultsView({
 
                 {/* Winner Highlight Banner */}
                 {res.winnerSummary && (
-                  <div className="bg-amber-50/80 border border-[#D4A72C]/40 rounded-lg p-3.5 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#D4A72C] text-[#1E293B] flex items-center justify-center shrink-0">
+                  <div className="bg-[#F8FAFC] dark:bg-[#061325] border border-[#0A7C7E]/30 rounded-lg p-3.5 flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#F58B00] text-[#0A2240] flex items-center justify-center shrink-0">
                       <Medal className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-[#9F1239]">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-[#0A7C7E] dark:text-[#14B8A6]">
                         Official Honors Summary
                       </div>
-                      <div className="text-sm font-bold text-[#581C2D]">{res.winnerSummary}</div>
+                      <div className="text-sm font-bold text-[#0A2240] dark:text-white">{res.winnerSummary}</div>
                     </div>
                   </div>
                 )}
 
                 {/* Participating Students, Points & Certificates Table */}
                 {res.participants && res.participants.length > 0 && (
-                  <div className="border border-[#EAD8C8] rounded-xl overflow-hidden">
-                    <div className="bg-[#FFF7ED] px-4 py-2.5 border-b border-[#EAD8C8] flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#581C2D]">
-                        Student Standings, Automatic Points & Digital Certificates (
+                  <div className="border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl overflow-hidden">
+                    <div className="bg-[#F8FAFC] dark:bg-[#061325] px-4 py-2.5 border-b border-[#E2E8F0] dark:border-[#1E3A5F] flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#0A2240] dark:text-white">
+                        Student Standings, Automatic Points &amp; Digital Certificates (
                         {res.participants.length})
                       </span>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="border-b border-[#EAD8C8] bg-[#FFF7ED] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                          <tr className="border-b border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                             <th className="py-2.5 px-4">Student Scholar</th>
                             <th className="py-2.5 px-3">Position</th>
                             <th className="py-2.5 px-3">Grade</th>
                             <th className="py-2.5 px-3">Points Breakdown</th>
                             <th className="py-2.5 px-3">Total Points</th>
-                            <th className="py-2.5 px-4 text-right">Certificate & Actions</th>
+                            <th className="py-2.5 px-4 text-right">Certificate &amp; Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EAD8C8] text-sm">
+                        <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#1E3A5F] text-sm">
                           {res.participants.map((p) => {
                             const calc = calculateResultPoints(p.position, p.grade);
                             const cert = findCertificateForParticipant(res, p);
                             return (
-                              <tr key={p.id} className="hover:bg-[#FFF7ED]/50 transition-colors">
+                              <tr key={p.id} className="hover:bg-[#F8FAFC] dark:hover:bg-white/5 transition-colors">
                                 <td className="py-3 px-4">
                                   <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 rounded-full bg-[#581C2D] text-[#D4A72C] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                                    <div className="w-8 h-8 rounded-full bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
                                       {p.name.charAt(0)}
                                     </div>
                                     <div>
-                                      <div className="font-semibold text-[#581C2D]">{p.name}</div>
-                                      <div className="text-[11px] font-mono text-[#64748B]">
+                                      <div className="font-semibold text-[#0A2240] dark:text-white">{p.name}</div>
+                                      <div className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
                                         {p.studentId || 'AN-SCHOLAR'}
                                         {p.remarks ? ` · ${p.remarks}` : ''}
                                       </div>
@@ -585,7 +585,7 @@ export function ProgramResultsView({
                                         : calc.position === '2nd Place'
                                         ? 'bg-slate-200 text-slate-900'
                                         : calc.position === '3rd Place'
-                                        ? 'bg-orange-100 text-orange-900'
+                                        ? 'bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA]'
                                         : 'bg-slate-100 text-slate-600'
                                     }`}
                                   >
@@ -598,18 +598,18 @@ export function ProgramResultsView({
                                       calc.grade === 'A'
                                         ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                                         : calc.grade === 'B'
-                                        ? 'bg-[#FFF7ED] text-[#9F1239] border border-[#D4A72C]/50'
-                                        : 'bg-[#FFF7ED] text-[#1E293B] border border-[#EAD8C8]'
+                                        ? 'bg-teal-50 text-[#0A7C7E] border border-[#14B8A6]/40'
+                                        : 'bg-slate-100 text-[#334155] border border-slate-200'
                                     }`}
                                   >
                                     {calc.grade === 'None' ? 'None' : `${calc.grade} Grade`}
                                   </span>
                                 </td>
-                                <td className="py-3 px-3 font-mono text-xs text-[#475569]">
+                                <td className="py-3 px-3 font-mono text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
                                   Pos ({calc.positionPoints}) + Grade ({calc.gradePoints})
                                 </td>
                                 <td className="py-3 px-3">
-                                  <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#581C2D] text-[#D4A72C] font-mono text-xs font-bold">
+                                  <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#0A2240] text-[#F58B00] font-mono text-xs font-bold tabular-nums">
                                     +{calc.totalPoints} pts
                                   </span>
                                 </td>
@@ -618,10 +618,10 @@ export function ProgramResultsView({
                                     <button
                                       type="button"
                                       onClick={() => setPreviewCertificate(cert)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#EAD8C8] bg-white hover:bg-[#FFF7ED] text-xs font-semibold text-[#581C2D] transition-colors"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] hover:bg-[#F8FAFC] text-xs font-semibold text-[#0A2240] dark:text-white transition-colors cursor-pointer"
                                       title="Preview Official Certificate"
                                     >
-                                      <Eye className="w-3.5 h-3.5 text-[#9F1239]" /> Preview
+                                      <Eye className="w-3.5 h-3.5 text-[#0A7C7E]" /> Preview
                                     </button>
                                     <button
                                       type="button"
@@ -634,7 +634,7 @@ export function ProgramResultsView({
                                         )
                                       }
                                       data-testid={`download-cert-${p.id}`}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#581C2D] hover:bg-[#7A1833] text-[#D4A72C] text-xs font-semibold transition-colors"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A7C7E] hover:bg-[#086365] text-white text-xs font-semibold transition-colors cursor-pointer"
                                       title="Download A4 Landscape Certificate PDF"
                                     >
                                       <Download className="w-3.5 h-3.5" /> PDF
@@ -649,7 +649,7 @@ export function ProgramResultsView({
                                             title: `${p.name} (${res.programName})`,
                                           })
                                         }
-                                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors"
+                                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
                                         title="Remove student result and deduct points"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -672,9 +672,9 @@ export function ProgramResultsView({
                     <a
                       href={res.documentUrl}
                       download={res.documentName || 'Result_Sheet.pdf'}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF7ED] hover:bg-[#EAD8C8] text-[#581C2D] text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#061325] hover:bg-slate-200/70 text-[#0A2240] dark:text-white border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold transition-colors"
                     >
-                      <FileText className="w-3.5 h-3.5 text-[#9F1239]" />
+                      <FileText className="w-3.5 h-3.5 text-[#0A7C7E]" />
                       {res.documentName || 'Download Official Scoresheet'}
                       <Download className="w-3 h-3 ml-1" />
                     </a>
@@ -689,10 +689,10 @@ export function ProgramResultsView({
       {/* Admin Create / Edit Result Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-[#EAD8C8] max-w-4xl w-full overflow-hidden shadow-2xl my-8">
-            <div className="bg-[#581C2D] text-white px-6 py-4 flex items-center justify-between border-b border-[#D4A72C]/30">
+          <div className="bg-white dark:bg-[#0D1F38] rounded-2xl border border-[#E2E8F0] dark:border-[#1E3A5F] max-w-4xl w-full overflow-hidden shadow-2xl my-8">
+            <div className="bg-[#0A2240] text-white px-6 py-4 flex items-center justify-between border-b border-[#14B8A6]/30">
               <div className="flex items-center gap-2.5">
-                <Trophy className="w-5 h-5 text-[#D4A72C]" />
+                <Trophy className="w-5 h-5 text-[#F58B00]" />
                 <h3 className="font-serif text-lg font-bold">
                   {editingResult
                     ? 'Edit Program Result & Recalculate Student Points'
@@ -702,7 +702,7 @@ export function ProgramResultsView({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-slate-400 hover:text-white p-1 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -715,7 +715,7 @@ export function ProgramResultsView({
               {/* Program Metadata */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-1">
                     Program Name *
                   </label>
                   <input
@@ -724,12 +724,12 @@ export function ProgramResultsView({
                     value={programName}
                     onChange={(e) => setProgramName(e.target.value)}
                     placeholder="e.g. Annual Class Union Parliamentary Debate Championship"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#EAD8C8] focus:outline-none focus:border-[#581C2D]"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-1">
                     Program Venue
                   </label>
                   <input
@@ -738,12 +738,12 @@ export function ProgramResultsView({
                     onChange={(e) => setProgramVenue(e.target.value)}
                     placeholder="e.g. Al-Nibras Auditorium, Campus Hall"
                     data-testid="program-venue-input"
-                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#EAD8C8] focus:outline-none focus:border-[#581C2D]"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-1">
                     Publication Status
                   </label>
                   <SelectWithCustom
@@ -755,12 +755,12 @@ export function ProgramResultsView({
                       { value: 'draft', label: 'Draft (Internal Review Only)' },
                     ]}
                     customPlaceholder="Type publication status..."
-                    selectClassName="w-full px-3.5 py-2 text-sm rounded-lg border border-[#EAD8C8] bg-white focus:outline-none focus:border-[#581C2D]"
+                    selectClassName="w-full px-3.5 py-2 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-1">
                     Program Date *
                   </label>
                   <input
@@ -768,12 +768,12 @@ export function ProgramResultsView({
                     required
                     value={programDate}
                     onChange={(e) => setProgramDate(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#EAD8C8]"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-1">
                     Result Publication Date *
                   </label>
                   <input
@@ -781,12 +781,12 @@ export function ProgramResultsView({
                     required
                     value={publicationDate}
                     onChange={(e) => setPublicationDate(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#EAD8C8]"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#334155] dark:text-[#94A3B8] mb-1">
                     Program Description
                   </label>
                   <textarea
@@ -794,29 +794,29 @@ export function ProgramResultsView({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Provide details on evaluation criteria, judges, and program highlights..."
-                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#EAD8C8]"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white"
                   />
                 </div>
               </div>
 
               {/* Searchable Student Selection & Automatic Point Assignment */}
-              <div className="bg-[#FFF7ED] p-4 rounded-xl border border-[#EAD8C8] space-y-4">
+              <div className="bg-[#F8FAFC] dark:bg-[#061325] p-4 rounded-xl border border-[#E2E8F0] dark:border-[#1E3A5F] space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#581C2D] flex items-center gap-1.5">
-                      <UserPlus className="w-4 h-4 text-[#9F1239]" /> Select Participating Students & Assign Position / Grade
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A2240] dark:text-white flex items-center gap-1.5">
+                      <UserPlus className="w-4 h-4 text-[#0A7C7E]" /> Select Participating Students &amp; Assign Position / Grade
                     </h4>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                       Click any registered student below to add them to this program. Points are calculated automatically.
                     </p>
                   </div>
-                  <span className="text-xs font-mono font-bold text-[#581C2D] bg-white px-3 py-1 rounded-md border border-[#EAD8C8]">
+                  <span className="text-xs font-mono font-bold text-[#0A2240] dark:text-white bg-white dark:bg-[#0D1F38] px-3 py-1 rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] tabular-nums">
                     Selected: {participants.length} Student(s)
                   </span>
                 </div>
 
                 {/* Searchable Student Picker */}
-                <div className="bg-white rounded-lg border border-[#EAD8C8] p-3 space-y-2.5">
+                <div className="bg-white dark:bg-[#0D1F38] rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] p-3 space-y-2.5">
                   <div className="relative">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -824,7 +824,7 @@ export function ProgramResultsView({
                       value={studentSearch}
                       onChange={(e) => setStudentSearch(e.target.value)}
                       placeholder="Search registered students by name, Student ID (e.g. AN-2026-101), or department..."
-                      className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-[#EAD8C8] focus:outline-none focus:border-[#581C2D]"
+                      className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
@@ -837,19 +837,19 @@ export function ProgramResultsView({
                           onClick={() => handleSelectStudentForProgram(stu)}
                           disabled={alreadyAdded}
                           data-testid={`select-student-${stu.uid}`}
-                          className={`flex items-center justify-between gap-2 p-2 rounded-lg border text-left transition-all ${
+                          className={`flex items-center justify-between gap-2 p-2 rounded-lg border text-left transition-all cursor-pointer ${
                             alreadyAdded
-                              ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950 opacity-75 cursor-not-allowed'
-                              : 'bg-[#FFF7ED] hover:bg-[#581C2D]/5 border-[#EAD8C8] text-[#581C2D]'
+                              ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 opacity-75 cursor-not-allowed'
+                              : 'bg-[#F8FAFC] dark:bg-[#061325] hover:bg-[#0A7C7E]/5 border-[#E2E8F0] dark:border-[#1E3A5F] text-[#0A2240] dark:text-white'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-7 h-7 rounded-full bg-[#581C2D] text-[#D4A72C] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
                               {stu.fullName.charAt(0)}
                             </div>
                             <div className="truncate">
                               <div className="text-xs font-bold truncate">{stu.fullName}</div>
-                              <div className="text-[10px] font-mono text-[#64748B] truncate">
+                              <div className="text-[10px] font-mono text-[#64748B] dark:text-[#94A3B8] truncate">
                                 {stu.studentId} · Roll #{stu.rollNumber}
                               </div>
                             </div>
@@ -857,7 +857,7 @@ export function ProgramResultsView({
                           {alreadyAdded ? (
                             <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
                           ) : (
-                            <Plus className="w-4 h-4 text-[#9F1239] shrink-0" />
+                            <Plus className="w-4 h-4 text-[#0A7C7E] shrink-0" />
                           )}
                         </button>
                       );
@@ -867,7 +867,7 @@ export function ProgramResultsView({
 
                 {/* Selected Students Table with Position + Grade Selectors */}
                 {participants.length === 0 ? (
-                  <div className="bg-white border border-dashed border-[#EAD8C8] rounded-lg p-6 text-center text-xs text-[#64748B]">
+                  <div className="bg-white dark:bg-[#0D1F38] border border-dashed border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg p-6 text-center text-xs text-[#64748B]">
                     No students added yet. Click on one or more students above to assign their Position and Grade.
                   </div>
                 ) : (
@@ -877,14 +877,14 @@ export function ProgramResultsView({
                       return (
                         <div
                           key={p.id || idx}
-                          className="bg-white rounded-lg border border-[#EAD8C8] p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
+                          className="bg-white dark:bg-[#0D1F38] rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
                         >
                           <div className="sm:col-span-3 flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-[#581C2D] text-[#D4A72C] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
                               {p.name.charAt(0)}
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-[#581C2D] truncate">
+                              <div className="text-xs font-bold text-[#0A2240] dark:text-white truncate">
                                 {p.name}
                               </div>
                               <div className="text-[10px] font-mono text-[#64748B] truncate">
@@ -910,7 +910,7 @@ export function ProgramResultsView({
                                 label: pos === 'None' ? 'No Position (0 pt)' : pos,
                               }))}
                               customPlaceholder="Type position..."
-                              selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#EAD8C8] bg-white font-semibold text-[#581C2D]"
+                              selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
                             />
                           </div>
 
@@ -931,7 +931,7 @@ export function ProgramResultsView({
                                 label: g === 'None' ? 'None (0 pt)' : `${g} Grade`,
                               }))}
                               customPlaceholder="Type grade..."
-                              selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#EAD8C8] bg-white font-semibold text-[#581C2D]"
+                              selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
                             />
                           </div>
 
@@ -946,23 +946,23 @@ export function ProgramResultsView({
                                 updateParticipant(idx, { remarks: e.target.value })
                               }
                               placeholder="Optional citation note..."
-                              className="w-full px-2.5 py-1.5 text-xs rounded border border-[#EAD8C8]"
+                              className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] text-[#0A2240] dark:text-white"
                             />
                           </div>
 
                           <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
                             <div className="text-right">
-                              <div className="text-[10px] font-mono text-[#64748B]">
+                              <div className="text-[10px] font-mono text-[#64748B] tabular-nums">
                                 {calc.positionPoints} + {calc.gradePoints} pts
                               </div>
-                              <div className="inline-flex px-2 py-0.5 rounded bg-[#581C2D] text-[#D4A72C] font-mono text-xs font-bold">
+                              <div className="inline-flex px-2 py-0.5 rounded bg-[#0A2240] text-[#F58B00] font-mono text-xs font-bold tabular-nums">
                                 = {calc.totalPoints} pts
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={() => removeParticipantRow(idx)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+                              className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
                               title="Remove student from program"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -975,11 +975,11 @@ export function ProgramResultsView({
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EAD8C8]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0] dark:border-[#1E3A5F]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#EAD8C8] text-sm font-semibold text-[#475569]"
+                  className="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -987,7 +987,7 @@ export function ProgramResultsView({
                   type="submit"
                   disabled={isSubmitting}
                   data-testid="submit-program-result"
-                  className="px-6 py-2.5 rounded-lg bg-[#581C2D] hover:bg-[#7A1833] text-[#D4A72C] text-sm font-semibold transition-all shadow-sm disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-lg bg-[#0A7C7E] hover:bg-[#086365] text-white text-sm font-semibold transition-all shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting
                     ? 'Saving & Calculating Points...'

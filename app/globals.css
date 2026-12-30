@@ -3,58 +3,58 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --font-cinzel: 'Cinzel', Georgia, serif;
     --font-playfair: 'Playfair Display', Georgia, serif;
-    --font-poppins: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-montserrat: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-poppins: 'DM Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-montserrat: 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
-    /* Royal Burgundy & Antique Gold Portal Design Tokens */
-    --ux4g-royal: #9F1239;
-    --ux4g-indigo: #581C2D;
-    --ux4g-navy: #581C2D;
+    /* Al-Nibras Navy Blue, Calligraphic Teal & Flame Orange Design Tokens */
+    --ux4g-royal: #0A7C7E;
+    --ux4g-indigo: #0A2240;
+    --ux4g-navy: #0A2240;
     --ux4g-white: #FFFFFF;
-    --ux4g-bg: #FFF7ED;
-    --ux4g-surface-alt: #FEF0DC;
-    --ux4g-text: #1E293B;
+    --ux4g-bg: #FFFFFF;
+    --ux4g-surface-alt: #F8FAFC;
+    --ux4g-text: #0A2240;
     --ux4g-muted: #64748B;
-    --ux4g-border: #EAD8C8;
-    --ux4g-success: #16A34A;
-    --ux4g-warning: #D4A72C;
-    --ux4g-error: #9F1239;
-    --ux4g-info: #D4A72C;
+    --ux4g-border: #E2E8F0;
+    --ux4g-success: #0D9488;
+    --ux4g-warning: #F58B00;
+    --ux4g-error: #DC2626;
+    --ux4g-info: #0A7C7E;
 
     /* Theme aliases */
-    --alnibras-primary: #9F1239;
-    --alnibras-secondary: #581C2D;
-    --alnibras-gold: #D4A72C;
-    --alnibras-bg: #FFF7ED;
+    --alnibras-primary: #0A7C7E;
+    --alnibras-secondary: #0A2240;
+    --alnibras-gold: #F58B00;
+    --alnibras-bg: #FFFFFF;
     --alnibras-card: #FFFFFF;
-    --alnibras-text: #1E293B;
+    --alnibras-text: #0A2240;
     --alnibras-muted: #64748B;
-    --alnibras-border: #EAD8C8;
+    --alnibras-border: #E2E8F0;
   }
 
   .dark {
-    --ux4g-royal: #9F1239;
-    --ux4g-indigo: #581C2D;
-    --ux4g-navy: #1A0A10;
-    --ux4g-bg: #14090E;
-    --ux4g-surface-alt: #241018;
-    --ux4g-text: #FFF7ED;
-    --ux4g-muted: #CBD5E1;
-    --ux4g-border: #4A1D2D;
+    --ux4g-royal: #14B8A6;
+    --ux4g-indigo: #0F2D52;
+    --ux4g-navy: #061325;
+    --ux4g-bg: #061325;
+    --ux4g-surface-alt: #0D1F38;
+    --ux4g-text: #F8FAFC;
+    --ux4g-muted: #94A3B8;
+    --ux4g-border: #1E3A5F;
 
-    --alnibras-primary: #9F1239;
-    --alnibras-secondary: #1E293B;
-    --alnibras-gold: #D4A72C;
-    --alnibras-bg: #14090E;
-    --alnibras-card: #1E293B;
-    --alnibras-text: #FFF7ED;
-    --alnibras-muted: #CBD5E1;
-    --alnibras-border: #4A1D2D;
+    --alnibras-primary: #14B8A6;
+    --alnibras-secondary: #0D1F38;
+    --alnibras-gold: #F58B00;
+    --alnibras-bg: #061325;
+    --alnibras-card: #0D1F38;
+    --alnibras-text: #F8FAFC;
+    --alnibras-muted: #94A3B8;
+    --alnibras-border: #1E3A5F;
   }
 
   html {
@@ -162,9 +162,9 @@
   .animate-shimmer {
     background-image: linear-gradient(
       90deg,
-      rgba(159, 18, 57, 0.06) 0%,
-      rgba(212, 167, 44, 0.18) 50%,
-      rgba(159, 18, 57, 0.06) 100%
+      rgba(10, 124, 126, 0.06) 0%,
+      rgba(245, 139, 0, 0.16) 50%,
+      rgba(10, 124, 126, 0.06) 100%
     );
     background-size: 200% 100%;
     animation: alnibras-shimmer 1.8s infinite linear;
@@ -174,7 +174,7 @@
     background-image: linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.04) 0%,
-      rgba(212, 167, 44, 0.22) 50%,
+      rgba(20, 184, 166, 0.2) 50%,
       rgba(255, 255, 255, 0.04) 100%
     );
   }
@@ -182,11 +182,11 @@
   .animate-text-shimmer {
     background-image: linear-gradient(
       110deg,
-      #581C2D 0%,
-      #9F1239 38%,
-      #D4A72C 54%,
-      #9F1239 72%,
-      #581C2D 100%
+      #0A2240 0%,
+      #0A7C7E 42%,
+      #0EA5E9 55%,
+      #0A7C7E 68%,
+      #0A2240 100%
     );
     background-size: 220% 100%;
     -webkit-background-clip: text;
@@ -198,11 +198,11 @@
   .dark .animate-text-shimmer {
     background-image: linear-gradient(
       110deg,
-      #D4A72C 0%,
-      #FFF7ED 42%,
-      #FFFFFF 52%,
-      #D4A72C 68%,
-      #FDE68A 100%
+      #FFFFFF 0%,
+      #14B8A6 42%,
+      #38BDF8 55%,
+      #14B8A6 68%,
+      #FFFFFF 100%
     );
     background-size: 220% 100%;
   }
@@ -262,13 +262,13 @@
 
   .focus-glow:focus {
     outline: none;
-    border-color: #9F1239;
-    box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.16);
+    border-color: #0A7C7E;
+    box-shadow: 0 0 0 3px rgba(10, 124, 126, 0.16);
   }
 
   .dark .focus-glow:focus {
-    border-color: #D4A72C;
-    box-shadow: 0 0 0 3px rgba(212, 167, 44, 0.22);
+    border-color: #F58B00;
+    box-shadow: 0 0 0 3px rgba(245, 139, 0, 0.22);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -281,11 +281,11 @@
     }
 
     .hover-glow:hover {
-      box-shadow: 0 12px 30px -10px rgba(88, 28, 45, 0.22), 0 0 0 1px rgba(212, 167, 44, 0.35);
+      box-shadow: 0 12px 30px -10px rgba(10, 34, 64, 0.18), 0 0 0 1px rgba(10, 124, 126, 0.32);
     }
 
     .dark .hover-glow:hover {
-      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 167, 44, 0.4);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(20, 184, 166, 0.35);
     }
 
     .group:hover .group-hover-bounce {

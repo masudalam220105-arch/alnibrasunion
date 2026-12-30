@@ -119,9 +119,9 @@ export function AdminSlideshowManager({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
+          <h2 className="text-xl font-bold text-[#0A2240] dark:text-white">
             Home Slideshow Management
           </h2>
           <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
@@ -131,15 +131,15 @@ export function AdminSlideshowManager({
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A7C7E] hover:bg-[#086365] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-[#D4A72C]" />
+          <Plus className="w-4 h-4 text-[#F58B00]" />
           <span>Add Slideshow Image</span>
         </button>
       </div>
 
       {sortedSlides.length === 0 ? (
-        <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-10 text-center">
           <ImageIcon className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-60" />
           <p className="text-sm font-bold">No slideshow images configured.</p>
         </div>
@@ -148,10 +148,10 @@ export function AdminSlideshowManager({
           {sortedSlides.map((slide, idx) => (
             <div
               key={slide.id}
-              className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl overflow-hidden flex flex-col justify-between shadow-xs"
+              className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl overflow-hidden flex flex-col justify-between shadow-xs"
             >
               <div>
-                <div className="relative h-44 bg-[#14090E]">
+                <div className="relative h-44 bg-[#061325]">
                   <SafeImage
                     src={slide.imageUrl}
                     alt={slide.title}
@@ -173,7 +173,7 @@ export function AdminSlideshowManager({
                   </div>
                 </div>
                 <div className="p-4 space-y-1">
-                  <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
+                  <h3 className="text-sm font-bold text-[#0A2240] dark:text-white">
                     {slide.title}
                   </h3>
                   <p className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-2">
@@ -182,13 +182,13 @@ export function AdminSlideshowManager({
                 </div>
               </div>
 
-              <div className="p-4 pt-3 border-t border-[#EAD8C8] dark:border-[#4A1D2D] flex items-center justify-between gap-2">
+              <div className="p-4 pt-3 border-t border-[#E2E8F0] dark:border-[#1E3A5F] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     disabled={idx === 0}
                     onClick={() => void handleMove(idx, -1)}
-                    className="p-1.5 rounded border border-[#EAD8C8] dark:border-[#4A1D2D] disabled:opacity-40 cursor-pointer"
+                    className="p-1.5 rounded border border-[#E2E8F0] dark:border-[#1E3A5F] disabled:opacity-40 cursor-pointer"
                     title="Move Up"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export function AdminSlideshowManager({
                     type="button"
                     disabled={idx === sortedSlides.length - 1}
                     onClick={() => void handleMove(idx, 1)}
-                    className="p-1.5 rounded border border-[#EAD8C8] dark:border-[#4A1D2D] disabled:opacity-40 cursor-pointer"
+                    className="p-1.5 rounded border border-[#E2E8F0] dark:border-[#1E3A5F] disabled:opacity-40 cursor-pointer"
                     title="Move Down"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export function AdminSlideshowManager({
                   <button
                     type="button"
                     onClick={() => openEdit(slide)}
-                    className="px-3 py-1 rounded border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1 rounded border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold cursor-pointer"
                   >
                     Edit
                   </button>
@@ -238,8 +238,8 @@ export function AdminSlideshowManager({
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
-            <div className="px-6 py-4 bg-[#9F1239] text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <div className="px-6 py-4 bg-[#0A2240] text-white flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {editingSlide ? 'Edit Slideshow Image' : 'Add Slideshow Image'}
               </h3>
@@ -258,7 +258,7 @@ export function AdminSlideshowManager({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E]"
+                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325]"
                   required
                 />
               </div>
@@ -268,7 +268,7 @@ export function AdminSlideshowManager({
                   rows={2}
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E]"
+                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325]"
                   required
                 />
               </div>
@@ -290,14 +290,14 @@ export function AdminSlideshowManager({
                     type="checkbox"
                     checked={enabled}
                     onChange={(e) => setEnabled(e.target.checked)}
-                    className="w-4 h-4 accent-[#9F1239]"
+                    className="w-4 h-4 accent-[#0A7C7E]"
                   />
                   <span>Enable Slide on Public Homepage</span>
                 </label>
                 <button
                   type="submit"
                   disabled={saving || uploadingSlideImage}
-                  className="px-5 py-2 rounded-lg bg-[#9F1239] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-[#0A7C7E] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
                 >
                   {uploadingSlideImage ? 'Uploading Photo...' : saving ? 'Saving...' : 'Save Slide'}
                 </button>
@@ -534,9 +534,9 @@ export function AdminCommitteeManager({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
+          <h2 className="text-xl font-bold text-[#0A2240] dark:text-white">
             Committee Management (Core &amp; Sub Committees)
           </h2>
           <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
@@ -548,16 +548,16 @@ export function AdminCommitteeManager({
             type="button"
             onClick={() => openCreate('core')}
             data-testid="add-core-committee-btn"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9F1239] hover:bg-[#581C2D] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A7C7E] hover:bg-[#086365] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#D4A72C]" />
+            <Plus className="w-4 h-4 text-[#F58B00]" />
             <span>Add Committee Member</span>
           </button>
           <button
             type="button"
             onClick={() => openCreate('sub')}
             data-testid="add-sub-committee-btn"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D4A72C] bg-[#D4A72C]/15 hover:bg-[#D4A72C]/25 text-[#9F1239] dark:text-[#D4A72C] text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#F58B00] bg-[#FFF7ED] dark:bg-orange-950/30 hover:bg-[#FFEDD5] text-[#EA580C] dark:text-[#F58B00] text-xs font-bold uppercase tracking-wider cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Sub Committee</span>
@@ -580,8 +580,8 @@ export function AdminCommitteeManager({
             onClick={() => setCommitteeFilter(tab.id)}
             className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               committeeFilter === tab.id
-                ? 'bg-[#9F1239] text-white shadow-xs'
-                : 'bg-white dark:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8] border border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#D4A72C]'
+                ? 'bg-[#0A2240] text-white shadow-xs'
+                : 'bg-white dark:bg-[#0D1F38] text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E]'
             }`}
           >
             {tab.label}
@@ -590,9 +590,9 @@ export function AdminCommitteeManager({
       </div>
 
       {filteredMembers.length === 0 ? (
-        <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-10 text-center">
           <Users className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-60" />
-          <p className="text-sm font-bold text-[#1E293B] dark:text-white">
+          <p className="text-sm font-bold text-[#0A2240] dark:text-white">
             No {committeeFilter === 'all' ? 'committee' : committeeFilter === 'core' ? 'Core Committee' : 'Sub Committee'} members added yet.
           </p>
         </div>
@@ -603,35 +603,35 @@ export function AdminCommitteeManager({
             return (
               <div
                 key={m.id}
-                className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 flex flex-col justify-between gap-4"
+                className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-5 flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5">
                   <SafeImage
                     src={m.avatarUrl || '/images/avatar_admin_portrait.jpg'}
                     alt={m.fullName}
-                    className="w-14 h-14 rounded-full object-cover border-2 border-[#D4A72C] shrink-0"
+                    className="w-14 h-14 rounded-full object-cover border-2 border-[#14B8A6] shrink-0"
                   />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
                           isSub
-                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300'
-                            : 'bg-[#9F1239]/10 text-[#9F1239] dark:bg-[#D4A72C]/15 dark:text-[#D4A72C]'
+                            ? 'bg-orange-100 text-[#EA580C] dark:bg-orange-950/40 dark:text-[#F58B00]'
+                            : 'bg-[#0A7C7E]/10 text-[#0A7C7E] dark:bg-[#14B8A6]/15 dark:text-[#14B8A6]'
                         }`}
                       >
                         {isSub ? 'Sub Committee' : 'Core Committee'}
                       </span>
                       {isSub && (m.wingName || m.department) && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-[#1E293B] dark:text-[#FFF7ED]">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-[#0A2240] dark:text-[#F8FAFC]">
                           {m.wingName || m.department}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-sm font-bold text-[#1E293B] dark:text-white mt-1.5 truncate">
+                    <h3 className="text-sm font-bold text-[#0A2240] dark:text-white mt-1.5 truncate">
                       {m.fullName}
                     </h3>
-                    <p className="text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C] truncate">
+                    <p className="text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6] truncate">
                       {isSub
                         ? `${m.subRole || m.position || 'Convener'} · ${m.wingName || m.department}`
                         : m.designation || m.position}
@@ -644,12 +644,12 @@ export function AdminCommitteeManager({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E3A5F]">
                   <button
                     type="button"
                     data-testid={`edit-committee-${m.id}`}
                     onClick={() => openEdit(m)}
-                    className="px-3 py-1 rounded border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+                    className="px-3 py-1 rounded border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
                   >
                     <Edit3 className="w-3 h-3" /> Edit
                   </button>
@@ -691,8 +691,8 @@ export function AdminCommitteeManager({
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl max-w-md w-full overflow-hidden shadow-2xl my-6">
-            <div className="px-6 py-4 bg-[#9F1239] text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl max-w-md w-full overflow-hidden shadow-2xl my-6">
+            <div className="px-6 py-4 bg-[#0A2240] border-b border-[#14B8A6]/30 text-white flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {editingId
                   ? `Edit ${committeeType === 'sub' ? 'Sub Committee' : 'Core Committee'} Member`
@@ -709,18 +709,18 @@ export function AdminCommitteeManager({
             <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
               {/* Committee Type Selector: Core Committee vs Sub Committee */}
               <div>
-                <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1.5">
+                <label className="block text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] mb-1.5">
                   Select Committee Tier *
                 </label>
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D]">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F]">
                   <button
                     type="button"
                     data-testid="committee-type-core-btn"
                     onClick={() => handleCommitteeTypeSwitch('core')}
                     className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       committeeType === 'core'
-                        ? 'bg-[#9F1239] text-white shadow-xs'
-                        : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white'
+                        ? 'bg-[#0A2240] text-white shadow-xs'
+                        : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#0A2240] dark:hover:text-white'
                     }`}
                   >
                     Core Committee
@@ -731,8 +731,8 @@ export function AdminCommitteeManager({
                     onClick={() => handleCommitteeTypeSwitch('sub')}
                     className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       committeeType === 'sub'
-                        ? 'bg-[#D4A72C] text-[#1E293B] shadow-xs'
-                        : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white'
+                        ? 'bg-[#F58B00] text-[#0A2240] shadow-xs'
+                        : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#0A2240] dark:hover:text-white'
                     }`}
                   >
                     Sub Committee
@@ -741,14 +741,14 @@ export function AdminCommitteeManager({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                <label className="block text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] mb-1">
                   Link Existing Student Account (Auto-fill Name &amp; Photo)
                 </label>
                 <select
                   value={linkedStudentUid}
                   onChange={(e) => handleLinkStudent(e.target.value)}
                   data-testid="committee-link-student-select"
-                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]"
+                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-[#F8FAFC]"
                 >
                   <option value="">-- Optional: Pick a Student Account to Auto-fill --</option>
                   {activeStudents.map((s) => (
@@ -760,7 +760,7 @@ export function AdminCommitteeManager({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                <label className="block text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] mb-1">
                   Member Full Name *
                 </label>
                 <input
@@ -769,7 +769,7 @@ export function AdminCommitteeManager({
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter full name"
                   data-testid="committee-member-fullname"
-                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]"
+                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-[#F8FAFC]"
                   required
                 />
               </div>
@@ -790,7 +790,7 @@ export function AdminCommitteeManager({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                      <label className="block text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] mb-1">
                         Batch / Department
                       </label>
                       <input
@@ -798,11 +798,11 @@ export function AdminCommitteeManager({
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
                         placeholder="11th Batch of DHBC"
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-[#F8FAFC]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED] mb-1">
+                      <label className="block text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC] mb-1">
                         Contact Phone (Optional)
                       </label>
                       <input
@@ -810,7 +810,7 @@ export function AdminCommitteeManager({
                         value={contactPhone}
                         onChange={(e) => setContactPhone(e.target.value)}
                         placeholder="+91 ..."
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED]"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -818,9 +818,9 @@ export function AdminCommitteeManager({
               ) : (
                 <>
                   {/* SUB COMMITTEE DYNAMIC FIELDS: Wing Name (typeable) + Chairman/Convener (+ Custom Type) */}
-                  <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-[#D4A72C]/40 space-y-3">
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] space-y-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#1E293B] dark:text-[#D4A72C] mb-1">
+                      <label className="block text-xs font-bold text-[#0A2240] dark:text-[#14B8A6] mb-1">
                         Sub Committee Wing Name *
                       </label>
                       <input
@@ -829,7 +829,7 @@ export function AdminCommitteeManager({
                         onChange={(e) => setWingName(e.target.value)}
                         placeholder="Type Wing Name (e.g., Literary Wing, Media Wing, Academic Wing)..."
                         data-testid="committee-sub-wing-input"
-                        className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#D4A72C]/60 bg-white dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:border-[#9F1239]"
+                        className="w-full px-3.5 py-2 text-xs rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#0D1F38] text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0A7C7E] dark:focus:border-[#14B8A6]"
                         required
                       />
                       <div className="flex flex-wrap gap-1.5 mt-2">
@@ -841,8 +841,8 @@ export function AdminCommitteeManager({
                               onClick={() => setWingName(wing)}
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
                                 wingName === wing
-                                  ? 'bg-[#9F1239] text-white border-[#9F1239]'
-                                  : 'bg-white dark:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8] border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#D4A72C]'
+                                  ? 'bg-[#0A7C7E] text-white border-[#0A7C7E]'
+                                  : 'bg-white dark:bg-[#0D1F38] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E]'
                               }`}
                             >
                               {wing}
@@ -853,7 +853,7 @@ export function AdminCommitteeManager({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#1E293B] dark:text-[#D4A72C] mb-1.5">
+                      <label className="block text-xs font-bold text-[#0A2240] dark:text-[#14B8A6] mb-1.5">
                         Sub Committee Position (Chairman / Convener) *
                       </label>
                       <div className="grid grid-cols-2 gap-2 mb-2">
@@ -865,8 +865,8 @@ export function AdminCommitteeManager({
                             data-testid={`committee-sub-role-${roleOpt.toLowerCase()}`}
                             className={`py-2 px-3 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                               subRole === roleOpt
-                                ? 'bg-[#9F1239] text-white border-[#9F1239]'
-                                : 'bg-white dark:bg-[#1E293B] text-[#1E293B] dark:text-[#FFF7ED] border-[#EAD8C8] dark:border-[#4A1D2D] hover:border-[#D4A72C]'
+                                ? 'bg-[#0A7C7E] text-white border-[#0A7C7E]'
+                                : 'bg-white dark:bg-[#0D1F38] text-[#0A2240] dark:text-[#F8FAFC] border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E]'
                             }`}
                           >
                             {roleOpt}
@@ -889,7 +889,7 @@ export function AdminCommitteeManager({
 
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#D4A72C] bg-slate-100 shrink-0">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#14B8A6] bg-slate-100 dark:bg-[#061325] shrink-0">
                     <SafeImage
                       src={avatarUrl || '/images/avatar_admin_portrait.jpg'}
                       alt={fullName || 'Member portrait preview'}
@@ -915,7 +915,7 @@ export function AdminCommitteeManager({
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-semibold text-[#334155] dark:text-[#CBD5E1] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -923,7 +923,7 @@ export function AdminCommitteeManager({
                   type="submit"
                   disabled={uploadingPhoto || saving}
                   data-testid="committee-save-member-btn"
-                  className="px-5 py-2 rounded-lg bg-[#9F1239] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-[#0A7C7E] hover:bg-[#086365] disabled:opacity-60 text-white text-xs font-bold cursor-pointer transition-colors"
                 >
                   {uploadingPhoto
                     ? 'Uploading Photo...'
@@ -953,8 +953,8 @@ export function AdminFeedbackManager({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6">
-        <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
+      <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-6">
+        <h2 className="text-xl font-bold text-[#0A2240] dark:text-white">
           Student Feedback Management
         </h2>
         <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
@@ -963,7 +963,7 @@ export function AdminFeedbackManager({
       </div>
 
       {feedback.length === 0 ? (
-        <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-10 text-center">
+        <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-10 text-center">
           <ThumbsUp className="w-8 h-8 text-[#64748B] mx-auto mb-2 opacity-60" />
           <p className="text-sm font-bold">No student feedback submitted yet.</p>
         </div>
@@ -972,17 +972,17 @@ export function AdminFeedbackManager({
           {feedback.map((fb) => (
             <div
               key={fb.id}
-              className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-5 space-y-3"
+              className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-5 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-[#1E293B] dark:text-white">
+                  <span className="text-sm font-bold text-[#0A2240] dark:text-white">
                     {fb.studentName} ({fb.studentId})
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#9F1239]/10 text-[#9F1239] dark:text-[#D4A72C] text-xs font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#0A7C7E]/10 text-[#0A7C7E] dark:text-[#14B8A6] text-xs font-bold">
                     {fb.category}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D4A72C]">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F58B00]">
                     <Star className="w-3.5 h-3.5 fill-current" /> {fb.rating}/5
                   </span>
                 </div>
@@ -1003,7 +1003,7 @@ export function AdminFeedbackManager({
                       { value: 'resolved', label: 'Resolved' },
                     ]}
                     customPlaceholder="Custom status..."
-                    selectClassName="px-2.5 py-1 rounded border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs font-bold bg-[#FFF7ED] dark:bg-[#14090E]"
+                    selectClassName="px-2.5 py-1 rounded border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs font-bold bg-[#F8FAFC] dark:bg-[#061325]"
                     aria-label={`Status for ${fb.subject}`}
                   />
                   <button
@@ -1023,7 +1023,7 @@ export function AdminFeedbackManager({
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">{fb.subject}</h3>
+                <h3 className="text-sm font-bold text-[#0A2240] dark:text-white">{fb.subject}</h3>
                 <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">{fb.message}</p>
               </div>
 
@@ -1035,7 +1035,7 @@ export function AdminFeedbackManager({
                     setReplyTextMap((prev) => ({ ...prev, [fb.id]: e.target.value }))
                   }
                   placeholder="Write administrative response..."
-                  className="flex-1 px-3 py-1.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] text-xs"
+                  className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-xs"
                 />
                 <button
                   type="button"
@@ -1048,7 +1048,7 @@ export function AdminFeedbackManager({
                     });
                     if (res.ok) showToast('Response saved', 'success');
                   }}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#9F1239] text-white text-xs font-bold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#0A7C7E] hover:bg-[#086365] text-white text-xs font-bold cursor-pointer"
                 >
                   Save Response
                 </button>
@@ -1092,14 +1092,14 @@ export function AdminDatabaseBackupResetCard({
   };
 
   return (
-    <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 space-y-4">
+    <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#9F1239]/10 text-[#9F1239] dark:text-[#D4A72C] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#0A7C7E]/10 text-[#0A7C7E] dark:text-[#14B8A6] flex items-center justify-center shrink-0">
             <Database className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#1E293B] dark:text-white">
+            <h3 className="text-base font-bold text-[#0A2240] dark:text-white">
               Database Backup & Clean System Reset
             </h3>
             <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
@@ -1119,7 +1119,7 @@ export function AdminDatabaseBackupResetCard({
       </div>
 
       {backupMeta && (
-        <div className="p-3.5 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="p-3.5 rounded-lg bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>
@@ -1127,7 +1127,7 @@ export function AdminDatabaseBackupResetCard({
             </span>
           </div>
           <div className="flex items-center gap-2 text-[#64748B] dark:text-[#94A3B8] font-mono">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#D4A72C]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0A7C7E] dark:text-[#14B8A6]" />
             <span>Preserved Admin: {backupMeta.preservedSuperAdminUid}</span>
           </div>
         </div>
@@ -1217,15 +1217,15 @@ export function SupabaseRlsDiagnosticCard({
   return (
     <div
       data-testid="supabase-rls-diagnostic-card"
-      className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-xl p-6 space-y-4"
+      className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl p-6 space-y-4"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#9F1239]/10 text-[#9F1239] dark:text-[#D4A72C] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#0A7C7E]/10 text-[#0A7C7E] dark:text-[#14B8A6] flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#1E293B] dark:text-white">
+            <h3 className="text-base font-bold text-[#0A2240] dark:text-white">
               Supabase Row Level Security (RLS) Diagnostic
             </h3>
             <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
@@ -1242,7 +1242,7 @@ export function SupabaseRlsDiagnosticCard({
           disabled={running}
           onClick={() => void runCheck()}
           data-testid="run-rls-diagnostic-btn"
-          className="px-4 py-2 rounded-lg bg-[#581C2D] hover:bg-[#7A1833] disabled:opacity-60 text-[#D4A72C] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="px-4 py-2 rounded-lg bg-[#0A2240] hover:bg-[#0F2D52] disabled:opacity-60 text-[#F58B00] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>{running ? 'Verifying RLS...' : 'Run RLS Security Check'}</span>
@@ -1256,7 +1256,7 @@ export function SupabaseRlsDiagnosticCard({
       )}
 
       {report && (
-        <div className="space-y-4 pt-2 border-t border-[#EAD8C8] dark:border-[#4A1D2D]">
+        <div className="space-y-4 pt-2 border-t border-[#E2E8F0] dark:border-[#1E3A5F]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span
               data-testid="rls-overall-status"
@@ -1276,7 +1276,7 @@ export function SupabaseRlsDiagnosticCard({
           </div>
 
           <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#9F1239] dark:text-[#D4A72C]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0A7C7E] dark:text-[#14B8A6]">
               Requested Policy Targets (profiles · appointments · portal_data)
             </p>
             <div className="grid grid-cols-1 gap-2.5">
@@ -1284,11 +1284,11 @@ export function SupabaseRlsDiagnosticCard({
                 <div
                   key={item.table}
                   data-testid={`rls-target-${item.table}`}
-                  className="p-3.5 rounded-lg border border-[#EAD8C8] dark:border-[#4A1D2D] bg-[#FFF7ED] dark:bg-[#14090E] space-y-1.5"
+                  className="p-3.5 rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] space-y-1.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-[#581C2D] dark:text-white">
+                      <span className="text-xs font-mono font-bold text-[#0A2240] dark:text-white">
                         {item.table}
                       </span>
                       {item.canonicalAlias && (
@@ -1320,7 +1320,7 @@ export function SupabaseRlsDiagnosticCard({
                               ? 'bg-rose-50 border-rose-200 text-rose-700'
                               : c.operation !== 'SELECT' && c.allowed
                               ? 'bg-rose-50 border-rose-200 text-rose-700'
-                              : 'bg-white dark:bg-[#1E293B] border-[#EAD8C8] dark:border-[#4A1D2D] text-slate-600 dark:text-slate-300'
+                              : 'bg-white dark:bg-[#0D1F38] border-[#E2E8F0] dark:border-[#1E3A5F] text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           {c.operation}: HTTP {c.httpStatus}
@@ -1334,8 +1334,8 @@ export function SupabaseRlsDiagnosticCard({
           </div>
 
           {report.schemaAudit && (
-            <div className="p-3 rounded-lg bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] text-xs flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-[#1E293B] dark:text-white">
+            <div className="p-3 rounded-lg bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-[#0A2240] dark:text-white">
                 SQL Policy Audit ({report.schemaAudit.checkedTables.length} core tables):{' '}
                 {report.schemaAudit.allTablesHaveRlsEnabled &&
                 report.schemaAudit.allTablesHavePolicies &&

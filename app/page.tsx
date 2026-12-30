@@ -43,7 +43,7 @@ const AdminPanel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-screen flex items-center justify-center bg-[#FFF7ED] dark:bg-[#14090E] text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C]">
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#061325] text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6]">
         Loading Administrator Workspace...
       </div>
     ),
@@ -55,7 +55,7 @@ const StudentPanel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-screen flex items-center justify-center bg-[#FFF7ED] dark:bg-[#14090E] text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C]">
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#061325] text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6]">
         Loading Student Portal...
       </div>
     ),
@@ -890,7 +890,7 @@ export default function AlNibrasPortalApp() {
     (portalState.studentPoints ? portalState.studentPoints.length : 0);
 
   return (
-    <div className="min-h-screen relative bg-[#FFF7ED] dark:bg-[#14090E] text-[#1E293B] dark:text-[#FFF7ED] transition-colors">
+    <div className="min-h-screen relative bg-white dark:bg-[#061325] text-[#0F172A] dark:text-[#F8FAFC] transition-colors">
       {/* Subtle Supabase Sync Status Pill (when in Portal view) */}
       <AnimatePresence>
         {viewMode === 'portal' && cloudSyncStatus !== 'idle' && (
@@ -904,10 +904,10 @@ export default function AlNibrasPortalApp() {
             data-testid="cloud-sync-status"
             className={`fixed bottom-5 left-5 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border shadow-md backdrop-blur-md ${
               cloudSyncStatus === 'syncing'
-                ? 'bg-white/95 dark:bg-[#1E293B]/95 text-[#9F1239] dark:text-[#D4A72C] border-[#9F1239]/30'
+                ? 'bg-white/95 dark:bg-[#0D1F38]/95 text-[#0A7C7E] dark:text-[#14B8A6] border-[#0A7C7E]/30'
                 : cloudSyncStatus === 'synced'
-                ? 'bg-[#581C2D] text-white border-[#D4A72C]/60'
-                : 'bg-[#9F1239] text-white border-red-200'
+                ? 'bg-[#0A2240] text-white border-[#0A7C7E]/60'
+                : 'bg-[#DC2626] text-white border-red-200'
             }`}
           >
             {cloudSyncStatus === 'syncing' ? (
@@ -917,7 +917,7 @@ export default function AlNibrasPortalApp() {
               </>
             ) : cloudSyncStatus === 'synced' ? (
               <>
-                <Cloud className="w-3.5 h-3.5 text-[#D4A72C]" />
+                <Cloud className="w-3.5 h-3.5 text-[#14B8A6]" />
                 <span>Saved to Supabase</span>
               </>
             ) : (
@@ -946,13 +946,13 @@ export default function AlNibrasPortalApp() {
               transition={{ duration: 0.22, ease: ALNIBRAS_EASE }}
               className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium ${
                 toast.type === 'success'
-                  ? 'bg-[#581C2D] text-white border-[#D4A72C]'
-                  : 'bg-[#9F1239] text-white border-red-200'
+                  ? 'bg-[#0A2240] text-white border-[#0A7C7E]'
+                  : 'bg-[#DC2626] text-white border-red-200'
               }`}
             >
               <div className="flex items-center gap-2.5">
                 {toast.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#D4A72C] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#14B8A6] shrink-0" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-red-100 shrink-0" />
                 )}
@@ -973,7 +973,7 @@ export default function AlNibrasPortalApp() {
 
       {/* Main View Switcher (Instant Zero-Delay Switching & Session Restore Guard) */}
       {restoringSession && !currentUser ? (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#FFF7ED] dark:bg-[#14090E] text-xs font-semibold text-[#9F1239] dark:text-[#D4A72C]">
+        <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-white dark:bg-[#061325] text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6]">
           <Loader2 className="w-6 h-6 animate-spin" />
           <span>Restoring your Al-Nibras portal session...</span>
         </div>
@@ -1022,6 +1022,7 @@ export default function AlNibrasPortalApp() {
           committeeMembers={portalState.committeeMembers}
           programResults={portalState.programResults}
           studentResults={portalState.studentResults}
+          courses={portalState.courses}
           income={portalState.income}
           expenses={portalState.expenses}
           publicTotalIncome={publicTotals.publicTotalIncome}

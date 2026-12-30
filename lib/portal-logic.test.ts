@@ -4113,3 +4113,137 @@ test('Exact certificate dotted-line layout and bilingual EN/BN portal copy invar
   assert.equal(PUBLIC_PORTAL_COPY.en.portalLogin, 'Portal Login');
 });
 
+test('DHBC 11th Batch Educational Portal: Courses, Study Materials, Assignments, Submissions & Tagline invariants', async () => {
+  const {
+    OFFICIAL_ALNIBRAS_LOGO_URL,
+    OFFICIAL_INSTITUTION,
+    OFFICIAL_TAGLINE,
+    getDefaultAssignmentsCatalog,
+    getDefaultCoursesCatalog,
+    getDefaultStudyResourcesCatalog,
+    getInitialBranding,
+    getInitialHomepageConfig,
+    getInitialPortalState,
+  } = await import('./seed-data');
+  const {
+    computeAcademicOverviewMetrics,
+    filterCourses,
+    filterStudyResources,
+    getAssignmentStatusForStudent,
+  } = await import('./portal-logic');
+  const { applyPortalMutation } = await import('./portal-mutations');
+
+  assert.equal(OFFICIAL_ALNIBRAS_LOGO_URL, '/assets/aistudio/al-nibras_logo_3b0dfbfe.png');
+  assert.equal(OFFICIAL_TAGLINE, 'Enlightening Minds, Empowering the Future');
+  assert.equal(OFFICIAL_INSTITUTION, 'DHBC – 11th Batch');
+
+  const branding = getInitialBranding();
+  const homepage = getInitialHomepageConfig();
+  assert.equal(branding.tagline, OFFICIAL_TAGLINE);
+  assert.equal(homepage.heroSubheading, OFFICIAL_TAGLINE);
+
+  const courses = getDefaultCoursesCatalog();
+  const resources = getDefaultStudyResourcesCatalog();
+  const assignments = getDefaultAssignmentsCatalog();
+  assert.ok(courses.length >= 4);
+  assert.ok(resources.length >= 3);
+  assert.ok(assignments.length >= 2);
+  assert.equal(filterCourses(courses, { query: 'Balaghah' }).length, 1);
+  assert.equal(filterStudyResources(resources, { query: 'Compendium' }).length, 1);
+
+  const seedState = getInitialPortalState();
+  const adminActor = seedState.users[0];
+
+  const courseRes = applyPortalMutation(
+    seedState,
+    {
+      action: 'SAVE_COURSE',
+      code: 'DHBC-201',
+      title: 'Advanced Hadith Criticism',
+      department: 'Hadith Sciences',
+      instructorName: 'Ustad Khalid',
+      semester: 'Semester II',
+      credits: 4,
+      schedule: 'Tue & Thu · 11:00 AM',
+      description: 'Isnad and Matn critical analysis.',
+      status: 'published',
+    },
+    adminActor
+  );
+  assert.equal(courseRes.ok, true);
+  assert.equal(courseRes.state?.courses?.length, 1);
+
+  const resSave = applyPortalMutation(
+    courseRes.state!,
+    {
+      action: 'SAVE_RESOURCE',
+      title: 'Hadith Terminology Notes',
+      subject: 'Hadith Sciences',
+      description: 'Concise study guide',
+      fileType: 'PDF Study Guide',
+      fileUrl: '#notes',
+      status: 'published',
+    },
+    adminActor
+  );
+  assert.equal(resSave.ok, true);
+  assert.equal(resSave.state?.resources?.length, 1);
+
+  const assignRes = applyPortalMutation(
+    resSave.state!,
+    {
+      action: 'SAVE_ASSIGNMENT',
+      title: 'Isnad Chain Diagram Project',
+      subject: 'Hadith Sciences',
+      description: 'Trace and verify five narrations with full chains.',
+      dueDate: '2026-12-28',
+      maxMarks: 100,
+      status: 'published',
+    },
+    adminActor
+  );
+  assert.equal(assignRes.ok, true);
+  const createdAssignment = assignRes.state!.assignments![0];
+
+  const subRes = applyPortalMutation(
+    assignRes.state!,
+    {
+      action: 'SUBMIT_ASSIGNMENT',
+      assignmentId: createdAssignment.id,
+      submissionText: 'Completed chain analysis for all five narrations.',
+    },
+    sampleStudent
+  );
+  assert.equal(subRes.ok, true);
+  const subRecord = subRes.state!.assignmentSubmissions![0];
+  assert.equal(getAssignmentStatusForStudent(createdAssignment, subRecord, '2026-12-20'), 'submitted');
+
+  const gradeRes = applyPortalMutation(
+    subRes.state!,
+    {
+      action: 'GRADE_ASSIGNMENT',
+      submissionId: subRecord.id,
+      score: 94,
+      feedback: 'Excellent critical rigor.',
+    },
+    adminActor
+  );
+  assert.equal(gradeRes.ok, true);
+  assert.equal(gradeRes.state!.assignmentSubmissions![0].status, 'graded');
+  assert.equal(gradeRes.state!.assignmentSubmissions![0].score, 94);
+
+  const overview = computeAcademicOverviewMetrics({
+    courses: gradeRes.state!.courses!,
+    resources: gradeRes.state!.resources!,
+    assignments: gradeRes.state!.assignments!,
+    submissions: gradeRes.state!.assignmentSubmissions!,
+    studentUid: sampleStudent.uid,
+  });
+  assert.equal(overview.courseCount, 1);
+  assert.equal(overview.materialCount, 1);
+  assert.equal(overview.assignmentCount, 1);
+  assert.equal(overview.gradedCount, 1);
+  assert.equal(overview.pendingAssignmentCount, 0);
+});
+
+

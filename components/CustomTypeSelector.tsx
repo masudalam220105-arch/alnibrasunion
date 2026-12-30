@@ -72,7 +72,7 @@ export function CustomTypeSelector({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-semibold text-[#1E293B] dark:text-[#FFF7ED]">
+        <label className="block text-xs font-semibold text-[#0A2240] dark:text-[#F8FAFC]">
           {label}
         </label>
         {isCustomMode && (
@@ -82,7 +82,7 @@ export function CustomTypeSelector({
               setIsCustomMode(false);
               onChange(defaultOptions[0] || '');
             }}
-            className="text-[11px] text-[#64748B] dark:text-[#94A3B8] hover:text-[#9F1239] dark:hover:text-[#D4A72C] underline cursor-pointer"
+            className="text-[11px] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0A7C7E] dark:hover:text-[#14B8A6] underline cursor-pointer"
           >
             Use standard options
           </button>
@@ -97,7 +97,7 @@ export function CustomTypeSelector({
               value={value}
               onChange={handleSelectChange}
               required={required}
-              className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:border-[#9F1239] dark:focus:border-[#D4A72C]"
+              className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0A7C7E] dark:focus:border-[#14B8A6]"
             >
               <optgroup label="Standard Categories">
                 {defaultOptions.map((opt) => (
@@ -129,7 +129,7 @@ export function CustomTypeSelector({
               {moduleCustomRecords.map((rec) => (
                 <span
                   key={rec.id}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFF7ED] dark:bg-[#14090E] border border-[#EAD8C8] dark:border-[#4A1D2D] text-[11px] text-[#1E293B] dark:text-[#FFF7ED]"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F8FAFC] dark:bg-[#061325] border border-[#E2E8F0] dark:border-[#1E3A5F] text-[11px] text-[#0A2240] dark:text-[#F8FAFC]"
                 >
                   <span>{rec.name}</span>
                   <button
@@ -155,12 +155,12 @@ export function CustomTypeSelector({
               onChange={handleCustomInputChange}
               onBlur={handleCustomInputBlur}
               placeholder="Enter custom category name (e.g. Colloquium, Monograph, Workshop)..."
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#14090E] border border-[#D4A72C] rounded-lg text-[#1E293B] dark:text-[#FFF7ED] focus:outline-none focus:ring-1 focus:ring-[#D4A72C]"
+              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#061325] border border-[#0A7C7E] dark:border-[#14B8A6] rounded-lg text-[#0A2240] dark:text-[#F8FAFC] focus:outline-none focus:ring-1 focus:ring-[#0A7C7E]"
               autoFocus
               required={required}
             />
           </div>
-          <p className="text-[11px] text-[#64748B] dark:text-[#D4A72C]">
+          <p className="text-[11px] text-[#64748B] dark:text-[#14B8A6]">
             Custom type will be applied and remembered for future reuse across AL-NIBRAS.
           </p>
         </div>

@@ -401,23 +401,23 @@ export function CertificatePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-center justify-center bg-[#14090E]/85 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[85] flex items-center justify-center bg-[#061325]/85 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Program Certificate Preview"
     >
-      <div className="bg-white dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl my-auto">
+      <div className="bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl my-auto">
         {/* Top Modal Control Toolbar (Excluded when Printing) */}
-        <div className="certificate-no-print bg-gradient-to-r from-[#581C2D] via-[#7A1833] to-[#9F1239] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
+        <div className="certificate-no-print bg-gradient-to-r from-[#0A2240] via-[#0F2D52] to-[#0A7C7E] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/25 flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5 text-[#D4A72C]" />
+              <Award className="w-5 h-5 text-[#F58B00]" />
             </div>
             <div>
               <h3 className="font-sans text-base sm:text-lg font-bold tracking-tight text-white">
                 Official Certificate Preview
               </h3>
-              <p className="font-sans text-xs text-[#FFF7ED]/85">
+              <p className="font-sans text-xs text-slate-200">
                 A4 Landscape · 300 DPI Print-Ready · {candidateName}
               </p>
             </div>
@@ -438,7 +438,7 @@ export function CertificatePreviewModal({
               onClick={handleDownload}
               disabled={downloading}
               data-testid="modal-download-certificate-pdf"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D4A72C] hover:bg-[#B88D1D] text-[#1E293B] text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F58B00] hover:bg-[#EA580C] text-[#0A2240] text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer"
             >
               <Download className="w-4 h-4" />
               {downloading ? 'Rendering 300 DPI PDF...' : 'Download 300 DPI PDF'}
@@ -447,7 +447,7 @@ export function CertificatePreviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-[#FFF7ED] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Close certificate preview"
             >
               <X className="w-5 h-5" />
@@ -456,7 +456,7 @@ export function CertificatePreviewModal({
         </div>
 
         {/* Print-Ready A4 Landscape Sheet (297 : 210 exact aspect ratio, auto-scaled for mobile) */}
-        <div className="p-3 sm:p-7 bg-[#FFF7ED] dark:bg-[#14090E]">
+        <div className="p-3 sm:p-7 bg-[#F8FAFC] dark:bg-[#061325]">
           <div ref={viewportWrapRef} className="w-full flex justify-center overflow-hidden">
             <div
               style={{

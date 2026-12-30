@@ -14,11 +14,14 @@ import type {
   ActivityLog,
   Announcement,
   AppointmentBooking,
+  AssignmentRecord,
+  AssignmentSubmissionRecord,
   BrandingConfig,
   CalendarEvent,
   CertificateRecord,
   ChatMessage,
   CommitteeMember,
+  CourseRecord,
   DirectMessage,
   ExpenseRecord,
   FeedbackRecord,
@@ -41,6 +44,7 @@ import type {
   StudentContributionRecord,
   StudentDueRecord,
   StudentResultRecord,
+  StudyResource,
   UserProfile,
 } from './types';
 
@@ -3414,6 +3418,390 @@ export function applyPortalMutation(
     if (!state.appointments) state.appointments = [];
     const appointmentId = String(body.appointmentId || body.id || '');
     state.appointments = state.appointments.filter((a) => a.id !== appointmentId);
+    return { ok: true, state };
+  }
+
+  // 20B. ACADEMIC PORTAL MODULES (COURSES, STUDY MATERIALS, ASSIGNMENTS & SUBMISSIONS)
+  if (action === 'SAVE_COURSE') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Only faculty or SUPER ADMIN can manage courses.' };
+    }
+    if (!state.courses) state.courses = [];
+    const id = String(body.id || '');
+    const code = sanitizeText(String(body.code || 'DHBC-101'), 32) || 'DHBC-101';
+    const title = sanitizeText(String(body.title || ''), 160);
+    const department = sanitizeText(String(body.department || '11th Batch of DHBC'), 120);
+    const instructorName = sanitizeText(String(body.instructorName || actor.fullName), 120);
+    const semester = sanitizeText(String(body.semester || 'Semester I'), 80);
+    const credits = Math.min(12, Math.max(1, Number(body.credits) || 3));
+    const schedule = sanitizeText(String(body.schedule || 'Mon & Wed · 09:00 AM'), 120);
+    const description = sanitizeText(String(body.description || ''), 2000);
+    const progressPercent = Math.min(100, Math.max(0, Number(body.progressPercent) || 0));
+    const syllabusUrl = body.syllabusUrl ? sanitizeMediaUrl(body.syllabusUrl, '') : undefined;
+    const status = body.status === 'draft' ? 'draft' : 'published';
+
+    if (title.length < 3) {
+      return { ok: false, statusCode: 400, error: 'Course title is required (minimum 3 characters).' };
+    }
+
+    const existingIdx = state.courses.findIndex((c) => c.id === id);
+    const targetId = existingIdx >= 0 ? state.courses[existingIdx].id : makeUniqueId('course');
+    const record: CourseRecord = {
+      id: targetId,
+      code,
+      title,
+      department,
+      instructorName,
+      semester,
+      credits,
+      schedule,
+      description,
+      syllabusUrl: syllabusUrl || undefined,
+      progressPercent,
+      status,
+      authorId: existingIdx >= 0 ? state.courses[existingIdx].authorId : actor.uid,
+      createdAt: existingIdx >= 0 ? state.courses[existingIdx].createdAt : now,
+      updatedAt: now,
+    };
+    if (existingIdx >= 0) {
+      state.courses[existingIdx] = record;
+    } else {
+      state.courses.unshift(record);
+    }
+
+    if (status === 'published' && existingIdx < 0) {
+      if (!state.notifications) state.notifications = [];
+      state.notifications.unshift({
+        id: makeUniqueId('notif'),
+        recipientId: 'ALL_STUDENTS',
+        title: `New Course Published: ${code} · ${title}`,
+        message: `${instructorName} published ${title} (${schedule}).`,
+        type: 'course',
+        read: false,
+        readByUids: [],
+        relatedId: targetId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'COURSE_SAVED',
+        details: `${existingIdx >= 0 ? 'Updated' : 'Published'} course ${code}: "${title}"`,
+        targetId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'DELETE_COURSE') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Forbidden.' };
+    }
+    const courseId = String(body.courseId || body.id || '');
+    state.courses = (state.courses || []).filter((c) => c.id !== courseId);
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'COURSE_DELETED',
+        details: `Deleted course ${courseId}`,
+        targetId: courseId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'SAVE_RESOURCE') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Only faculty or SUPER ADMIN can publish study materials.' };
+    }
+    if (!state.resources) state.resources = [];
+    const id = String(body.id || '');
+    const title = sanitizeText(String(body.title || ''), 180);
+    const description = sanitizeText(String(body.description || ''), 2000);
+    const subject = sanitizeText(String(body.subject || 'General Studies'), 120);
+    const courseId = body.courseId ? sanitizeText(String(body.courseId), 80) : undefined;
+    const fileUrl = sanitizeMediaUrl(body.fileUrl, '');
+    const fileType = sanitizeText(String(body.fileType || 'PDF Study Guide'), 60);
+    const status = body.status === 'draft' ? 'draft' : 'published';
+
+    if (title.length < 3) {
+      return { ok: false, statusCode: 400, error: 'Study material title is required.' };
+    }
+
+    const existingIdx = state.resources.findIndex((r) => r.id === id);
+    const targetId = existingIdx >= 0 ? state.resources[existingIdx].id : makeUniqueId('res');
+    const record: StudyResource = {
+      id: targetId,
+      title,
+      description,
+      subject,
+      courseId,
+      fileUrl: fileUrl || '#',
+      fileType,
+      status,
+      authorId: existingIdx >= 0 ? state.resources[existingIdx].authorId : actor.uid,
+      createdAt: existingIdx >= 0 ? state.resources[existingIdx].createdAt : now,
+      updatedAt: now,
+    };
+    if (existingIdx >= 0) {
+      state.resources[existingIdx] = record;
+    } else {
+      state.resources.unshift(record);
+    }
+
+    if (status === 'published' && existingIdx < 0) {
+      if (!state.notifications) state.notifications = [];
+      state.notifications.unshift({
+        id: makeUniqueId('notif'),
+        recipientId: 'ALL_STUDENTS',
+        title: `New Study Material: ${title}`,
+        message: `${subject} · ${fileType} is now available in Study Materials.`,
+        type: 'resource',
+        read: false,
+        readByUids: [],
+        relatedId: targetId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'RESOURCE_SAVED',
+        details: `${existingIdx >= 0 ? 'Updated' : 'Published'} study material "${title}"`,
+        targetId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'DELETE_RESOURCE') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Forbidden.' };
+    }
+    const resourceId = String(body.resourceId || body.id || '');
+    state.resources = (state.resources || []).filter((r) => r.id !== resourceId);
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'RESOURCE_DELETED',
+        details: `Deleted study material ${resourceId}`,
+        targetId: resourceId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'SAVE_ASSIGNMENT') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Only faculty or SUPER ADMIN can manage assignments.' };
+    }
+    if (!state.assignments) state.assignments = [];
+    const id = String(body.id || '');
+    const title = sanitizeText(String(body.title || ''), 180);
+    const subject = sanitizeText(String(body.subject || 'General Studies'), 120);
+    const courseId = body.courseId ? sanitizeText(String(body.courseId), 80) : undefined;
+    const instructorName = sanitizeText(String(body.instructorName || actor.fullName), 120);
+    const description = sanitizeText(String(body.description || ''), 3000);
+    const dueDate = sanitizeText(String(body.dueDate || getIndiaDateISO()), 32);
+    const maxMarks = Math.min(500, Math.max(5, Number(body.maxMarks) || 100));
+    const attachmentUrl = body.attachmentUrl ? sanitizeMediaUrl(body.attachmentUrl, '') : undefined;
+    const attachmentName = body.attachmentName ? sanitizeText(String(body.attachmentName), 160) : undefined;
+    const status = body.status === 'draft' ? 'draft' : 'published';
+
+    if (title.length < 3 || description.length < 5) {
+      return { ok: false, statusCode: 400, error: 'Assignment title and instructions are required.' };
+    }
+
+    const existingIdx = state.assignments.findIndex((a) => a.id === id);
+    const targetId = existingIdx >= 0 ? state.assignments[existingIdx].id : makeUniqueId('assign');
+    const record: AssignmentRecord = {
+      id: targetId,
+      title,
+      courseId,
+      subject,
+      instructorName,
+      description,
+      dueDate,
+      maxMarks,
+      attachmentUrl: attachmentUrl || undefined,
+      attachmentName,
+      status,
+      authorId: existingIdx >= 0 ? state.assignments[existingIdx].authorId : actor.uid,
+      createdAt: existingIdx >= 0 ? state.assignments[existingIdx].createdAt : now,
+      updatedAt: now,
+    };
+    if (existingIdx >= 0) {
+      state.assignments[existingIdx] = record;
+    } else {
+      state.assignments.unshift(record);
+    }
+
+    if (status === 'published' && existingIdx < 0) {
+      if (!state.notifications) state.notifications = [];
+      state.notifications.unshift({
+        id: makeUniqueId('notif'),
+        recipientId: 'ALL_STUDENTS',
+        title: `New Assignment: ${title}`,
+        message: `${subject} · Due ${dueDate} (${maxMarks} marks).`,
+        type: 'assignment',
+        read: false,
+        readByUids: [],
+        relatedId: targetId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'ASSIGNMENT_SAVED',
+        details: `${existingIdx >= 0 ? 'Updated' : 'Published'} assignment "${title}" (Due: ${dueDate})`,
+        targetId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'DELETE_ASSIGNMENT') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Forbidden.' };
+    }
+    const assignmentId = String(body.assignmentId || body.id || '');
+    state.assignments = (state.assignments || []).filter((a) => a.id !== assignmentId);
+    state.assignmentSubmissions = (state.assignmentSubmissions || []).filter(
+      (s) => s.assignmentId !== assignmentId
+    );
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'ASSIGNMENT_DELETED',
+        details: `Deleted assignment ${assignmentId}`,
+        targetId: assignmentId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'SUBMIT_ASSIGNMENT') {
+    if (!state.assignments) state.assignments = [];
+    if (!state.assignmentSubmissions) state.assignmentSubmissions = [];
+    const assignmentId = String(body.assignmentId || '');
+    const assignment = state.assignments.find((a) => a.id === assignmentId);
+    if (!assignment) {
+      return { ok: false, statusCode: 404, error: 'Assignment not found.' };
+    }
+    const submissionText = sanitizeText(String(body.submissionText || ''), 4000);
+    const attachmentUrl = body.attachmentUrl ? sanitizeMediaUrl(body.attachmentUrl, '') : undefined;
+    const attachmentName = body.attachmentName ? sanitizeText(String(body.attachmentName), 160) : undefined;
+    if (submissionText.length < 5 && !attachmentUrl) {
+      return { ok: false, statusCode: 400, error: 'Please write your submission response or attach a document.' };
+    }
+
+    const existingIdx = state.assignmentSubmissions.findIndex(
+      (s) => s.assignmentId === assignmentId && s.studentUid === actor.uid
+    );
+    const subId = existingIdx >= 0 ? state.assignmentSubmissions[existingIdx].id : makeUniqueId('asub');
+    const subRecord: AssignmentSubmissionRecord = {
+      id: subId,
+      assignmentId,
+      studentUid: actor.uid,
+      studentName: actor.fullName,
+      studentId: actor.studentId,
+      submissionText,
+      attachmentUrl: attachmentUrl || undefined,
+      attachmentName,
+      status: 'submitted',
+      maxMarks: assignment.maxMarks,
+      submittedAt: now,
+    };
+    if (existingIdx >= 0) {
+      state.assignmentSubmissions[existingIdx] = subRecord;
+    } else {
+      state.assignmentSubmissions.unshift(subRecord);
+    }
+
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'ASSIGNMENT_SUBMITTED',
+        details: `Submitted assignment "${assignment.title}"`,
+        targetId: subId,
+        createdAt: now,
+      })
+    );
+    return { ok: true, state };
+  }
+
+  if (action === 'GRADE_ASSIGNMENT') {
+    if (actor.role !== 'admin' && actor.role !== 'teacher') {
+      return { ok: false, statusCode: 403, error: 'Only faculty or SUPER ADMIN can grade submissions.' };
+    }
+    if (!state.assignmentSubmissions) state.assignmentSubmissions = [];
+    const submissionId = String(body.submissionId || body.id || '');
+    const target = state.assignmentSubmissions.find((s) => s.id === submissionId);
+    if (!target) {
+      return { ok: false, statusCode: 404, error: 'Submission not found.' };
+    }
+    const maxMarks = target.maxMarks || 100;
+    const score = Math.min(maxMarks, Math.max(0, Number(body.score) || 0));
+    const feedback = sanitizeText(String(body.feedback || ''), 1500);
+    target.score = score;
+    target.feedback = feedback;
+    target.status = 'graded';
+    target.gradedAt = now;
+    target.gradedBy = actor.fullName;
+
+    if (!state.notifications) state.notifications = [];
+    state.notifications.unshift({
+      id: makeUniqueId('notif'),
+      recipientId: target.studentUid,
+      title: `Assignment Graded (${score}/${maxMarks})`,
+      message: feedback || `Your assignment submission was reviewed by ${actor.fullName}.`,
+      type: 'assignment',
+      read: false,
+      readByUids: [],
+      relatedId: target.assignmentId,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    state.activityLogs.unshift(
+      createSanitizedActivityLog({
+        id: makeUniqueId('log'),
+        actorId: actor.uid,
+        actorName: actor.fullName,
+        actionType: 'ASSIGNMENT_GRADED',
+        details: `Graded ${target.studentName}'s assignment (${score}/${maxMarks})`,
+        targetId: submissionId,
+        createdAt: now,
+      })
+    );
     return { ok: true, state };
   }
 

@@ -43,18 +43,18 @@ export function LiveDateTimeClock({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: ALNIBRAS_EASE }}
         data-testid="live-datetime-public"
-        className={`bg-[#581C2D] dark:bg-[#12070B] text-white border-b border-white/10 ${className}`}
+        className={`bg-[#0A2240] dark:bg-[#040D1B] text-white border-b border-white/10 ${className}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
-          <div className="flex items-center gap-2 text-[#FFF7ED] font-medium">
-            <Calendar className="w-3.5 h-3.5 text-[#D4A72C] shrink-0" />
+          <div className="flex items-center gap-2 text-[#F8FAFC] font-medium">
+            <Calendar className="w-3.5 h-3.5 text-[#F58B00] shrink-0" />
             <span className="font-bold text-white" data-testid="live-day">
               {parts ? parts.day : '---'}
             </span>
             <span aria-hidden="true" className="text-white/50">
               ·
             </span>
-            <span className="font-medium text-[#FFF7ED]/95" data-testid="live-date">
+            <span className="font-medium text-[#E2E8F0]" data-testid="live-date">
               {parts ? parts.date : '---'}
             </span>
             {portalLabel && (
@@ -62,7 +62,7 @@ export function LiveDateTimeClock({
                 <span aria-hidden="true" className="hidden md:inline text-white/40">
                   |
                 </span>
-                <span className="hidden md:inline text-[#FFF7ED]/85 font-medium">
+                <span className="hidden md:inline text-[#14B8A6] font-semibold">
                   {portalLabel}
                 </span>
               </>
@@ -80,12 +80,12 @@ export function LiveDateTimeClock({
         data-testid="live-datetime-banner"
         className={`inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/25 text-xs text-white backdrop-blur-xs ${className}`}
       >
-        <Calendar className="w-3.5 h-3.5 text-[#D4A72C] shrink-0" />
+        <Calendar className="w-3.5 h-3.5 text-[#F58B00] shrink-0" />
         <span className="font-bold text-white" data-testid="live-day">
           {parts ? parts.day : '---'}
         </span>
         <span className="text-white/60">·</span>
-        <span className="font-medium text-[#FFF7ED]" data-testid="live-date">
+        <span className="font-medium text-[#E2E8F0]" data-testid="live-date">
           {parts ? parts.date : '---'}
         </span>
       </div>
@@ -95,14 +95,14 @@ export function LiveDateTimeClock({
   return (
     <div
       data-testid="live-datetime-header"
-      className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF7ED] dark:bg-[#1E293B] border border-[#EAD8C8] dark:border-[#4A1D2D] text-[11px] text-[#1E293B] dark:text-[#FFF7ED] whitespace-nowrap shrink-0 ${className}`}
+      className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] text-[11px] text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap shrink-0 ${className}`}
     >
-      <Calendar className="w-3.5 h-3.5 text-[#9F1239] dark:text-[#D4A72C] shrink-0" />
-      <span className="font-bold text-[#581C2D] dark:text-[#D4A72C]" data-testid="live-day">
+      <Calendar className="w-3.5 h-3.5 text-[#0A7C7E] dark:text-[#14B8A6] shrink-0" />
+      <span className="font-bold text-[#0A2240] dark:text-[#14B8A6]" data-testid="live-day">
         {parts ? parts.day : '---'}
       </span>
       <span className="text-[#64748B] dark:text-[#CBD5E1]">·</span>
-      <span className="font-medium text-[#1E293B] dark:text-[#FFF7ED]" data-testid="live-date">
+      <span className="font-medium text-[#0F172A] dark:text-[#F8FAFC]" data-testid="live-date">
         {parts ? parts.date : '---'}
       </span>
     </div>

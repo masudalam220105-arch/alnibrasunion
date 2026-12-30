@@ -31,7 +31,15 @@ export type ActivityActionType =
   | 'CERTIFICATE_GENERATED'
   | 'CALENDAR_EVENT_SAVED'
   | 'CALENDAR_EVENT_DELETED'
-  | 'LIVE_MESSAGE_SENT';
+  | 'LIVE_MESSAGE_SENT'
+  | 'COURSE_SAVED'
+  | 'COURSE_DELETED'
+  | 'RESOURCE_SAVED'
+  | 'RESOURCE_DELETED'
+  | 'ASSIGNMENT_SAVED'
+  | 'ASSIGNMENT_DELETED'
+  | 'ASSIGNMENT_SUBMITTED'
+  | 'ASSIGNMENT_GRADED';
 
 export type MediaDestination = 'public' | 'user';
 
@@ -136,8 +144,62 @@ export interface StudyResource {
   title: string;
   description: string;
   subject: string;
+  courseId?: string;
   fileUrl: string;
   fileType: string;
+  status: ContentStatus;
+  authorId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CourseRecord {
+  id: string;
+  code: string;
+  title: string;
+  department: string;
+  instructorName: string;
+  semester: string;
+  credits: number;
+  schedule: string;
+  description: string;
+  syllabusUrl?: string;
+  progressPercent?: number;
+  status: ContentStatus;
+  authorId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssignmentSubmissionRecord {
+  id: string;
+  assignmentId: string;
+  studentUid: string;
+  studentName: string;
+  studentId: string;
+  submissionText: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
+  status: 'submitted' | 'graded';
+  score?: number;
+  maxMarks?: number;
+  feedback?: string;
+  submittedAt: string;
+  gradedAt?: string;
+  gradedBy?: string;
+}
+
+export interface AssignmentRecord {
+  id: string;
+  title: string;
+  courseId?: string;
+  subject: string;
+  instructorName: string;
+  description: string;
+  dueDate: string;
+  maxMarks: number;
+  attachmentUrl?: string;
+  attachmentName?: string;
   status: ContentStatus;
   authorId: string;
   createdAt: string;
@@ -181,7 +243,19 @@ export interface PortalNotification {
   recipientId: string; // 'ALL_STUDENTS' or specific uid
   title: string;
   message: string;
-  type: 'announcement' | 'notice' | 'event' | 'system' | 'fine' | 'chat' | 'result' | 'certificate' | 'finance';
+  type:
+    | 'announcement'
+    | 'notice'
+    | 'event'
+    | 'system'
+    | 'fine'
+    | 'chat'
+    | 'result'
+    | 'certificate'
+    | 'finance'
+    | 'course'
+    | 'resource'
+    | 'assignment';
   read: boolean;
   readByUids?: string[];
   relatedId: string;
@@ -870,6 +944,9 @@ export interface PortalDatabaseState {
   gallery: GalleryItem[];
   videos?: VideoGalleryItem[];
   resources?: StudyResource[];
+  courses?: CourseRecord[];
+  assignments?: AssignmentRecord[];
+  assignmentSubmissions?: AssignmentSubmissionRecord[];
   messages: DirectMessage[];
   notifications: PortalNotification[];
   activityLogs: ActivityLog[];
