@@ -997,11 +997,13 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           attachmentName: attachmentName !== undefined ? attachmentName : prev.attachmentName,
           updatedAt: now,
         };
-        if (wasDraft && status === 'published') {
+        if (status === 'published') {
           state.notifications.unshift({
             id: `notif_${Date.now()}`,
             recipientId: 'ALL_STUDENTS',
-            title: 'New Official Announcement Published',
+            title: wasDraft
+              ? 'New Official Announcement Published'
+              : `Announcement Updated: ${title}`,
             message: title,
             type: 'announcement',
             read: false,
@@ -1135,6 +1137,23 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           attachmentName: attachmentName !== undefined ? attachmentName : prev.attachmentName,
           updatedAt: now,
         };
+        if (status === 'published') {
+          state.notifications.unshift({
+            id: `notif_${Date.now()}`,
+            recipientId: 'ALL_STUDENTS',
+            title:
+              prev.status === 'draft'
+                ? `Official Notice ${referenceCode}`
+                : `Notice Updated ${referenceCode}`,
+            message: title,
+            type: 'notice',
+            read: false,
+            readByUids: [],
+            relatedId: prev.id,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
         state.activityLogs.unshift(
           createSanitizedActivityLog({
             id: `log_${Date.now()}`,
@@ -2209,24 +2228,6 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     const id = body.id ? String(body.id) : `prog_${Date.now()}`;
     const existingIdx = state.programResults.findIndex((p) => p.id === id);
 
-    // Check for duplicate student entries in the same program
-    const seenStudentUids = new Set<string>();
-    for (const p of rawParticipants) {
-      const uid = p.studentUid ? String(p.studentUid).trim() : '';
-      if (uid) {
-        if (seenStudentUids.has(uid)) {
-          return NextResponse.json(
-            {
-              ok: false,
-              error: 'Duplicate student entry detected. Each student can only be added once per program.',
-            },
-            { status: 400 }
-          );
-        }
-        seenStudentUids.add(uid);
-      }
-    }
-
     // Current balances before mutation
     const currentSummaries = recomputeStudentPointSummaries(state.users, state.studentResults, now);
     const balanceMap = new Map<string, number>();
@@ -2236,10 +2237,53 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
 
     // Existing student results for this program
     const existingProgramStudentResults = state.studentResults.filter((sr) => sr.programId === id);
+    const claimedExistingSrIds = new Set<string>();
 
-    // Handle students who were removed from this program during edit
+    const resolvedInputs = rawParticipants.map((p) => {
+      const isCustomCandidate = Boolean(p.isCustomCandidate);
+      const matchedStudent = !isCustomCandidate
+        ? state.users.find(
+            (u) =>
+              u.role === 'student' &&
+              ((p.studentUid && u.uid === p.studentUid) ||
+                (p.studentId && u.studentId.toLowerCase() === String(p.studentId).toLowerCase()) ||
+                (p.name && u.fullName.toLowerCase() === String(p.name).trim().toLowerCase()))
+          )
+        : undefined;
+
+      const studentUid = isCustomCandidate
+        ? ''
+        : matchedStudent?.uid || (p.studentUid ? String(p.studentUid) : '');
+
+      let existingSr: StudentResultRecord | undefined;
+      if (studentUid) {
+        const incomingId = p.id ? String(p.id).trim() : '';
+        if (incomingId) {
+          const byId = existingProgramStudentResults.find(
+            (sr) => sr.id === incomingId && !claimedExistingSrIds.has(sr.id)
+          );
+          if (byId) {
+            existingSr = byId;
+            claimedExistingSrIds.add(byId.id);
+          }
+        }
+        if (!existingSr && !incomingId) {
+          const byUid = existingProgramStudentResults.find(
+            (sr) => sr.studentUid === studentUid && !claimedExistingSrIds.has(sr.id)
+          );
+          if (byUid) {
+            existingSr = byUid;
+            claimedExistingSrIds.add(byUid.id);
+          }
+        }
+      }
+
+      return { p, isCustomCandidate, matchedStudent, studentUid, existingSr };
+    });
+
+    // Handle rows that were removed from this program during edit
     for (const prevSr of existingProgramStudentResults) {
-      if (!seenStudentUids.has(prevSr.studentUid)) {
+      if (!claimedExistingSrIds.has(prevSr.id)) {
         const prevEffective = prevSr.status === 'published' ? prevSr.totalPoints : 0;
         const oldBal = balanceMap.get(prevSr.studentUid) ?? 0;
         const newBal = Math.max(0, oldBal - prevEffective);
@@ -2284,39 +2328,38 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       updatedAt: now,
     };
 
-    for (let i = 0; i < rawParticipants.length; i++) {
-      const p = rawParticipants[i];
-      // Resolve student from users if possible
-      const matchedStudent = state.users.find(
-        (u) =>
-          u.role === 'student' &&
-          ((p.studentUid && u.uid === p.studentUid) ||
-            (p.studentId && u.studentId.toLowerCase() === String(p.studentId).toLowerCase()) ||
-            (p.name && u.fullName.toLowerCase() === String(p.name).trim().toLowerCase()))
-      );
+    for (let i = 0; i < resolvedInputs.length; i++) {
+      const { p, isCustomCandidate, matchedStudent, studentUid, existingSr } = resolvedInputs[i];
 
       const calc = calculateResultPoints(p.position, p.grade);
-      const studentUid = matchedStudent?.uid || (p.studentUid ? String(p.studentUid) : '');
-      const studentId = matchedStudent?.studentId || (p.studentId ? String(p.studentId) : 'AN-STUDENT');
+      const studentId = isCustomCandidate
+        ? sanitizeText(String(p.studentId || 'CUSTOM'), 60) || 'CUSTOM'
+        : matchedStudent?.studentId || (p.studentId ? String(p.studentId) : 'AN-STUDENT');
       const studentName = sanitizeText(
-        matchedStudent?.fullName || String(p.name || 'Student Scholar'),
+        isCustomCandidate
+          ? String(p.name || 'Candidate Scholar')
+          : matchedStudent?.fullName || String(p.name || 'Student Scholar'),
         120
       );
-      const studentAvatar =
-        matchedStudent?.avatarUrl || p.studentAvatar || '/images/avatar_admin_portrait.jpg';
-      const studentDepartment =
-        matchedStudent?.department || p.studentDepartment || 'Classical Arabic & Rhetoric';
+      const studentAvatar = isCustomCandidate
+        ? p.studentAvatar || '/images/avatar_admin_portrait.jpg'
+        : matchedStudent?.avatarUrl || p.studentAvatar || '/images/avatar_admin_portrait.jpg';
+      const studentDepartment = isCustomCandidate
+        ? sanitizeText(String(p.studentDepartment || 'Guest / Custom Entry'), 120)
+        : matchedStudent?.department || p.studentDepartment || 'Classical Arabic & Rhetoric';
       const remarks = p.remarks ? sanitizeText(String(p.remarks), 400) : undefined;
+      const rawAward = p.award ? sanitizeText(String(p.award), 100) : '';
+      const award = rawAward && rawAward.toLowerCase() !== 'none' ? rawAward : undefined;
 
-      const existingSr = studentUid
-        ? state.studentResults.find((sr) => sr.programId === id && sr.studentUid === studentUid)
-        : undefined;
-
-      const resultId = existingSr?.id || (p.id && String(p.id).startsWith('sr_') ? String(p.id) : `sr_${Date.now()}_${i}`);
+      const resultId =
+        existingSr?.id ||
+        (p.id && String(p.id).startsWith('sr_')
+          ? String(p.id)
+          : `sr_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`);
       const certificateId =
         existingSr?.certificateId ||
         p.certificateId ||
-        `cert_${Date.now()}_${i}`;
+        `cert_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`;
 
       if (studentUid) {
         const oldEffectivePoints =
@@ -2342,6 +2385,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           studentDepartment,
           position: calc.position,
           grade: calc.grade,
+          award,
           positionPoints: calc.positionPoints,
           gradePoints: calc.gradePoints,
           totalPoints: calc.totalPoints,
@@ -2385,6 +2429,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           studentDepartment,
           position: calc.position,
           grade: calc.grade,
+          award,
           positionPoints: calc.positionPoints,
           gradePoints: calc.gradePoints,
           totalPoints: calc.totalPoints,
@@ -2427,16 +2472,23 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           state.pointTransactions.unshift(tx);
         }
 
-        // Notify student on newly published result or point update
+        // Notify student on newly published result or point/award update
         const wasPublished = existingSr && existingSr.status === 'published';
-        if (status === 'published' && (!wasPublished || deltaPoints !== 0)) {
+        const changedMetadata =
+          existingSr &&
+          (existingSr.award !== award ||
+            existingSr.position !== calc.position ||
+            existingSr.grade !== calc.grade);
+        if (status === 'published' && (!wasPublished || deltaPoints !== 0 || changedMetadata)) {
           state.notifications.unshift({
-            id: `notif_${Date.now()}_${studentUid}_${i}`,
+            id: `notif_${Date.now()}_${studentUid}_${i}_${Math.random().toString(36).slice(2, 5)}`,
             recipientId: studentUid,
             title: wasPublished
               ? `Result Updated: ${programName}`
               : `Official Result & Certificate Published: ${programName}`,
-            message: `${studentName}: Position: ${calc.position} (${calc.positionPoints} pts) · Grade: ${calc.grade} (${calc.gradePoints} pts) · Total Earned: ${calc.totalPoints} Points. Your certificate (${certNumber}) is ready for download.`,
+            message: `${studentName}: Position: ${calc.position} (${calc.positionPoints} pts) · Grade: ${calc.grade} (${calc.gradePoints} pts)${
+              award ? ` · Award: ${award}` : ''
+            } · Total Earned: ${calc.totalPoints} Points. Your certificate (${certNumber}) is ready for download.`,
             type: 'result',
             read: false,
             readByUids: [],
@@ -2458,6 +2510,8 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
         name: studentName,
         position: calc.position,
         grade: calc.grade,
+        award,
+        isCustomCandidate: isCustomCandidate || !studentUid ? true : undefined,
         positionPoints: calc.positionPoints,
         gradePoints: calc.gradePoints,
         totalPoints: calc.totalPoints,
@@ -2505,6 +2559,8 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     } else {
       state.programResults.unshift(resultRecord);
     }
+
+    state.studentPoints = recomputeStudentPointSummaries(state.users, state.studentResults, now);
 
     state.activityLogs.unshift(
       createSanitizedActivityLog({
@@ -2577,6 +2633,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
     state.certificates = (state.certificates || []).filter(
       (c) => c.programId !== programResultId
     );
+    state.studentPoints = recomputeStudentPointSummaries(state.users, state.studentResults, now);
 
     state.activityLogs.unshift(
       createSanitizedActivityLog({
@@ -2631,11 +2688,12 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
 
     state.studentResults = state.studentResults.filter((r) => r.id !== resultId);
     state.certificates = (state.certificates || []).filter((c) => c.resultId !== resultId);
+    state.studentPoints = recomputeStudentPointSummaries(state.users, state.studentResults, now);
 
     const parentProg = state.programResults.find((p) => p.id === sr.programId);
     if (parentProg && Array.isArray(parentProg.participants)) {
-      parentProg.participants = parentProg.participants.filter(
-        (p) => p.id !== resultId && p.studentUid !== sr.studentUid
+      parentProg.participants = parentProg.participants.filter((p) =>
+        p.id ? p.id !== resultId : p.studentUid !== sr.studentUid
       );
       parentProg.updatedAt = now;
     }
@@ -4397,12 +4455,15 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       state.resources.unshift(record);
     }
 
-    if (status === 'published' && existingIdx < 0) {
+    if (status === 'published') {
       if (!state.notifications) state.notifications = [];
       state.notifications.unshift({
         id: `notif_${Date.now()}_res`,
         recipientId: 'ALL_STUDENTS',
-        title: `New Study Material: ${title}`,
+        title:
+          existingIdx >= 0
+            ? `Study Material Updated: ${title}`
+            : `New Study Material: ${title}`,
         message: `${subject} · ${fileType} is now available in Study Materials.`,
         type: 'resource',
         read: false,

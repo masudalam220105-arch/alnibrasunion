@@ -22,11 +22,8 @@ import {
   ShieldCheck,
   Search,
   Trophy,
-  BookOpen,
   FileText,
-  ClipboardCheck,
   LayoutDashboard,
-  Clock,
   GraduationCap,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -54,7 +51,6 @@ import { SafeImage } from './SafeImage';
 import { buildPublicProgramHighlights, filterVisibleContent } from '@/lib/portal-logic';
 import { PUBLIC_PORTAL_COPY } from '@/lib/portal-i18n';
 import {
-  getDefaultCoursesCatalog,
   OFFICIAL_INSTITUTION,
   OFFICIAL_TAGLINE,
   resolveOfficialTagline,
@@ -264,7 +260,6 @@ export function PublicHomePage({
   committeeMembers = [],
   programResults = [],
   studentResults = [],
-  courses = [],
   announcements,
   notices,
   gallery,
@@ -397,11 +392,6 @@ export function PublicHomePage({
     () => buildPublicProgramHighlights(programResults, studentResults),
     [programResults, studentResults]
   );
-
-  const showcaseCourses = useMemo(() => {
-    const published = (courses || []).filter((c) => c.status === 'published');
-    return published.length > 0 ? published.slice(0, 4) : getDefaultCoursesCatalog();
-  }, [courses]);
 
   const activeSlides = useMemo(() => {
     const enabled = (slideshow || [])
@@ -602,7 +592,6 @@ export function PublicHomePage({
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] font-semibold text-[#0F172A] dark:text-[#E2E8F0] whitespace-nowrap">
             {[
               { label: copy.nav.about, href: '#about' },
-              { label: 'Courses', href: '#academics' },
               { label: copy.nav.notices, href: '#notices' },
               { label: copy.nav.gallery, href: '#gallery' },
               { label: copy.nav.committee, href: '#committee' },
@@ -809,7 +798,6 @@ export function PublicHomePage({
             >
               {[
                 { label: copy.nav.about, href: '#about' },
-                { label: 'Courses & Portal', href: '#academics' },
                 { label: copy.nav.notices, href: '#notices' },
                 { label: copy.nav.announcements, href: '#announcements' },
                 { label: copy.nav.gallery, href: '#gallery' },
@@ -1084,7 +1072,7 @@ export function PublicHomePage({
           </StaggerGrid>
         </SectionReveal>
 
-        {/* 1B. ACADEMIC PORTAL PILLARS & DHBC COURSES */}
+        {/* 1B. ACADEMIC PORTAL PILLARS */}
         <SectionReveal id="academics" data-testid="academic-portal-showcase" className="space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] dark:border-[#1E3A5F] pb-5">
             <div>
@@ -1092,10 +1080,10 @@ export function PublicHomePage({
                 Academic Ecosystem · {OFFICIAL_INSTITUTION}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A2240] dark:text-white mt-1 tracking-tight">
-                Educational Portal &amp; Curriculum
+                Educational Portal &amp; Resources
               </h2>
               <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] mt-1 max-w-2xl">
-                Unified access to courses, faculty notices, study materials, assignments, and verified academic results for the 11th Batch of DHBC.
+                Unified access to student dashboards, faculty notices, study materials, and verified academic results for the 11th Batch of DHBC.
               </p>
             </div>
             <button
@@ -1109,20 +1097,14 @@ export function PublicHomePage({
             </button>
           </div>
 
-          {/* 6 Core Portal Sections */}
-          <StaggerGrid className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          {/* 4 Core Portal Sections */}
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
                 title: 'Student Dashboard',
-                desc: 'Overview, attendance & personal metrics',
+                desc: 'Overview, points & personal metrics',
                 icon: LayoutDashboard,
                 accent: 'text-[#0A2240] dark:text-[#38BDF8] bg-[#EFF6FF] dark:bg-[#061325]',
-              },
-              {
-                title: 'Courses',
-                desc: 'Semester syllabus, instructors & credits',
-                icon: BookOpen,
-                accent: 'text-[#0A7C7E] dark:text-[#14B8A6] bg-[#F0FDFA] dark:bg-[#061325]',
               },
               {
                 title: 'Notices',
@@ -1137,14 +1119,8 @@ export function PublicHomePage({
                 accent: 'text-[#0A7C7E] dark:text-[#14B8A6] bg-[#F0FDFA] dark:bg-[#061325]',
               },
               {
-                title: 'Assignments',
-                desc: 'Submission deadlines & faculty feedback',
-                icon: ClipboardCheck,
-                accent: 'text-[#F58B00] bg-[#FFF7ED] dark:bg-[#061325]',
-              },
-              {
                 title: 'Results',
-                desc: 'Merit rankings, grades & certificates',
+                desc: 'Merit rankings, awards, grades & certificates',
                 icon: Award,
                 accent: 'text-[#0A2240] dark:text-[#38BDF8] bg-[#EFF6FF] dark:bg-[#061325]',
               },
@@ -1172,51 +1148,6 @@ export function PublicHomePage({
                 </StaggerItem>
               );
             })}
-          </StaggerGrid>
-
-          {/* Active DHBC – 11th Batch Course Catalog */}
-          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {showcaseCourses.map((course) => (
-              <StaggerItem key={course.id}>
-                <InteractiveCard
-                  spotlight
-                  shine
-                  className="group h-full bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E] dark:hover:border-[#14B8A6] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0A7C7E] dark:text-[#14B8A6]">
-                        {course.code}
-                      </span>
-                      <span className="text-[11px] font-bold text-[#F58B00] tabular-nums">
-                        {course.credits} Credits
-                      </span>
-                    </div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-[#0A2240] dark:text-white leading-snug group-hover:text-[#0A7C7E] dark:group-hover:text-[#14B8A6] transition-colors">
-                      {course.title}
-                    </h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-2 line-clamp-2 leading-relaxed">
-                      {course.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] dark:border-[#1E3A5F] space-y-2 text-[11px] text-[#64748B] dark:text-[#CBD5E1]">
-                    <div className="font-semibold text-[#0A2240] dark:text-[#F8FAFC] truncate">
-                      {course.instructorName}
-                    </div>
-                    <div className="flex items-center justify-between gap-2 tabular-nums">
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <Clock className="w-3 h-3 text-[#0A7C7E] shrink-0" />
-                        {course.schedule}
-                      </span>
-                      <span className="font-bold text-[#0A7C7E] dark:text-[#14B8A6] shrink-0">
-                        {course.progressPercent ?? 60}%
-                      </span>
-                    </div>
-                  </div>
-                </InteractiveCard>
-              </StaggerItem>
-            ))}
           </StaggerGrid>
         </SectionReveal>
 
@@ -1621,6 +1552,13 @@ export function PublicHomePage({
                                     {cand.programName}
                                   </div>
 
+                                  {cand.award && cand.award.toLowerCase() !== 'none' && (
+                                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFF7ED] dark:bg-orange-950/30 border border-[#FED7AA] dark:border-orange-800/50 text-[11px] font-bold text-[#EA580C] dark:text-[#F58B00]">
+                                      <Award className="w-3 h-3 shrink-0" />
+                                      <span className="truncate">Award: {cand.award}</span>
+                                    </div>
+                                  )}
+
                                   <div className="text-[11px] text-[#64748B] dark:text-[#CBD5E1] truncate tabular-nums pt-0.5">
                                     {cand.department}
                                     {cand.studentId ? ` · #${cand.studentId}` : ''}
@@ -1870,7 +1808,7 @@ export function PublicHomePage({
               <ul className="space-y-2 text-[#CBD5E1]">
                 <li>
                   <a href="#academics" className="hover:text-white transition-colors">
-                    Courses &amp; Curriculum
+                    Educational Portal
                   </a>
                 </li>
                 <li>

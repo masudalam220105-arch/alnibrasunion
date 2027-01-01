@@ -4246,4 +4246,207 @@ test('DHBC 11th Batch Educational Portal: Courses, Study Materials, Assignments,
   assert.equal(overview.pendingAssignmentCount, 0);
 });
 
+test('Multi-entry candidate selection, custom candidate, award persistence & update notifications', async () => {
+  const { getInitialPortalState } = await import('./seed-data');
+  const { buildPublicProgramHighlights, countUnreadNotifications } = await import('./portal-logic');
+  const { applyPortalMutation } = await import('./portal-mutations');
+
+  const seedState = getInitialPortalState();
+  const adminActor = seedState.users[0];
+  let stu1 = seedState.users.find((u) => u.role === 'student');
+  if (!stu1) {
+    stu1 = { ...sampleStudent };
+    seedState.users = [...seedState.users, stu1];
+  }
+
+  // 1. Same student added twice in one program + 1 custom candidate with awards
+  const progRes = applyPortalMutation(
+    seedState,
+    {
+      action: 'SAVE_PROGRAM_RESULT',
+      programName: 'Annual Literary Fest 2026',
+      programVenue: 'Main Auditorium',
+      description: 'Debate and Elocution Showcase',
+      programDate: '2026-10-15',
+      publicationDate: '2026-10-16',
+      category: 'Cultural',
+      status: 'published',
+      participants: [
+        {
+          id: 'sr_multi_1',
+          studentUid: stu1.uid,
+          studentId: stu1.studentId,
+          name: stu1.fullName,
+          position: '1st Place',
+          grade: 'A',
+          award: 'Best Speaker',
+          remarks: 'Arabic Speech',
+        },
+        {
+          id: 'sr_multi_2',
+          studentUid: stu1.uid,
+          studentId: stu1.studentId,
+          name: stu1.fullName,
+          position: '2nd Place',
+          grade: 'B',
+          award: 'Excellence Award',
+          remarks: 'English Essay',
+        },
+        {
+          id: 'sr_custom_3',
+          studentUid: '',
+          studentId: 'Guest Batch',
+          studentDepartment: 'Guest Delegation',
+          name: 'Zayd Al-Mansoor',
+          position: '3rd Place',
+          grade: 'A',
+          award: 'Special Jury Award',
+          isCustomCandidate: true,
+        },
+      ],
+    },
+    adminActor
+  );
+
+  assert.equal(progRes.ok, true);
+  const nextState = progRes.state!;
+  const savedProgram = nextState.programResults.find((p) => p.programName === 'Annual Literary Fest 2026')!;
+  assert.equal(savedProgram.participants.length, 3);
+  assert.equal(savedProgram.participants[0].award, 'Best Speaker');
+  assert.equal(savedProgram.participants[1].award, 'Excellence Award');
+  assert.equal(savedProgram.participants[2].name, 'Zayd Al-Mansoor');
+  assert.equal(savedProgram.participants[2].isCustomCandidate, true);
+
+  // Total points for stu1: (3+5=8) + (2+3=5) = 13 pts (plus any existing baseline)
+  const stuResultsForProg = nextState.studentResults.filter((sr) => sr.programId === savedProgram.id);
+  assert.equal(stuResultsForProg.length, 2);
+  assert.equal(stuResultsForProg.filter((sr) => sr.studentUid === stu1.uid).length, 2);
+  const totalProgPointsForStu1 = stuResultsForProg
+    .filter((sr) => sr.studentUid === stu1.uid)
+    .reduce((sum, sr) => sum + sr.totalPoints, 0);
+  assert.equal(totalProgPointsForStu1, 13);
+
+  const summaryStu1 = nextState.studentPoints?.find((p) => p.studentUid === stu1.uid);
+  assert.ok((summaryStu1?.totalPoints ?? 0) >= 13);
+
+  // Public highlights preserve both entries & awards
+  const highlights = buildPublicProgramHighlights(nextState.programResults, nextState.studentResults);
+  const hlProg = highlights.find((h) => h.id === savedProgram.id)!;
+  assert.equal(hlProg.candidates.length, 3);
+  assert.equal(hlProg.candidates[0].award, 'Best Speaker');
+  assert.equal(hlProg.candidates[2].candidateName, 'Zayd Al-Mansoor');
+  assert.equal(hlProg.candidates[2].award, 'Special Jury Award');
+
+  // Deleting only sr_multi_1 leaves sr_multi_2 intact
+  const delOneRes = applyPortalMutation(
+    nextState,
+    { action: 'DELETE_STUDENT_RESULT', resultId: 'sr_multi_1' },
+    adminActor
+  );
+  assert.equal(delOneRes.ok, true);
+  const afterDelProg = delOneRes.state!.programResults.find((p) => p.id === savedProgram.id)!;
+  assert.equal(afterDelProg.participants.length, 2);
+  assert.ok(afterDelProg.participants.some((p) => p.id === 'sr_multi_2'));
+  assert.ok(afterDelProg.participants.some((p) => p.id === 'sr_custom_3'));
+
+  // 2. Notification count clears when read and reappears when Admin updates item
+  const beforeUnread = countUnreadNotifications(delOneRes.state!.notifications, stu1.uid);
+  assert.ok(beforeUnread >= 1);
+
+  const markReadRes = applyPortalMutation(
+    delOneRes.state!,
+    { action: 'MARK_ALL_NOTIFICATIONS_READ' },
+    stu1
+  );
+  assert.equal(markReadRes.ok, true);
+  assert.equal(countUnreadNotifications(markReadRes.state!.notifications, stu1.uid), 0);
+
+  // Admin creates a study material, clears read, then updates it -> unread reappears
+  const resCreate = applyPortalMutation(
+    markReadRes.state!,
+    {
+      action: 'SAVE_RESOURCE',
+      title: 'Nahw Reference Notes',
+      subject: 'Arabic Grammar',
+      description: 'Initial notes',
+      fileType: 'PDF Study Guide',
+      fileUrl: '#nahw',
+      status: 'published',
+    },
+    adminActor
+  );
+  assert.equal(resCreate.ok, true);
+  assert.ok(countUnreadNotifications(resCreate.state!.notifications, stu1.uid) >= 1);
+
+  const markRead2 = applyPortalMutation(
+    resCreate.state!,
+    { action: 'MARK_ALL_NOTIFICATIONS_READ' },
+    stu1
+  );
+  assert.equal(countUnreadNotifications(markRead2.state!.notifications, stu1.uid), 0);
+
+  const savedResource = markRead2.state!.resources![0];
+  const resUpdate = applyPortalMutation(
+    markRead2.state!,
+    {
+      action: 'SAVE_RESOURCE',
+      id: savedResource.id,
+      title: 'Nahw Reference Notes (Revised)',
+      subject: 'Arabic Grammar',
+      description: 'Updated notes with examples',
+      fileType: 'PDF Study Guide',
+      fileUrl: '#nahw-v2',
+      status: 'published',
+    },
+    adminActor
+  );
+  assert.equal(resUpdate.ok, true);
+  assert.equal(countUnreadNotifications(resUpdate.state!.notifications, stu1.uid), 1);
+
+  // Editing an existing published announcement also emits an unread notification
+  const markRead3 = applyPortalMutation(
+    resUpdate.state!,
+    { action: 'MARK_ALL_NOTIFICATIONS_READ' },
+    stu1
+  );
+  assert.equal(countUnreadNotifications(markRead3.state!.notifications, stu1.uid), 0);
+
+  const annSave = applyPortalMutation(
+    markRead3.state!,
+    {
+      action: 'SAVE_ANNOUNCEMENT',
+      title: 'Union Assembly Schedule',
+      content: 'Assembly starts at 10 AM.',
+      category: 'Academic',
+      status: 'published',
+      priority: 'normal',
+    },
+    adminActor
+  );
+  const createdAnn = annSave.state!.announcements[0];
+  const markRead4 = applyPortalMutation(
+    annSave.state!,
+    { action: 'MARK_ALL_NOTIFICATIONS_READ' },
+    stu1
+  );
+  assert.equal(countUnreadNotifications(markRead4.state!.notifications, stu1.uid), 0);
+
+  const annUpdate = applyPortalMutation(
+    markRead4.state!,
+    {
+      action: 'SAVE_ANNOUNCEMENT',
+      id: createdAnn.id,
+      title: 'Union Assembly Schedule (Updated)',
+      content: 'Assembly moved to 11 AM.',
+      category: 'Academic',
+      status: 'published',
+      priority: 'high',
+    },
+    adminActor
+  );
+  assert.equal(annUpdate.ok, true);
+  assert.equal(countUnreadNotifications(annUpdate.state!.notifications, stu1.uid), 1);
+});
+
+
 

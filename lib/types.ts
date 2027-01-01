@@ -366,6 +366,8 @@ export interface ProgramParticipant {
   name: string;
   position: string; // '1st Place' | '2nd Place' | '3rd Place' | 'None'
   grade?: ResultGrade; // 'A' | 'B' | 'None'
+  award?: string;
+  isCustomCandidate?: boolean;
   positionPoints?: number;
   gradePoints?: number;
   totalPoints?: number;
@@ -413,6 +415,7 @@ export interface StudentResultRecord {
   studentDepartment: string;
   position: ResultPosition;
   grade: ResultGrade;
+  award?: string;
   positionPoints: number;
   gradePoints: number;
   totalPoints: number;
@@ -475,6 +478,7 @@ export interface CertificateRecord {
   studentDepartment: string;
   position: ResultPosition;
   grade: ResultGrade;
+  award?: string;
   positionPoints: number;
   gradePoints: number;
   totalPoints: number;

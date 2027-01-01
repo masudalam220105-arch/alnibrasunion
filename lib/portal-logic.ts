@@ -390,7 +390,11 @@ export function isNotificationUnreadForUser(
   notification: PortalNotification,
   userId: string
 ): boolean {
-  if (notification.recipientId !== 'ALL_STUDENTS' && notification.recipientId !== userId) {
+  if (
+    notification.recipientId !== 'ALL_STUDENTS' &&
+    notification.recipientId !== 'ALL_USERS' &&
+    notification.recipientId !== userId
+  ) {
     return false;
   }
   if (notification.read) return false;
@@ -1216,6 +1220,7 @@ export interface PublicProgramCandidateHighlight {
   candidatePhoto: string;
   position: string;
   grade: string;
+  award?: string;
   department: string;
   studentId?: string;
   remarks?: string;
@@ -1244,7 +1249,7 @@ function getPositionRankWeight(position: string): number {
 /**
  * Resolves published program highlights along with enriched candidate photo,
  * candidate name, position ('1st Place', '2nd Place', '3rd Place', or 'None'),
- * and program name from programResults + studentResults.
+ * grade, award, and program name from programResults + studentResults.
  */
 export function buildPublicProgramHighlights(
   programResults: ProgramResult[] = [],
@@ -1267,15 +1272,20 @@ export function buildPublicProgramHighlights(
       for (const p of participants) {
         const cleanName = (p.name || '').trim();
         const normalizedName = cleanName.toLowerCase();
-        const matchedSr = matchingStudentRecords.find(
-          (sr) =>
-            (p.studentUid && sr.studentUid === p.studentUid) ||
-            (p.studentId && sr.studentId === p.studentId) ||
-            (normalizedName && sr.studentName.trim().toLowerCase() === normalizedName)
-        );
+        const matchedSr =
+          (p.id ? matchingStudentRecords.find((sr) => sr.id === p.id) : undefined) ||
+          matchingStudentRecords.find(
+            (sr) =>
+              (p.studentUid && sr.studentUid === p.studentUid) ||
+              (p.studentId && sr.studentId === p.studentId) ||
+              (!p.isCustomCandidate &&
+                normalizedName &&
+                sr.studentName.trim().toLowerCase() === normalizedName)
+          );
 
         const rawPos = (p.position || matchedSr?.position || '').trim();
         const rawGrade = (p.grade || matchedSr?.grade || '').trim();
+        const rawAward = (p.award || matchedSr?.award || '').trim();
 
         candidates.push({
           id: p.id || matchedSr?.id || `${prog.id}_${candidates.length}`,
@@ -1288,6 +1298,7 @@ export function buildPublicProgramHighlights(
             '/images/avatar_admin_portrait.jpg',
           position: rawPos || 'None',
           grade: rawGrade || 'None',
+          award: rawAward && rawAward.toLowerCase() !== 'none' ? rawAward : undefined,
           department:
             (p.studentDepartment && p.studentDepartment.trim()) ||
             matchedSr?.studentDepartment ||
@@ -1298,6 +1309,7 @@ export function buildPublicProgramHighlights(
       }
     } else if (matchingStudentRecords.length > 0) {
       for (const sr of matchingStudentRecords) {
+        const rawAward = (sr.award || '').trim();
         candidates.push({
           id: sr.id,
           programId: prog.id,
@@ -1308,6 +1320,7 @@ export function buildPublicProgramHighlights(
             '/images/avatar_admin_portrait.jpg',
           position: (sr.position || '').trim() || 'None',
           grade: (sr.grade || '').trim() || 'None',
+          award: rawAward && rawAward.toLowerCase() !== 'none' ? rawAward : undefined,
           department: sr.studentDepartment || '11th Batch of DHBC',
           studentId: sr.studentId,
           remarks: sr.remarks,

@@ -16,6 +16,7 @@ import type {
   StudentResultRecord,
   UserProfile,
 } from '@/lib/types';
+import { calculateResultPoints } from '@/lib/portal-logic';
 import CertificatePreviewModal, { downloadCertificateAsPdf } from './CertificateModalAndPdf';
 import { OfficialLogo } from './OfficialBrandingView';
 
@@ -39,6 +40,26 @@ export function StudentResultsAndPointsView({
     );
   }, [state.studentResults, currentUser.uid]);
 
+  const myTotalPoints = useMemo(() => {
+    const pointRecord = (state.studentPoints || []).find((p) => p.studentUid === currentUser.uid);
+    if (pointRecord) return Number(pointRecord.totalPoints) || 0;
+    return myPublishedResults.reduce((sum, sr) => {
+      const calc = calculateResultPoints(sr.position, sr.grade);
+      return sum + (Number.isFinite(Number(sr.totalPoints)) ? Number(sr.totalPoints) : calc.totalPoints);
+    }, 0);
+  }, [state.studentPoints, currentUser.uid, myPublishedResults]);
+
+  const resolveAward = (sr: StudentResultRecord): string => {
+    const direct = (sr.award || '').trim();
+    if (direct && direct.toLowerCase() !== 'none') return direct;
+    const prog = (state.programResults || []).find((p) => p.id === sr.programId);
+    const part = (prog?.participants || []).find(
+      (p) => p.id === sr.id || (p.studentUid && p.studentUid === sr.studentUid && !p.isCustomCandidate)
+    );
+    const fromPart = (part?.award || '').trim();
+    return fromPart && fromPart.toLowerCase() !== 'none' ? fromPart : '';
+  };
+
   const resolveCertificateForResult = (sr: StudentResultRecord): CertificateRecord => {
     const found = (state.certificates || []).find(
       (c) => c.id === sr.certificateId || c.resultId === sr.id
@@ -59,6 +80,7 @@ export function StudentResultsAndPointsView({
       studentDepartment: sr.studentDepartment,
       position: sr.position,
       grade: sr.grade,
+      award: resolveAward(sr) || undefined,
       positionPoints: sr.positionPoints,
       gradePoints: sr.gradePoints,
       totalPoints: sr.totalPoints,
@@ -139,6 +161,8 @@ export function StudentResultsAndPointsView({
                   ? 'None'
                   : `${cleanGrade} Grade`;
 
+              const awardLabel = resolveAward(sr);
+
               return (
                 <div
                   key={sr.id}
@@ -167,6 +191,13 @@ export function StudentResultsAndPointsView({
                         {gradeDisplay}
                       </span>
                     </p>
+
+                    {awardLabel && (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFF7ED] dark:bg-orange-950/30 border border-[#FED7AA] dark:border-orange-800/50 text-xs font-bold text-[#EA580C] dark:text-[#F58B00]">
+                        <Award className="w-3.5 h-3.5 shrink-0" />
+                        <span>Award: {awardLabel}</span>
+                      </div>
+                    )}
 
                     <p className="text-[11px] font-mono-tabular text-[#64748B] dark:text-[#94A3B8]">
                       Program Date: {sr.programDate} · Issued: {sr.publicationDate}
@@ -245,14 +276,31 @@ export function StudentResultsAndPointsView({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-white/10 border border-[#14B8A6]/40 rounded-xl px-4 py-3 shrink-0">
-          <Trophy className="w-6 h-6 text-[#F58B00]" />
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-200">
-              Published Achievements
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 bg-[#F58B00]/20 border border-[#F58B00]/60 rounded-xl px-4 py-3">
+            <Award className="w-6 h-6 text-[#F58B00]" />
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#F58B00] font-bold">
+                My Total Points
+              </div>
+              <div
+                data-testid="student-results-total-points"
+                className="font-mono text-xl font-extrabold text-white tabular-nums"
+              >
+                {myTotalPoints} pts
+              </div>
             </div>
-            <div className="font-mono text-xl font-bold text-white tabular-nums">
-              {myPublishedResults.length} Program(s)
+          </div>
+
+          <div className="flex items-center gap-3 bg-white/10 border border-[#14B8A6]/40 rounded-xl px-4 py-3">
+            <Trophy className="w-6 h-6 text-[#14B8A6]" />
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-200">
+                Published Achievements
+              </div>
+              <div className="font-mono text-xl font-bold text-white tabular-nums">
+                {myPublishedResults.length} Program(s)
+              </div>
             </div>
           </div>
         </div>
@@ -280,6 +328,7 @@ export function StudentResultsAndPointsView({
               !cleanGrade || cleanGrade.toLowerCase() === 'none'
                 ? 'None'
                 : `${cleanGrade} Grade`;
+            const awardLabel = resolveAward(sr);
             return (
               <div
                 key={sr.id}
@@ -331,6 +380,16 @@ export function StudentResultsAndPointsView({
                           ({sr.gradePoints} pts)
                         </span>
                       </div>
+
+                      {awardLabel && (
+                        <div className="px-3 py-1.5 rounded-lg bg-[#FFF7ED] dark:bg-orange-950/30 border border-[#FED7AA] dark:border-orange-800/60 text-xs inline-flex items-center gap-1.5">
+                          <Award className="w-3.5 h-3.5 text-[#F58B00]" />
+                          <span className="text-[#64748B] dark:text-[#94A3B8] font-semibold">Award:</span>
+                          <span className="font-bold text-[#EA580C] dark:text-[#F58B00]">
+                            {awardLabel}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="px-3.5 py-1.5 rounded-lg bg-[#0A2240] text-[#F58B00] text-xs font-mono font-bold tabular-nums">
                         Result Points: +{sr.totalPoints} pts

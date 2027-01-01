@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Award,
   Calendar,
@@ -15,7 +15,6 @@ import {
   Sparkles,
   Trash2,
   Trophy,
-  UserCheck,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -52,6 +51,15 @@ export interface ProgramResultsViewProps {
 const DEFAULT_CATEGORIES = ['Debate', 'Quiz', 'Cultural', 'Sports', 'Academic', 'General'];
 const POSITIONS: ResultPosition[] = ['1st Place', '2nd Place', '3rd Place', 'None'];
 const GRADES: ResultGrade[] = ['A', 'B', 'None'];
+const AWARD_PRESETS = [
+  'None',
+  'Best Performer',
+  'Best Speaker',
+  'Special Jury Award',
+  'Excellence Award',
+  'Most Creative',
+  'Distinction Award',
+];
 
 export function ProgramResultsView({
   currentUser,
@@ -75,8 +83,11 @@ export function ProgramResultsView({
   const [status, setStatus] = useState<ContentStatus>('published');
   const [participants, setParticipants] = useState<ProgramParticipant[]>([]);
 
-  // Searchable student dropdown state
+  // Searchable student dropdown & custom candidate state
   const [studentSearch, setStudentSearch] = useState('');
+  const [customCandidateName, setCustomCandidateName] = useState('');
+  const [customCandidateDept, setCustomCandidateDept] = useState('');
+  const rowCounterRef = useRef(0);
 
   // Certificate preview modal state
   const [previewCertificate, setPreviewCertificate] = useState<CertificateRecord | null>(null);
@@ -132,6 +143,8 @@ export function ProgramResultsView({
     setStatus('published');
     setParticipants([]);
     setStudentSearch('');
+    setCustomCandidateName('');
+    setCustomCandidateDept('');
     setModalOpen(true);
   };
 
@@ -153,18 +166,18 @@ export function ProgramResultsView({
           positionPoints: calc.positionPoints,
           gradePoints: calc.gradePoints,
           totalPoints: calc.totalPoints,
+          award: p.award || '',
+          isCustomCandidate: Boolean(p.isCustomCandidate || !p.studentUid),
         };
       })
     );
     setStudentSearch('');
+    setCustomCandidateName('');
+    setCustomCandidateDept('');
     setModalOpen(true);
   };
 
   const handleSelectStudentForProgram = (student: UserProfile) => {
-    if (participants.some((p) => p.studentUid === student.uid)) {
-      showToast(`${student.fullName} is already added to this program result.`, 'error');
-      return;
-    }
     const defaultPos: ResultPosition =
       participants.length === 0
         ? '1st Place'
@@ -175,11 +188,13 @@ export function ProgramResultsView({
         : 'None';
     const defaultGrade: ResultGrade = 'A';
     const calc = calculateResultPoints(defaultPos, defaultGrade);
+    rowCounterRef.current += 1;
+    const seq = rowCounterRef.current;
 
     setParticipants((prev) => [
       ...prev,
       {
-        id: `sr_${Date.now()}_${prev.length}`,
+        id: `sr_${Date.now()}_${seq}_${prev.length}`,
         studentUid: student.uid,
         studentId: student.studentId,
         studentAvatar: student.avatarUrl,
@@ -190,10 +205,55 @@ export function ProgramResultsView({
         positionPoints: calc.positionPoints,
         gradePoints: calc.gradePoints,
         totalPoints: calc.totalPoints,
+        award: '',
+        isCustomCandidate: false,
         remarks: '',
         isWinner: calc.position === '1st Place',
       },
     ]);
+  };
+
+  const handleAddCustomCandidate = () => {
+    const cleanName = customCandidateName.trim();
+    if (!cleanName) {
+      showToast('Please type a candidate name to add.', 'error');
+      return;
+    }
+    const cleanDept = customCandidateDept.trim();
+    const defaultPos: ResultPosition =
+      participants.length === 0
+        ? '1st Place'
+        : participants.length === 1
+        ? '2nd Place'
+        : participants.length === 2
+        ? '3rd Place'
+        : 'None';
+    const defaultGrade: ResultGrade = 'A';
+    const calc = calculateResultPoints(defaultPos, defaultGrade);
+    rowCounterRef.current += 1;
+    const seq = rowCounterRef.current;
+
+    setParticipants((prev) => [
+      ...prev,
+      {
+        id: `sr_${Date.now()}_${seq}_${prev.length}`,
+        studentUid: '',
+        studentId: cleanDept || 'Custom Candidate',
+        studentDepartment: cleanDept || 'DHBC – 11th Batch',
+        name: cleanName,
+        position: calc.position,
+        grade: calc.grade,
+        positionPoints: calc.positionPoints,
+        gradePoints: calc.gradePoints,
+        totalPoints: calc.totalPoints,
+        award: '',
+        isCustomCandidate: true,
+        remarks: '',
+        isWinner: calc.position === '1st Place',
+      },
+    ]);
+    setCustomCandidateName('');
+    setCustomCandidateDept('');
   };
 
   const updateParticipant = (idx: number, patch: Partial<ProgramParticipant>) => {
@@ -299,15 +359,23 @@ export function ProgramResultsView({
     prog: ProgramResult,
     p: ProgramParticipant
   ): CertificateRecord => {
-    const existing = (state.certificates || []).find(
-      (c) =>
-        (p.certificateId && c.id === p.certificateId) ||
-        (p.id && c.resultId === p.id) ||
-        (c.programId === prog.id && p.studentUid && c.studentUid === p.studentUid)
-    );
+    const existing =
+      (state.certificates || []).find(
+        (c) =>
+          (p.certificateId && c.id === p.certificateId) ||
+          (p.id && c.resultId === p.id)
+      ) ||
+      (state.certificates || []).find(
+        (c) =>
+          !p.isCustomCandidate &&
+          c.programId === prog.id &&
+          p.studentUid &&
+          c.studentUid === p.studentUid
+      );
     if (existing) {
       return {
         ...existing,
+        award: existing.award || p.award,
         programVenue: existing.programVenue || prog.programVenue || prog.venue,
       };
     }
@@ -329,6 +397,7 @@ export function ProgramResultsView({
       studentDepartment: p.studentDepartment || 'AL-NIBRAS Scholar',
       position: calc.position,
       grade: calc.grade,
+      award: p.award,
       positionPoints: calc.positionPoints,
       gradePoints: calc.gradePoints,
       totalPoints: calc.totalPoints,
@@ -552,6 +621,7 @@ export function ProgramResultsView({
                             <th className="py-2.5 px-4">Student Scholar</th>
                             <th className="py-2.5 px-3">Position</th>
                             <th className="py-2.5 px-3">Grade</th>
+                            <th className="py-2.5 px-3">Award</th>
                             <th className="py-2.5 px-3">Points Breakdown</th>
                             <th className="py-2.5 px-3">Total Points</th>
                             <th className="py-2.5 px-4 text-right">Certificate &amp; Actions</th>
@@ -561,6 +631,8 @@ export function ProgramResultsView({
                           {res.participants.map((p) => {
                             const calc = calculateResultPoints(p.position, p.grade);
                             const cert = findCertificateForParticipant(res, p);
+                            const cleanAward = (p.award || '').trim();
+                            const hasAward = Boolean(cleanAward && cleanAward.toLowerCase() !== 'none');
                             return (
                               <tr key={p.id} className="hover:bg-[#F8FAFC] dark:hover:bg-white/5 transition-colors">
                                 <td className="py-3 px-4">
@@ -569,9 +641,16 @@ export function ProgramResultsView({
                                       {p.name.charAt(0)}
                                     </div>
                                     <div>
-                                      <div className="font-semibold text-[#0A2240] dark:text-white">{p.name}</div>
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="font-semibold text-[#0A2240] dark:text-white">{p.name}</span>
+                                        {(p.isCustomCandidate || !p.studentUid) && (
+                                          <span className="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/50 text-[#0A7C7E] dark:text-[#14B8A6] text-[10px] font-semibold">
+                                            Custom
+                                          </span>
+                                        )}
+                                      </div>
                                       <div className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
-                                        {p.studentId || 'AN-SCHOLAR'}
+                                        {p.studentId || (p.isCustomCandidate ? 'Custom Candidate' : 'AN-SCHOLAR')}
                                         {p.remarks ? ` · ${p.remarks}` : ''}
                                       </div>
                                     </div>
@@ -604,6 +683,16 @@ export function ProgramResultsView({
                                   >
                                     {calc.grade === 'None' ? 'None' : `${calc.grade} Grade`}
                                   </span>
+                                </td>
+                                <td className="py-3 px-3">
+                                  {hasAward ? (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#FFF7ED] dark:bg-orange-950/30 text-[#EA580C] dark:text-[#F58B00] border border-[#FED7AA] dark:border-orange-800/50">
+                                      <Award className="w-3 h-3 shrink-0" />
+                                      {cleanAward}
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs text-[#94A3B8]">—</span>
+                                  )}
                                 </td>
                                 <td className="py-3 px-3 font-mono text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
                                   Pos ({calc.positionPoints}) + Grade ({calc.gradePoints})
@@ -804,19 +893,19 @@ export function ProgramResultsView({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A2240] dark:text-white flex items-center gap-1.5">
-                      <UserPlus className="w-4 h-4 text-[#0A7C7E]" /> Select Participating Students &amp; Assign Position / Grade
+                      <UserPlus className="w-4 h-4 text-[#0A7C7E]" /> Select Participating Candidates &amp; Assign Position / Grade / Award
                     </h4>
                     <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                      Click any registered student below to add them to this program. Points are calculated automatically.
+                      Click any registered student (you can select the same candidate multiple times) or type a custom candidate name below.
                     </p>
                   </div>
                   <span className="text-xs font-mono font-bold text-[#0A2240] dark:text-white bg-white dark:bg-[#0D1F38] px-3 py-1 rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] tabular-nums">
-                    Selected: {participants.length} Student(s)
+                    Entries: {participants.length}
                   </span>
                 </div>
 
                 {/* Searchable Student Picker */}
-                <div className="bg-white dark:bg-[#0D1F38] rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] p-3 space-y-2.5">
+                <div className="bg-white dark:bg-[#0D1F38] rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] p-3 space-y-3">
                   <div className="relative">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -829,17 +918,18 @@ export function ProgramResultsView({
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
                     {filteredStudentCandidates.map((stu) => {
-                      const alreadyAdded = participants.some((p) => p.studentUid === stu.uid);
+                      const selectedCount = participants.filter(
+                        (p) => p.studentUid === stu.uid && !p.isCustomCandidate
+                      ).length;
                       return (
                         <button
                           key={stu.uid}
                           type="button"
                           onClick={() => handleSelectStudentForProgram(stu)}
-                          disabled={alreadyAdded}
                           data-testid={`select-student-${stu.uid}`}
                           className={`flex items-center justify-between gap-2 p-2 rounded-lg border text-left transition-all cursor-pointer ${
-                            alreadyAdded
-                              ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 opacity-75 cursor-not-allowed'
+                            selectedCount > 0
+                              ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100/80'
                               : 'bg-[#F8FAFC] dark:bg-[#061325] hover:bg-[#0A7C7E]/5 border-[#E2E8F0] dark:border-[#1E3A5F] text-[#0A2240] dark:text-white'
                           }`}
                         >
@@ -854,119 +944,207 @@ export function ProgramResultsView({
                               </div>
                             </div>
                           </div>
-                          {alreadyAdded ? (
-                            <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                          ) : (
-                            <Plus className="w-4 h-4 text-[#0A7C7E] shrink-0" />
-                          )}
+                          <div className="flex items-center gap-1 shrink-0">
+                            {selectedCount > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white font-mono text-[10px] font-bold tabular-nums">
+                                ×{selectedCount}
+                              </span>
+                            )}
+                            <Plus className="w-4 h-4 text-[#0A7C7E]" />
+                          </div>
                         </button>
                       );
                     })}
                   </div>
+
+                  {/* Custom Candidate Entry (Custom Type) */}
+                  <div className="pt-2.5 border-t border-[#E2E8F0] dark:border-[#1E3A5F] space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#0A7C7E] dark:text-[#14B8A6]">
+                      Add Custom Candidate (Custom Type)
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={customCandidateName}
+                        onChange={(e) => setCustomCandidateName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddCustomCandidate();
+                          }
+                        }}
+                        placeholder="Type any student or candidate name..."
+                        data-testid="custom-candidate-name-input"
+                        className="flex-1 px-3 py-1.5 text-xs rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
+                      />
+                      <input
+                        type="text"
+                        value={customCandidateDept}
+                        onChange={(e) => setCustomCandidateDept(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddCustomCandidate();
+                          }
+                        }}
+                        placeholder="ID / Batch / Note (optional)"
+                        data-testid="custom-candidate-dept-input"
+                        className="sm:w-48 px-3 py-1.5 text-xs rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCustomCandidate}
+                        data-testid="add-custom-candidate-btn"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#0A2240] hover:bg-[#0A7C7E] text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                      >
+                        <UserPlus className="w-3.5 h-3.5 text-[#F58B00]" />
+                        <span>Add Custom</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Selected Students Table with Position + Grade Selectors */}
+                {/* Selected Students Table with Position + Grade + Award Selectors */}
                 {participants.length === 0 ? (
                   <div className="bg-white dark:bg-[#0D1F38] border border-dashed border-[#E2E8F0] dark:border-[#1E3A5F] rounded-lg p-6 text-center text-xs text-[#64748B]">
-                    No students added yet. Click on one or more students above to assign their Position and Grade.
+                    No candidates added yet. Click any registered student or type a custom candidate name above.
                   </div>
                 ) : (
                   <div className="space-y-2.5">
                     {participants.map((p, idx) => {
                       const calc = calculateResultPoints(p.position, p.grade);
+                      const isCustom = Boolean(p.isCustomCandidate || !p.studentUid);
                       return (
                         <div
                           key={p.id || idx}
-                          className="bg-white dark:bg-[#0D1F38] rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
+                          data-testid={`participant-row-${idx}`}
+                          className="bg-white dark:bg-[#0D1F38] rounded-lg border border-[#E2E8F0] dark:border-[#1E3A5F] p-3 space-y-2.5"
                         >
-                          <div className="sm:col-span-3 flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
-                              {p.name.charAt(0)}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-[#0A2240] dark:text-white truncate">
-                                {p.name}
+                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                            <div className="sm:col-span-3 flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                                {p.name.charAt(0)}
                               </div>
-                              <div className="text-[10px] font-mono text-[#64748B] truncate">
-                                {p.studentId || 'Registered Student'}
+                              <div className="min-w-0 flex-1">
+                                {isCustom ? (
+                                  <input
+                                    type="text"
+                                    value={p.name}
+                                    onChange={(e) =>
+                                      updateParticipant(idx, { name: e.target.value })
+                                    }
+                                    aria-label="Custom Candidate Name"
+                                    className="w-full px-2 py-1 text-xs font-bold rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white"
+                                  />
+                                ) : (
+                                  <div className="text-xs font-bold text-[#0A2240] dark:text-white truncate">
+                                    {p.name}
+                                  </div>
+                                )}
+                                <div className="text-[10px] font-mono text-[#64748B] truncate mt-0.5 flex items-center gap-1">
+                                  {isCustom && (
+                                    <span className="px-1 py-0.2 rounded bg-teal-50 dark:bg-teal-950/50 text-[#0A7C7E] dark:text-[#14B8A6] font-sans font-semibold">
+                                      Custom
+                                    </span>
+                                  )}
+                                  <span className="truncate">{p.studentId || 'Registered Student'}</span>
+                                </div>
                               </div>
+                            </div>
+
+                            <div className="sm:col-span-2">
+                              <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-0.5">
+                                Position
+                              </label>
+                              <SelectWithCustom
+                                aria-label="Participant Position"
+                                value={calc.position}
+                                onChange={(val) =>
+                                  updateParticipant(idx, {
+                                    position: val as ResultPosition,
+                                  })
+                                }
+                                options={POSITIONS.map((pos) => ({
+                                  value: pos,
+                                  label: pos === 'None' ? 'No Position (0 pt)' : pos,
+                                }))}
+                                customPlaceholder="Type position..."
+                                selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-2">
+                              <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-0.5">
+                                Grade
+                              </label>
+                              <SelectWithCustom
+                                aria-label="Participant Grade"
+                                value={calc.grade}
+                                onChange={(val) =>
+                                  updateParticipant(idx, {
+                                    grade: val as ResultGrade,
+                                  })
+                                }
+                                options={GRADES.map((g) => ({
+                                  value: g,
+                                  label: g === 'None' ? 'None (0 pt)' : `${g} Grade`,
+                                }))}
+                                customPlaceholder="Type grade..."
+                                selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-3">
+                              <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-0.5">
+                                Award
+                              </label>
+                              <SelectWithCustom
+                                aria-label="Participant Award"
+                                value={(p.award || '').trim() || 'None'}
+                                onChange={(val) =>
+                                  updateParticipant(idx, {
+                                    award: val === 'None' ? '' : val,
+                                  })
+                                }
+                                options={AWARD_PRESETS.map((a) => ({
+                                  value: a,
+                                  label: a === 'None' ? 'No Award' : a,
+                                }))}
+                                customPlaceholder="Type custom award..."
+                                selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
+                              <div className="text-right">
+                                <div className="text-[10px] font-mono text-[#64748B] tabular-nums">
+                                  {calc.positionPoints} + {calc.gradePoints} pts
+                                </div>
+                                <div className="inline-flex px-2 py-0.5 rounded bg-[#0A2240] text-[#F58B00] font-mono text-xs font-bold tabular-nums">
+                                  = {calc.totalPoints} pts
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeParticipantRow(idx)}
+                                className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                                title="Remove candidate from program"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
 
-                          <div className="sm:col-span-2">
-                            <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-0.5">
-                              Position
-                            </label>
-                            <SelectWithCustom
-                              aria-label="Participant Position"
-                              value={calc.position}
-                              onChange={(val) =>
-                                updateParticipant(idx, {
-                                  position: val as ResultPosition,
-                                })
-                              }
-                              options={POSITIONS.map((pos) => ({
-                                value: pos,
-                                label: pos === 'None' ? 'No Position (0 pt)' : pos,
-                              }))}
-                              customPlaceholder="Type position..."
-                              selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
-                            />
-                          </div>
-
-                          <div className="sm:col-span-2">
-                            <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-0.5">
-                              Grade
-                            </label>
-                            <SelectWithCustom
-                              aria-label="Participant Grade"
-                              value={calc.grade}
-                              onChange={(val) =>
-                                updateParticipant(idx, {
-                                  grade: val as ResultGrade,
-                                })
-                              }
-                              options={GRADES.map((g) => ({
-                                value: g,
-                                label: g === 'None' ? 'None (0 pt)' : `${g} Grade`,
-                              }))}
-                              customPlaceholder="Type grade..."
-                              selectClassName="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] font-semibold text-[#0A2240] dark:text-white"
-                            />
-                          </div>
-
-                          <div className="sm:col-span-3">
-                            <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-0.5">
-                              Additional Remarks
-                            </label>
+                          <div className="pt-1 border-t border-slate-100 dark:border-[#1E3A5F]/60">
                             <input
                               type="text"
                               value={p.remarks || ''}
                               onChange={(e) =>
                                 updateParticipant(idx, { remarks: e.target.value })
                               }
-                              placeholder="Optional citation note..."
-                              className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-white dark:bg-[#061325] text-[#0A2240] dark:text-white"
+                              placeholder="Optional citation / program item note (e.g. Arabic Speech, Poetry)..."
+                              className="w-full px-2.5 py-1.5 text-xs rounded border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white"
                             />
-                          </div>
-
-                          <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
-                            <div className="text-right">
-                              <div className="text-[10px] font-mono text-[#64748B] tabular-nums">
-                                {calc.positionPoints} + {calc.gradePoints} pts
-                              </div>
-                              <div className="inline-flex px-2 py-0.5 rounded bg-[#0A2240] text-[#F58B00] font-mono text-xs font-bold tabular-nums">
-                                = {calc.totalPoints} pts
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => removeParticipantRow(idx)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
-                              title="Remove student from program"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
                           </div>
                         </div>
                       );

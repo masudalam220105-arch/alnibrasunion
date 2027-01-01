@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -46,7 +46,7 @@ import {
   ThumbsUp,
   Layers,
   Lock,
-  GraduationCap,
+  BookOpen,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
@@ -170,7 +170,6 @@ const AdminAcademicModulesView = dynamic(
 );
 import {
   computeDashboardMetrics,
-  countUnreadNotifications,
   filterActivityLogs,
   filterStudents,
   formatIndiaDate,
@@ -299,6 +298,27 @@ export function AdminPanel({
   }, [activeTab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const notifDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notifDropdownOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
+        setNotifDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotifDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notifDropdownOpen]);
 
   // Student Management States
   const [studentSearch, setStudentSearch] = useState('');
@@ -435,7 +455,23 @@ export function AdminPanel({
     activityLogs: state.activityLogs || [],
   });
 
-  const unreadNotifCount = countUnreadNotifications(state.notifications, currentUser.uid);
+  const [optimisticReadNotifIds, setOptimisticReadNotifIds] = useState<string[]>([]);
+
+  const unreadNotifCount = (state.notifications || []).filter(
+    (n) =>
+      isNotificationUnreadForUser(n, currentUser.uid) &&
+      !optimisticReadNotifIds.includes(n.id)
+  ).length;
+
+  const markNotificationsReadOptimistically = () => {
+    const idsToMark = (state.notifications || [])
+      .filter((n) => isNotificationUnreadForUser(n, currentUser.uid))
+      .map((n) => n.id);
+    if (idsToMark.length > 0) {
+      setOptimisticReadNotifIds((prev) => Array.from(new Set([...prev, ...idsToMark])));
+      void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
+    }
+  };
 
   const totalUnionIncome = (state.income || []).reduce(
     (sum, item) => sum + (Number(item.amount) || 0),
@@ -739,6 +775,7 @@ export function AdminPanel({
       id: AdminTab;
       label: string;
       icon: React.ComponentType<{ className?: string }>;
+      badge?: number;
     }[];
   }[] = [
     {
@@ -774,7 +811,7 @@ export function AdminPanel({
     {
       group: 'CONTENT & ACADEMICS',
       items: [
-        { id: 'academicModules', label: 'Courses, Materials & Tasks', icon: GraduationCap },
+        { id: 'academicModules', label: 'Study Materials', icon: BookOpen },
         { id: 'notices', label: 'Notices', icon: FileText },
         { id: 'announcements', label: 'Announcements', icon: Megaphone },
         { id: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -789,7 +826,7 @@ export function AdminPanel({
         { id: 'feedback', label: 'Feedback', icon: ThumbsUp },
         { id: 'liveMessages', label: 'Messages & Chat', icon: MessageSquareCode },
         { id: 'messages', label: 'Public Inquiries', icon: MessageSquare },
-        { id: 'notifications', label: 'Notifications', icon: Bell },
+        { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifCount },
       ],
     },
     {
@@ -885,11 +922,15 @@ export function AdminPanel({
                   <button
                     key={item.id}
                     type="button"
+                    data-testid={`admin-nav-${item.id}`}
                     onClick={() => {
                       setActiveTab(item.id);
+                      if (item.id === 'notifications') {
+                        markNotificationsReadOptimistically();
+                      }
                       setMobileMenuOpen(false);
                     }}
-                    className={`relative w-full flex items-center gap-3 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`relative w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'text-[#0A2240] font-bold'
                         : 'text-white/85 hover:bg-white/10 hover:text-white'
@@ -903,8 +944,19 @@ export function AdminPanel({
                         aria-hidden="true"
                       />
                     )}
-                    <Icon className="relative z-10 w-4 h-4 shrink-0" />
-                    <span className="relative z-10 truncate">{item.label}</span>
+                    <div className="relative z-10 flex items-center gap-3 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                    {item.badge && item.badge > 0 ? (
+                      <span
+                        className={`relative z-10 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full tabular-nums shrink-0 ${
+                          isActive ? 'bg-[#0A2240] text-[#F58B00]' : 'bg-[#F58B00] text-[#0A2240]'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -983,11 +1035,18 @@ export function AdminPanel({
             <FloatingThemeToggle className="!py-1.5 !px-2.5 !rounded-lg" />
 
             {/* Notification Bell */}
-            <div className="relative">
+            <div ref={notifDropdownRef} className="relative">
               <button
                 type="button"
-                onClick={() => setNotifDropdownOpen((prev) => !prev)}
+                onClick={() => {
+                  const nextOpen = !notifDropdownOpen;
+                  setNotifDropdownOpen(nextOpen);
+                  if (nextOpen) {
+                    markNotificationsReadOptimistically();
+                  }
+                }}
                 aria-label="Notifications"
+                aria-expanded={notifDropdownOpen}
                 className="group relative p-2 text-slate-600 dark:text-[#94A3B8] hover:text-[#0A2240] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex items-center whitespace-nowrap press-scale cursor-pointer"
               >
                 <Bell className="w-4 h-4 shrink-0 group-hover-bounce" />
@@ -1001,30 +1060,33 @@ export function AdminPanel({
               <AnimatePresence>
                 {notifDropdownOpen && (
                   <motion.div
+                    data-testid="admin-notifications-popover"
                     initial={{ opacity: 0, y: 6, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.16, ease: ALNIBRAS_EASE }}
-                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="fixed inset-x-3 top-[60px] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-h-[min(28rem,calc(100vh-5rem))] flex flex-col bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-2xl z-50 overflow-hidden"
                   >
-                    <div className="px-4 py-3 bg-[#0A2240] text-white flex items-center justify-between">
-                      <span className="text-xs font-semibold">
+                    <div className="shrink-0 px-4 py-3 bg-[#0A2240] text-white flex items-center justify-between gap-3">
+                      <span className="text-xs font-semibold truncate">
                         Portal Notifications ({unreadNotifCount} unread)
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
-                        }}
-                        className="text-[11px] text-[#14B8A6] hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <CheckCheck className="w-3.5 h-3.5" />
-                        <span>Mark all read</span>
-                      </button>
+                      {unreadNotifCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
+                          }}
+                          className="text-[11px] text-[#14B8A6] hover:text-white hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" />
+                          <span>Mark all read</span>
+                        </button>
+                      )}
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-[#1E3A5F]">
+                    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100 dark:divide-[#1E3A5F]">
                       {state.notifications.length === 0 ? (
-                        <p className="p-4 text-xs text-slate-500 text-center">
+                        <p className="p-5 text-xs text-slate-500 dark:text-[#94A3B8] text-center">
                           No notifications recorded.
                         </p>
                       ) : (
@@ -1033,17 +1095,24 @@ export function AdminPanel({
                           return (
                             <div
                               key={n.id}
-                              className={`p-3.5 text-xs space-y-1 ${
+                              className={`p-3.5 text-xs space-y-1.5 transition-colors ${
                                 isUnread
                                   ? 'bg-[#0A7C7E]/5 dark:bg-[#061325]'
                                   : 'bg-white dark:bg-[#0D1F38]'
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-[#0A2240] dark:text-white">
+                              <div className="flex items-start justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveTab('notifications');
+                                    setNotifDropdownOpen(false);
+                                  }}
+                                  className="min-w-0 flex-1 text-left font-semibold text-[#0A2240] dark:text-white hover:text-[#0A7C7E] dark:hover:text-[#14B8A6] break-words leading-snug cursor-pointer"
+                                >
                                   {n.title}
-                                </span>
-                                <div className="flex items-center gap-2 shrink-0">
+                                </button>
+                                <div className="flex items-center gap-2 shrink-0 pt-0.5">
                                   {isUnread && (
                                     <button
                                       type="button"
@@ -1053,7 +1122,7 @@ export function AdminPanel({
                                           notificationId: n.id,
                                         });
                                       }}
-                                      className="text-[11px] text-[#0A7C7E] dark:text-[#14B8A6] hover:underline cursor-pointer"
+                                      className="text-[11px] font-medium text-[#0A7C7E] dark:text-[#14B8A6] hover:underline whitespace-nowrap cursor-pointer"
                                     >
                                       Mark read
                                     </button>
@@ -1077,11 +1146,25 @@ export function AdminPanel({
                                   </button>
                                 </div>
                               </div>
-                              <p className="text-slate-600 dark:text-[#94A3B8]">{n.message}</p>
+                              <p className="text-slate-600 dark:text-[#CBD5E1] break-words whitespace-pre-wrap leading-relaxed">
+                                {n.message}
+                              </p>
                             </div>
                           );
                         })
                       )}
+                    </div>
+                    <div className="shrink-0 border-t border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] px-4 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('notifications');
+                          setNotifDropdownOpen(false);
+                        }}
+                        className="w-full text-center text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6] hover:underline cursor-pointer"
+                      >
+                        View all notifications ({state.notifications.length})
+                      </button>
                     </div>
                   </motion.div>
                 )}
@@ -2483,7 +2566,7 @@ export function AdminPanel({
           {/* 11. NOTIFICATIONS MANAGEMENT */}
           {activeTab === 'notifications' && (
             <div className="space-y-6 max-w-3xl">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h1 className="text-2xl font-serif-display font-bold text-[#0A2240] dark:text-white">
                     Notifications Stream
@@ -2496,7 +2579,7 @@ export function AdminPanel({
                   <button
                     type="button"
                     onClick={() => void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' })}
-                    className="px-4 py-2 bg-[#0A7C7E] hover:bg-[#0A2240] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 bg-[#0A7C7E] hover:bg-[#0A2240] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <CheckCheck className="w-4 h-4 text-[#F58B00]" />
                     <span>Mark All Read</span>
@@ -2504,37 +2587,78 @@ export function AdminPanel({
                 )}
               </div>
 
-              <div className="space-y-3">
-                {state.notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    className="p-5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl flex items-start justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="text-sm font-semibold text-[#0A2240] dark:text-white">{n.title}</h3>
-                      <p className="text-xs text-slate-600 dark:text-[#CBD5E1]">{n.message}</p>
-                      <p className="text-[11px] font-mono-tabular text-slate-400 dark:text-[#94A3B8]">
-                        {formatIndiaDateTime(n.createdAt)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPendingDeleteAction({
-                          title: 'Delete Notification',
-                          itemLabel: n.title,
-                          description: 'This will remove the notification from the portal stream.',
-                          payload: { action: 'DELETE_NOTIFICATION', id: n.id },
-                          successMessage: 'Notification deleted.',
-                        })
-                      }
-                      className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              {state.notifications.length === 0 ? (
+                <div className="p-10 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl text-center text-xs text-slate-500 dark:text-[#94A3B8]">
+                  No notifications recorded.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {state.notifications.map((n) => {
+                    const isUnread = isNotificationUnreadForUser(n, currentUser.uid);
+                    return (
+                      <div
+                        key={n.id}
+                        className={`p-5 bg-white dark:bg-[#0D1F38] border rounded-xl flex items-start justify-between gap-4 ${
+                          isUnread
+                            ? 'border-[#0A7C7E] dark:border-[#14B8A6]'
+                            : 'border-[#E2E8F0] dark:border-[#1E3A5F]'
+                        }`}
+                      >
+                        <div className="space-y-1.5 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-sm font-semibold text-[#0A2240] dark:text-white break-words">
+                              {n.title}
+                            </h3>
+                            {isUnread && (
+                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] dark:bg-[#F58B00]/15 dark:border-[#F58B00]/40 dark:text-[#F58B00] rounded-full shrink-0">
+                                New
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-[#CBD5E1] break-words whitespace-pre-wrap leading-relaxed">
+                            {n.message}
+                          </p>
+                          <p className="text-[11px] font-mono-tabular text-slate-400 dark:text-[#94A3B8]">
+                            {formatIndiaDateTime(n.createdAt)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {isUnread && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void onMutate({
+                                  action: 'MARK_NOTIFICATION_READ',
+                                  notificationId: n.id,
+                                })
+                              }
+                              className="text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6] hover:underline whitespace-nowrap cursor-pointer"
+                            >
+                              Mark read
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingDeleteAction({
+                                title: 'Delete Notification',
+                                itemLabel: n.title,
+                                description: 'This will remove the notification from the portal stream.',
+                                payload: { action: 'DELETE_NOTIFICATION', id: n.id },
+                                successMessage: 'Notification deleted.',
+                              })
+                            }
+                            aria-label={`Delete notification ${n.title}`}
+                            className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -2782,13 +2906,10 @@ export function AdminPanel({
             </div>
           )}
 
-          {/* 13B. COURSES, STUDY MATERIALS & ASSIGNMENTS */}
+          {/* 13B. STUDY MATERIALS MANAGEMENT */}
           {activeTab === 'academicModules' && (
             <AdminAcademicModulesView
-              courses={state.courses || []}
               resources={state.resources || []}
-              assignments={state.assignments || []}
-              submissions={state.assignmentSubmissions || []}
               onMutate={onMutate}
               showToast={showToast}
             />

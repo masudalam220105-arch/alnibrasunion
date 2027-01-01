@@ -417,11 +417,13 @@ export function applyPortalMutation(
         attachmentName: attachmentName !== undefined ? attachmentName : prev.attachmentName,
         updatedAt: now,
       };
-      if (wasDraft && status === 'published') {
+      if (status === 'published') {
         state.notifications.unshift({
           id: makeUniqueId('notif'),
           recipientId: 'ALL_STUDENTS',
-          title: 'New Official Announcement Published',
+          title: wasDraft
+            ? 'New Official Announcement Published'
+            : `Announcement Updated: ${title}`,
           message: title,
           type: 'announcement',
           read: false,
@@ -551,6 +553,23 @@ export function applyPortalMutation(
         attachmentName: attachmentName !== undefined ? attachmentName : prev.attachmentName,
         updatedAt: now,
       };
+      if (status === 'published') {
+        state.notifications.unshift({
+          id: makeUniqueId('notif'),
+          recipientId: 'ALL_STUDENTS',
+          title:
+            prev.status === 'draft'
+              ? `Official Notice ${referenceCode}`
+              : `Notice Updated ${referenceCode}`,
+          message: title,
+          type: 'notice',
+          read: false,
+          readByUids: [],
+          relatedId: prev.id,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
       state.activityLogs.unshift(
         createSanitizedActivityLog({
           id: makeUniqueId('log'),
@@ -1487,21 +1506,6 @@ export function applyPortalMutation(
     const id = body.id ? String(body.id) : makeUniqueId('prog');
     const existingIdx = state.programResults.findIndex((p) => p.id === id);
 
-    const seenStudentUids = new Set<string>();
-    for (const p of rawParticipants) {
-      const uid = p.studentUid ? String(p.studentUid).trim() : '';
-      if (uid) {
-        if (seenStudentUids.has(uid)) {
-          return {
-            ok: false,
-            statusCode: 400,
-            error: 'Duplicate student entry detected. Each student can only be added once per program.',
-          };
-        }
-        seenStudentUids.add(uid);
-      }
-    }
-
     const currentSummaries = recomputeStudentPointSummaries(state.users, state.studentResults, now);
     const balanceMap = new Map<string, number>();
     for (const s of currentSummaries) {
@@ -1509,8 +1513,52 @@ export function applyPortalMutation(
     }
 
     const existingProgramStudentResults = state.studentResults.filter((sr) => sr.programId === id);
+    const claimedExistingSrIds = new Set<string>();
+
+    const resolvedInputs = rawParticipants.map((p) => {
+      const isCustomCandidate = Boolean(p.isCustomCandidate);
+      const matchedStudent = !isCustomCandidate
+        ? state.users.find(
+            (u) =>
+              u.role === 'student' &&
+              ((p.studentUid && u.uid === p.studentUid) ||
+                (p.studentId && u.studentId.toLowerCase() === String(p.studentId).toLowerCase()) ||
+                (p.name && u.fullName.toLowerCase() === String(p.name).trim().toLowerCase()))
+          )
+        : undefined;
+
+      const studentUid = isCustomCandidate
+        ? ''
+        : matchedStudent?.uid || (p.studentUid ? String(p.studentUid) : '');
+
+      let existingSr: StudentResultRecord | undefined;
+      if (studentUid) {
+        const incomingId = p.id ? String(p.id).trim() : '';
+        if (incomingId) {
+          const byId = existingProgramStudentResults.find(
+            (sr) => sr.id === incomingId && !claimedExistingSrIds.has(sr.id)
+          );
+          if (byId) {
+            existingSr = byId;
+            claimedExistingSrIds.add(byId.id);
+          }
+        }
+        if (!existingSr && !incomingId) {
+          const byUid = existingProgramStudentResults.find(
+            (sr) => sr.studentUid === studentUid && !claimedExistingSrIds.has(sr.id)
+          );
+          if (byUid) {
+            existingSr = byUid;
+            claimedExistingSrIds.add(byUid.id);
+          }
+        }
+      }
+
+      return { p, isCustomCandidate, matchedStudent, studentUid, existingSr };
+    });
+
     for (const prevSr of existingProgramStudentResults) {
-      if (!seenStudentUids.has(prevSr.studentUid)) {
+      if (!claimedExistingSrIds.has(prevSr.id)) {
         const prevEffective = prevSr.status === 'published' ? prevSr.totalPoints : 0;
         const oldBal = balanceMap.get(prevSr.studentUid) ?? 0;
         const newBal = Math.max(0, oldBal - prevEffective);
@@ -1552,29 +1600,26 @@ export function applyPortalMutation(
       updatedAt: now,
     };
 
-    for (let i = 0; i < rawParticipants.length; i++) {
-      const p = rawParticipants[i];
-      const matchedStudent = state.users.find(
-        (u) =>
-          u.role === 'student' &&
-          ((p.studentUid && u.uid === p.studentUid) ||
-            (p.studentId && u.studentId.toLowerCase() === String(p.studentId).toLowerCase()) ||
-            (p.name && u.fullName.toLowerCase() === String(p.name).trim().toLowerCase()))
-      );
-
+    for (let i = 0; i < resolvedInputs.length; i++) {
+      const { p, isCustomCandidate, matchedStudent, studentUid, existingSr } = resolvedInputs[i];
       const calc = calculateResultPoints(p.position, p.grade);
-      const studentUid = matchedStudent?.uid || (p.studentUid ? String(p.studentUid) : '');
-      const studentId = matchedStudent?.studentId || (p.studentId ? String(p.studentId) : 'AN-STUDENT');
-      const studentName = sanitizeText(matchedStudent?.fullName || String(p.name || 'Student Scholar'), 120);
-      const studentAvatar =
-        matchedStudent?.avatarUrl || p.studentAvatar || '/images/avatar_admin_portrait.jpg';
-      const studentDepartment =
-        matchedStudent?.department || p.studentDepartment || 'Classical Arabic & Rhetoric';
+      const studentId = isCustomCandidate
+        ? sanitizeText(String(p.studentId || 'CUSTOM'), 60) || 'CUSTOM'
+        : matchedStudent?.studentId || (p.studentId ? String(p.studentId) : 'AN-STUDENT');
+      const studentName = sanitizeText(
+        (isCustomCandidate ? String(p.name || 'Candidate Scholar') : matchedStudent?.fullName || String(p.name || 'Student Scholar')),
+        120
+      );
+      const studentAvatar = isCustomCandidate
+        ? p.studentAvatar || '/images/avatar_admin_portrait.jpg'
+        : matchedStudent?.avatarUrl || p.studentAvatar || '/images/avatar_admin_portrait.jpg';
+      const studentDepartment = isCustomCandidate
+        ? sanitizeText(String(p.studentDepartment || 'Guest / Custom Entry'), 120)
+        : matchedStudent?.department || p.studentDepartment || 'Classical Arabic & Rhetoric';
       const remarks = p.remarks ? sanitizeText(String(p.remarks), 400) : undefined;
+      const rawAward = p.award ? sanitizeText(String(p.award), 100) : '';
+      const award = rawAward && rawAward.toLowerCase() !== 'none' ? rawAward : undefined;
 
-      const existingSr = studentUid
-        ? state.studentResults.find((sr) => sr.programId === id && sr.studentUid === studentUid)
-        : undefined;
       const resultId =
         existingSr?.id || (p.id && String(p.id).startsWith('sr_') ? String(p.id) : `${makeUniqueId('sr')}_${i}`);
       const certificateId = existingSr?.certificateId || p.certificateId || `${makeUniqueId('cert')}_${i}`;
@@ -1601,6 +1646,7 @@ export function applyPortalMutation(
           studentDepartment,
           position: calc.position,
           grade: calc.grade,
+          award,
           positionPoints: calc.positionPoints,
           gradePoints: calc.gradePoints,
           totalPoints: calc.totalPoints,
@@ -1640,6 +1686,7 @@ export function applyPortalMutation(
           studentDepartment,
           position: calc.position,
           grade: calc.grade,
+          award,
           positionPoints: calc.positionPoints,
           gradePoints: calc.gradePoints,
           totalPoints: calc.totalPoints,
@@ -1677,14 +1724,21 @@ export function applyPortalMutation(
         }
 
         const wasPublished = existingSr && existingSr.status === 'published';
-        if (status === 'published' && (!wasPublished || deltaPoints !== 0)) {
+        const changedMetadata =
+          existingSr &&
+          (existingSr.award !== award ||
+            existingSr.position !== calc.position ||
+            existingSr.grade !== calc.grade);
+        if (status === 'published' && (!wasPublished || deltaPoints !== 0 || changedMetadata)) {
           state.notifications.unshift({
             id: `${makeUniqueId('notif')}_${i}`,
             recipientId: studentUid,
             title: wasPublished
               ? `Result Updated: ${programName}`
               : `Official Result & Certificate Published: ${programName}`,
-            message: `${studentName}: Position: ${calc.position} (${calc.positionPoints} pts) · Grade: ${calc.grade} (${calc.gradePoints} pts) · Total Earned: ${calc.totalPoints} Points. Your certificate (${certNumber}) is ready for download.`,
+            message: `${studentName}: Position: ${calc.position} (${calc.positionPoints} pts) · Grade: ${calc.grade} (${calc.gradePoints} pts)${
+              award ? ` · Award: ${award}` : ''
+            } · Total Earned: ${calc.totalPoints} Points. Your certificate (${certNumber}) is ready for download.`,
             type: 'result',
             read: false,
             readByUids: [],
@@ -1706,6 +1760,8 @@ export function applyPortalMutation(
         name: studentName,
         position: calc.position,
         grade: calc.grade,
+        award,
+        isCustomCandidate: isCustomCandidate || !studentUid ? true : undefined,
         positionPoints: calc.positionPoints,
         gradePoints: calc.gradePoints,
         totalPoints: calc.totalPoints,
@@ -1865,8 +1921,8 @@ export function applyPortalMutation(
 
     const parentProg = (state.programResults || []).find((p) => p.id === sr.programId);
     if (parentProg && Array.isArray(parentProg.participants)) {
-      parentProg.participants = parentProg.participants.filter(
-        (p) => p.id !== resultId && p.studentUid !== sr.studentUid
+      parentProg.participants = parentProg.participants.filter((p) =>
+        p.id ? p.id !== resultId : p.studentUid !== sr.studentUid
       );
       parentProg.updatedAt = now;
     }
@@ -3558,12 +3614,15 @@ export function applyPortalMutation(
       state.resources.unshift(record);
     }
 
-    if (status === 'published' && existingIdx < 0) {
+    if (status === 'published') {
       if (!state.notifications) state.notifications = [];
       state.notifications.unshift({
         id: makeUniqueId('notif'),
         recipientId: 'ALL_STUDENTS',
-        title: `New Study Material: ${title}`,
+        title:
+          existingIdx >= 0
+            ? `Study Material Updated: ${title}`
+            : `New Study Material: ${title}`,
         message: `${subject} · ${fileType} is now available in Study Materials.`,
         type: 'resource',
         read: false,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   LayoutDashboard,
@@ -40,9 +40,6 @@ import {
   Search,
   History,
   Coins,
-  BookOpen,
-  ClipboardCheck,
-  GraduationCap,
   FolderOpen,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -87,27 +84,13 @@ const StudentFinancialStatementView = dynamic(
   () => import('./UnionFinancialManagement').then((m) => m.StudentFinancialStatementView),
   { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading financial statement...</div> }
 );
-const StudentCoursesSection = dynamic(
-  () => import('./StudentAcademicModules').then((m) => m.StudentCoursesSection),
-  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading courses...</div> }
-);
 const StudentStudyMaterialsSection = dynamic(
   () => import('./StudentAcademicModules').then((m) => m.StudentStudyMaterialsSection),
   { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading study materials...</div> }
 );
-const StudentAssignmentsSection = dynamic(
-  () => import('./StudentAcademicModules').then((m) => m.StudentAssignmentsSection),
-  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-500">Loading assignments...</div> }
-);
 import {
-  getDefaultAssignmentsCatalog,
-  getDefaultCoursesCatalog,
-  getDefaultStudyResourcesCatalog,
-} from '@/lib/seed-data';
-import {
-  computeAcademicOverviewMetrics,
+  calculateResultPoints,
   computeFinancialSummary,
-  countUnreadNotifications,
   filterVisibleContent,
   formatIndiaDate,
   formatIndiaDateTime,
@@ -121,11 +104,9 @@ import type { FinancialReceiptRecord, PortalDatabaseState, UserProfile } from '@
 
 export type StudentTab =
   | 'dashboard'
-  | 'courses'
   | 'notices'
   | 'announcements'
   | 'studyMaterials'
-  | 'assignments'
   | 'calendar'
   | 'gallery'
   | 'committee'
@@ -166,7 +147,9 @@ export function StudentPanel({
     if (typeof window !== 'undefined') {
       try {
         const saved = window.localStorage.getItem('alnibras_student_active_tab_v1') as StudentTab | null;
-        if (saved) return saved;
+        if (saved && (saved as string) !== 'courses' && (saved as string) !== 'assignments') {
+          return saved;
+        }
       } catch {
         // Ignore storage error
       }
@@ -193,6 +176,27 @@ export function StudentPanel({
   }, [activeTab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const notifDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notifDropdownOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
+        setNotifDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotifDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notifDropdownOpen]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [galleryTabFilter, setGalleryTabFilter] = useState<'user' | 'all'>('user');
   const [committeeTypeFilter, setCommitteeTypeFilter] = useState<'all' | 'core' | 'sub'>('all');
@@ -215,7 +219,29 @@ export function StudentPanel({
     return allPublishedGallery;
   }, [allPublishedGallery, galleryTabFilter]);
 
-  const unreadNotifCount = countUnreadNotifications(state.notifications, currentUser.uid);
+  const [optimisticReadNotifIds, setOptimisticReadNotifIds] = useState<string[]>([]);
+
+  const unreadNotifications = useMemo(
+    () =>
+      (state.notifications || []).filter(
+        (n) =>
+          isNotificationUnreadForUser(n, currentUser.uid) &&
+          !optimisticReadNotifIds.includes(n.id)
+      ),
+    [state.notifications, currentUser.uid, optimisticReadNotifIds]
+  );
+
+  const unreadNotifCount = unreadNotifications.length;
+
+  const markNotificationsReadOptimistically = () => {
+    const idsToMark = (state.notifications || [])
+      .filter((n) => isNotificationUnreadForUser(n, currentUser.uid))
+      .map((n) => n.id);
+    if (idsToMark.length > 0) {
+      setOptimisticReadNotifIds((prev) => Array.from(new Set([...prev, ...idsToMark])));
+      void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
+    }
+  };
 
   // Private student fines & union dues (accounting for partial payments on both pathways)
   const myFines = useMemo(
@@ -268,41 +294,22 @@ export function StudentPanel({
   const myPublishedResultsCount = (state.studentResults || []).filter(
     (r) => r.studentUid === currentUser.uid && r.status === 'published'
   ).length;
-  const myTotalPoints = (state.studentPoints || []).find(
-    (p) => p.studentUid === currentUser.uid
-  )?.totalPoints ?? 0;
+  const myTotalPoints = useMemo(() => {
+    const pointRecord = (state.studentPoints || []).find(
+      (p) => p.studentUid === currentUser.uid
+    );
+    if (pointRecord) return Number(pointRecord.totalPoints) || 0;
+    return (state.studentResults || [])
+      .filter((r) => r.studentUid === currentUser.uid && r.status === 'published')
+      .reduce((sum, r) => {
+        const calc = calculateResultPoints(r.position, r.grade);
+        return sum + (Number.isFinite(Number(r.totalPoints)) ? Number(r.totalPoints) : calc.totalPoints);
+      }, 0);
+  }, [state.studentPoints, state.studentResults, currentUser.uid]);
 
-  const effectiveCourses = useMemo(
-    () =>
-      state.courses && state.courses.length > 0
-        ? state.courses.filter((c) => c.status === 'published')
-        : getDefaultCoursesCatalog(),
-    [state.courses]
-  );
   const effectiveResources = useMemo(
-    () =>
-      state.resources && state.resources.length > 0
-        ? state.resources.filter((r) => r.status === 'published')
-        : getDefaultStudyResourcesCatalog(),
+    () => (state.resources || []).filter((r) => r.status === 'published'),
     [state.resources]
-  );
-  const effectiveAssignments = useMemo(
-    () =>
-      state.assignments && state.assignments.length > 0
-        ? state.assignments.filter((a) => a.status === 'published')
-        : getDefaultAssignmentsCatalog(),
-    [state.assignments]
-  );
-  const academicOverview = useMemo(
-    () =>
-      computeAcademicOverviewMetrics({
-        courses: effectiveCourses,
-        resources: effectiveResources,
-        assignments: effectiveAssignments,
-        submissions: state.assignmentSubmissions || [],
-        studentUid: currentUser.uid,
-      }),
-    [effectiveCourses, effectiveResources, effectiveAssignments, state.assignmentSubmissions, currentUser.uid]
   );
 
   const upcomingCalendarDates = useMemo(
@@ -400,16 +407,9 @@ export function StudentPanel({
     badge?: number;
   }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'courses', label: 'Courses', icon: GraduationCap, badge: academicOverview.courseCount },
     { id: 'notices', label: 'Notices', icon: FileText },
     { id: 'announcements', label: 'Announcements', icon: Megaphone },
-    { id: 'studyMaterials', label: 'Study Materials', icon: FolderOpen, badge: academicOverview.materialCount },
-    {
-      id: 'assignments',
-      label: 'Assignments',
-      icon: ClipboardCheck,
-      badge: academicOverview.pendingAssignmentCount,
-    },
+    { id: 'studyMaterials', label: 'Study Materials', icon: FolderOpen, badge: effectiveResources.length },
     { id: 'calendar', label: 'Calendar', icon: CalendarDays },
     { id: 'gallery', label: 'Photo Gallery', icon: ImageIcon },
     { id: 'committee', label: 'Committee Members', icon: Users },
@@ -607,8 +607,12 @@ export function StudentPanel({
               <button
                 key={item.id}
                 type="button"
+                data-testid={`student-nav-${item.id}`}
                 onClick={() => {
                   setActiveTab(item.id);
+                  if (item.id === 'notifications') {
+                    markNotificationsReadOptimistically();
+                  }
                   setMobileMenuOpen(false);
                 }}
                 className={`relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -707,16 +711,27 @@ export function StudentPanel({
             <FloatingThemeToggle className="!py-1.5 !px-2.5 !rounded-lg" />
 
             {/* Notifications Dropdown */}
-            <div className="relative">
+            <div ref={notifDropdownRef} className="relative">
               <button
                 type="button"
-                onClick={() => setNotifDropdownOpen((prev) => !prev)}
+                onClick={() => {
+                  const nextOpen = !notifDropdownOpen;
+                  setNotifDropdownOpen(nextOpen);
+                  if (nextOpen) {
+                    markNotificationsReadOptimistically();
+                  }
+                }}
                 aria-label="Student notifications"
+                aria-expanded={notifDropdownOpen}
+                data-testid="student-notif-bell-btn"
                 className="group press-scale p-2 text-[#64748B] dark:text-[#94A3B8] hover:text-[#0A7C7E] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors inline-flex items-center cursor-pointer"
               >
                 <Bell className="w-4 h-4 group-hover-bounce" />
                 {unreadNotifCount > 0 && (
-                  <span className="ml-1 text-[11px] font-mono font-bold text-[#0A7C7E] dark:text-[#14B8A6]">
+                  <span
+                    data-testid="student-notif-bell-count"
+                    className="ml-1 text-[11px] font-mono font-bold text-[#0A7C7E] dark:text-[#14B8A6]"
+                  >
                     ({unreadNotifCount})
                   </span>
                 )}
@@ -725,30 +740,33 @@ export function StudentPanel({
               <AnimatePresence>
                 {notifDropdownOpen && (
                   <motion.div
+                    data-testid="student-notifications-popover"
                     initial={{ opacity: 0, y: 6, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.16, ease: ALNIBRAS_EASE }}
-                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="fixed inset-x-3 top-[60px] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-h-[min(28rem,calc(100vh-5rem))] flex flex-col bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-xl shadow-2xl z-50 overflow-hidden"
                   >
-                    <div className="px-4 py-3 bg-[#0A2240] text-white flex items-center justify-between">
-                      <span className="text-xs font-semibold">
+                    <div className="shrink-0 px-4 py-3 bg-[#0A2240] text-white flex items-center justify-between gap-3">
+                      <span className="text-xs font-semibold truncate">
                         Notifications ({unreadNotifCount} unread)
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
-                        }}
-                        className="text-[11px] text-[#F58B00] hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <CheckCheck className="w-3.5 h-3.5" />
-                        <span>Mark all read</span>
-                      </button>
+                      {unreadNotifCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' });
+                          }}
+                          className="text-[11px] text-[#F58B00] hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" />
+                          <span>Mark all read</span>
+                        </button>
+                      )}
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0] dark:divide-[#1E3A5F]">
+                    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#E2E8F0] dark:divide-[#1E3A5F]">
                       {state.notifications.length === 0 ? (
-                        <div className="p-4 text-xs text-[#64748B] text-center">
+                        <div className="p-5 text-xs text-[#64748B] dark:text-[#94A3B8] text-center">
                           No notifications yet.
                         </div>
                       ) : (
@@ -757,16 +775,23 @@ export function StudentPanel({
                           return (
                             <div
                               key={n.id}
-                              className={`p-3.5 text-xs space-y-1 ${
+                              className={`p-3.5 text-xs space-y-1.5 ${
                                 isUnread
                                   ? 'bg-[#F8FAFC] dark:bg-[#061325]'
                                   : 'bg-white dark:bg-[#0D1F38]'
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-[#0A2240] dark:text-white">
+                              <div className="flex items-start justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveTab('notifications');
+                                    setNotifDropdownOpen(false);
+                                  }}
+                                  className="min-w-0 flex-1 text-left font-semibold text-[#0A2240] dark:text-white hover:text-[#0A7C7E] dark:hover:text-[#14B8A6] break-words leading-snug cursor-pointer"
+                                >
                                   {n.title}
-                                </span>
+                                </button>
                                 {isUnread && (
                                   <button
                                     type="button"
@@ -776,17 +801,31 @@ export function StudentPanel({
                                         notificationId: n.id,
                                       });
                                     }}
-                                    className="text-[11px] text-[#0A7C7E] dark:text-[#14B8A6] hover:underline shrink-0 cursor-pointer"
+                                    className="text-[11px] font-medium text-[#0A7C7E] dark:text-[#14B8A6] hover:underline whitespace-nowrap shrink-0 pt-0.5 cursor-pointer"
                                   >
                                     Mark read
                                   </button>
                                 )}
                               </div>
-                              <p className="text-[#64748B] dark:text-[#94A3B8]">{n.message}</p>
+                              <p className="text-[#64748B] dark:text-[#CBD5E1] break-words whitespace-pre-wrap leading-relaxed">
+                                {n.message}
+                              </p>
                             </div>
                           );
                         })
                       )}
+                    </div>
+                    <div className="shrink-0 border-t border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] px-4 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('notifications');
+                          setNotifDropdownOpen(false);
+                        }}
+                        className="w-full text-center text-xs font-semibold text-[#0A7C7E] dark:text-[#14B8A6] hover:underline cursor-pointer"
+                      >
+                        View all notifications ({state.notifications.length})
+                      </button>
                     </div>
                   </motion.div>
                 )}
@@ -843,31 +882,41 @@ export function StudentPanel({
                 </div>
 
                 <div className="flex flex-col lg:items-end gap-3 shrink-0">
-                  <LiveDateTimeClock variant="banner" />
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div
+                      data-testid="student-dashboard-total-points"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#F58B00]/20 border border-[#F58B00]/60 text-xs font-bold text-white flex items-center gap-2 tabular-nums"
+                    >
+                      <Award className="w-4 h-4 text-[#F58B00]" />
+                      <span className="text-[#FED7AA] uppercase tracking-wider text-[10px]">Total Points:</span>
+                      <span className="font-mono text-sm font-extrabold text-white">{myTotalPoints} pts</span>
+                    </div>
+                    <LiveDateTimeClock variant="banner" />
+                  </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <RippleButton
                       type="button"
-                      onClick={() => setActiveTab('courses')}
+                      onClick={() => setActiveTab('myResults')}
                       className="px-4 py-2 bg-[#F58B00] hover:bg-[#EA580C] text-[#0A2240] text-xs font-bold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs"
                     >
-                      <GraduationCap className="w-3.5 h-3.5" />
-                      <span>My Courses ({academicOverview.courseCount})</span>
+                      <Award className="w-3.5 h-3.5" />
+                      <span>My Results ({myTotalPoints} pts)</span>
                     </RippleButton>
                     <RippleButton
                       type="button"
-                      onClick={() => setActiveTab('assignments')}
+                      onClick={() => setActiveTab('programResults')}
                       className="px-4 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      <ClipboardCheck className="w-3.5 h-3.5 text-[#F58B00]" />
-                      <span>Assignments ({academicOverview.pendingAssignmentCount} due)</span>
+                      <Trophy className="w-3.5 h-3.5 text-[#F58B00]" />
+                      <span>Program Results</span>
                     </RippleButton>
                     <RippleButton
                       type="button"
                       onClick={() => setActiveTab('studyMaterials')}
                       className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-[#14B8A6]" />
-                      <span>Study Materials</span>
+                      <FolderOpen className="w-3.5 h-3.5 text-[#14B8A6]" />
+                      <span>Study Materials ({effectiveResources.length})</span>
                     </RippleButton>
                   </div>
                 </div>
@@ -877,22 +926,22 @@ export function StudentPanel({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('courses')}
-                  className="hover-lift p-5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E] rounded-2xl text-left transition-all cursor-pointer flex items-center justify-between gap-4"
+                  onClick={() => setActiveTab('myResults')}
+                  className="hover-lift p-5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#F58B00] rounded-2xl text-left transition-all cursor-pointer flex items-center justify-between gap-4"
                 >
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#0A7C7E] dark:text-[#14B8A6]">
-                      Courses &amp; Syllabus
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#F58B00]">
+                      My Results &amp; Points
                     </span>
                     <div className="text-xl font-bold text-[#0A2240] dark:text-white mt-1 tabular-nums">
-                      {academicOverview.courseCount} Active Subjects
+                      {myTotalPoints} pts · {myPublishedResultsCount} Results
                     </div>
                     <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
-                      Schedules, faculty mentors &amp; progress
+                      Positions, grades, awards &amp; certificates
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#0A2240]/8 dark:bg-[#14B8A6]/15 flex items-center justify-center shrink-0">
-                    <GraduationCap className="w-5 h-5 text-[#0A7C7E] dark:text-[#14B8A6]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#F58B00]/12 flex items-center justify-center shrink-0">
+                    <Award className="w-5 h-5 text-[#F58B00]" />
                   </div>
                 </button>
 
@@ -906,7 +955,7 @@ export function StudentPanel({
                       Study Materials
                     </span>
                     <div className="text-xl font-bold text-[#0A2240] dark:text-white mt-1 tabular-nums">
-                      {academicOverview.materialCount} Guides &amp; Notes
+                      {effectiveResources.length} Guides &amp; Notes
                     </div>
                     <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
                       Lecture compendiums &amp; manuals
@@ -919,22 +968,22 @@ export function StudentPanel({
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('assignments')}
-                  className="hover-lift p-5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#F58B00] rounded-2xl text-left transition-all cursor-pointer flex items-center justify-between gap-4"
+                  onClick={() => setActiveTab('notices')}
+                  className="hover-lift p-5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E] rounded-2xl text-left transition-all cursor-pointer flex items-center justify-between gap-4"
                 >
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#F58B00]">
-                      Assignments
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#0A7C7E] dark:text-[#14B8A6]">
+                      Notices &amp; Circulars
                     </span>
                     <div className="text-xl font-bold text-[#0A2240] dark:text-white mt-1 tabular-nums">
-                      {academicOverview.pendingAssignmentCount} Pending · {academicOverview.gradedCount} Graded
+                      {publishedNotices.length} Official Notices
                     </div>
                     <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
-                      Submit coursework &amp; track scores
+                      Circulars &amp; academy directives
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#F58B00]/12 flex items-center justify-center shrink-0">
-                    <ClipboardCheck className="w-5 h-5 text-[#F58B00]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#0A2240]/8 dark:bg-[#14B8A6]/15 flex items-center justify-center shrink-0">
+                    <FileText className="w-5 h-5 text-[#0A7C7E] dark:text-[#14B8A6]" />
                   </div>
                 </button>
               </div>
@@ -1011,7 +1060,13 @@ export function StudentPanel({
                 <StaggerItem>
                   <button
                     type="button"
-                    onClick={() => setActiveTab(myUnreadChats > 0 ? 'messages' : 'notifications')}
+                    onClick={() => {
+                      const nextTab = myUnreadChats > 0 ? 'messages' : 'notifications';
+                      setActiveTab(nextTab);
+                      if (nextTab === 'notifications') {
+                        markNotificationsReadOptimistically();
+                      }
+                    }}
                     className="w-full h-full hover-lift hover-shine hover-glow p-5 bg-white dark:bg-[#0D1F38] border border-[#E2E8F0] dark:border-[#1E3A5F] hover:border-[#0A7C7E] dark:hover:border-[#14B8A6] rounded-xl text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
@@ -1152,29 +1207,9 @@ export function StudentPanel({
             </div>
           )}
 
-          {/* 1B. COURSES */}
-          {activeTab === 'courses' && (
-            <StudentCoursesSection
-              courses={state.courses || []}
-              resources={state.resources || []}
-              onNavigateMaterials={() => setActiveTab('studyMaterials')}
-            />
-          )}
-
-          {/* 1C. STUDY MATERIALS */}
+          {/* 1B. STUDY MATERIALS */}
           {activeTab === 'studyMaterials' && (
             <StudentStudyMaterialsSection resources={state.resources || []} />
-          )}
-
-          {/* 1D. ASSIGNMENTS */}
-          {activeTab === 'assignments' && (
-            <StudentAssignmentsSection
-              currentUser={currentUser}
-              assignments={state.assignments || []}
-              submissions={state.assignmentSubmissions || []}
-              onMutate={onMutate}
-              showToast={showToast}
-            />
           )}
 
           {/* 2. NOTICES */}
@@ -1964,7 +1999,7 @@ export function StudentPanel({
           {/* 15. NOTIFICATIONS */}
           {activeTab === 'notifications' && (
             <div className="space-y-6 max-w-3xl">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h1 className="text-2xl font-bold text-[#0A2240] dark:text-white">
                     Notifications
@@ -1977,7 +2012,7 @@ export function StudentPanel({
                   <RippleButton
                     type="button"
                     onClick={() => void onMutate({ action: 'MARK_ALL_NOTIFICATIONS_READ' })}
-                    className="px-3.5 py-2 bg-[#0A7C7E] hover:bg-[#0A2240] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#0A7C7E] hover:bg-[#0A2240] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <CheckCheck className="w-3.5 h-3.5 text-[#F58B00]" />
                     <span>Mark All Read</span>
@@ -2002,19 +2037,22 @@ export function StudentPanel({
                             : 'bg-white/75 dark:bg-[#0D1F38]/75 border-[#E2E8F0] dark:border-[#1E3A5F]'
                         }`}
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#0A2240] dark:text-white">
+                        <div className="space-y-1.5 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-bold text-[#0A2240] dark:text-white break-words">
                               {n.title}
                             </span>
                             {isUnread && (
-                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] dark:bg-[#F58B00]/15 dark:border-[#F58B00]/40 dark:text-[#F58B00] rounded-full">
+                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] dark:bg-[#F58B00]/15 dark:border-[#F58B00]/40 dark:text-[#F58B00] rounded-full shrink-0">
                                 New
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+                          <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] break-words whitespace-pre-wrap leading-relaxed">
                             {n.message}
+                          </p>
+                          <p className="text-[11px] font-mono text-slate-400 dark:text-[#94A3B8]">
+                            {formatIndiaDateTime(n.createdAt)}
                           </p>
                         </div>
                         {isUnread && (
@@ -2026,7 +2064,7 @@ export function StudentPanel({
                                 notificationId: n.id,
                               })
                             }
-                            className="text-xs font-bold text-[#0A7C7E] dark:text-[#14B8A6] hover:underline shrink-0 cursor-pointer"
+                            className="text-xs font-bold text-[#0A7C7E] dark:text-[#14B8A6] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             Mark read
                           </button>
