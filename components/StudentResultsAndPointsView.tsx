@@ -17,6 +17,7 @@ import type {
   UserProfile,
 } from '@/lib/types';
 import { calculateResultPoints } from '@/lib/portal-logic';
+import { resolveCertificateCandidateAvatar } from '@/lib/certificate-layout';
 import CertificatePreviewModal, { downloadCertificateAsPdf } from './CertificateModalAndPdf';
 import { OfficialLogo } from './OfficialBrandingView';
 
@@ -64,35 +65,45 @@ export function StudentResultsAndPointsView({
     const found = (state.certificates || []).find(
       (c) => c.id === sr.certificateId || c.resultId === sr.id
     );
-    if (found) return found;
+    const baseCert: CertificateRecord = found
+      ? found
+      : {
+          id: sr.certificateId || `cert_${sr.id}`,
+          certificateNumber: `ALN-CERT-2026-${sr.id.slice(-4).toUpperCase()}`,
+          resultId: sr.id,
+          programId: sr.programId,
+          programName: sr.programName,
+          programCategory: sr.programCategory,
+          programDate: sr.programDate,
+          publicationDate: sr.publicationDate,
+          studentUid: sr.studentUid,
+          studentId: sr.studentId,
+          studentName: sr.studentName,
+          studentAvatar: sr.studentAvatar || currentUser.avatarUrl,
+          studentDepartment: sr.studentDepartment,
+          position: sr.position,
+          grade: sr.grade,
+          award: resolveAward(sr) || undefined,
+          positionPoints: sr.positionPoints,
+          gradePoints: sr.gradePoints,
+          totalPoints: sr.totalPoints,
+          authorizedByName: state.certificateSettings?.authorizedByName || 'SUPER ADMIN',
+          authorizedByDesignation:
+            state.certificateSettings?.authorizedByDesignation ||
+            'Director General · AL-NIBRAS Class Union',
+          unionName: state.certificateSettings?.unionName || 'AL-NIBRAS Class Union',
+          qrVerificationCode: '',
+          status: 'active',
+          createdAt: sr.createdAt,
+          updatedAt: sr.updatedAt,
+        };
+    const resolvedAvatar = resolveCertificateCandidateAvatar(
+      { ...baseCert, studentAvatar: baseCert.studentAvatar || sr.studentAvatar || currentUser.avatarUrl },
+      state
+    );
     return {
-      id: sr.certificateId || `cert_${sr.id}`,
-      certificateNumber: `ALN-CERT-2026-${sr.id.slice(-4).toUpperCase()}`,
-      resultId: sr.id,
-      programId: sr.programId,
-      programName: sr.programName,
-      programCategory: sr.programCategory,
-      programDate: sr.programDate,
-      publicationDate: sr.publicationDate,
-      studentUid: sr.studentUid,
-      studentId: sr.studentId,
-      studentName: sr.studentName,
-      studentDepartment: sr.studentDepartment,
-      position: sr.position,
-      grade: sr.grade,
-      award: resolveAward(sr) || undefined,
-      positionPoints: sr.positionPoints,
-      gradePoints: sr.gradePoints,
-      totalPoints: sr.totalPoints,
-      authorizedByName: state.certificateSettings?.authorizedByName || 'SUPER ADMIN',
-      authorizedByDesignation:
-        state.certificateSettings?.authorizedByDesignation ||
-        'Director General · AL-NIBRAS Class Union',
-      unionName: state.certificateSettings?.unionName || 'AL-NIBRAS Class Union',
-      qrVerificationCode: '',
-      status: 'active',
-      createdAt: sr.createdAt,
-      updatedAt: sr.updatedAt,
+      ...baseCert,
+      studentAvatar: resolvedAvatar || undefined,
     };
   };
 
@@ -221,6 +232,7 @@ export function StudentResultsAndPointsView({
                         );
                         void downloadCertificateAsPdf(cert, state.certificateSettings, state.branding, {
                           fallbackVenue: matchedProg?.programVenue || matchedProg?.venue,
+                          candidateAvatar: cert.studentAvatar,
                         });
                       }}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A7C7E] hover:bg-[#086365] text-xs font-semibold text-white cursor-pointer"
@@ -237,6 +249,11 @@ export function StudentResultsAndPointsView({
 
         <CertificatePreviewModal
           certificate={previewCertificate}
+          candidateAvatar={
+            previewCertificate
+              ? resolveCertificateCandidateAvatar(previewCertificate, state) || currentUser.avatarUrl
+              : undefined
+          }
           settings={state.certificateSettings}
           branding={state.branding}
           fallbackVenue={
@@ -415,6 +432,7 @@ export function StudentResultsAndPointsView({
                         );
                         void downloadCertificateAsPdf(cert, state.certificateSettings, state.branding, {
                           fallbackVenue: matchedProg?.programVenue || matchedProg?.venue,
+                          candidateAvatar: cert.studentAvatar,
                         });
                       }}
                       data-testid={`student-download-cert-${sr.id}`}
@@ -432,6 +450,11 @@ export function StudentResultsAndPointsView({
 
       <CertificatePreviewModal
         certificate={previewCertificate}
+        candidateAvatar={
+          previewCertificate
+            ? resolveCertificateCandidateAvatar(previewCertificate, state) || currentUser.avatarUrl
+            : undefined
+        }
         settings={state.certificateSettings}
         branding={state.branding}
         fallbackVenue={

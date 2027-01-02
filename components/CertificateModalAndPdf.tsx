@@ -4,15 +4,19 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, X } from 'lucide-react';
 import type { BrandingConfig, CertificateRecord, CertificateSettings } from '@/lib/types';
 import {
+  CERT_AWARD_SEAL_MASK,
+  CERT_CANDIDATE_PHOTO_LAYOUT,
   CERT_FIELD_LAYOUT,
   CERTIFICATE_CANVAS_DIMENSIONS,
+  computePortraitCoverCrop,
   computePreviewFieldFontSizePx,
   EXACT_CERTIFICATE_TEMPLATE_URL,
   formatExactCertificateFields,
+  getCandidateInitials,
 } from '@/lib/certificate-layout';
 
 export const DEFAULT_OFFICIAL_LOGO_URL = '/assets/aistudio/al-nibras_logo_3b0dfbfe.png';
-export { CERT_FIELD_LAYOUT, EXACT_CERTIFICATE_TEMPLATE_URL };
+export { CERT_AWARD_SEAL_MASK, CERT_CANDIDATE_PHOTO_LAYOUT, CERT_FIELD_LAYOUT, EXACT_CERTIFICATE_TEMPLATE_URL };
 
 async function checkCertificateTemplateAvailable(): Promise<boolean> {
   try {
@@ -169,11 +173,18 @@ function buildPdfFromJpegDataUrl(
 
 function loadImageElement(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
+    const cleanSrc = (src || '').trim();
+    if (!cleanSrc) {
+      resolve(null);
+      return;
+    }
     const img = new window.Image();
-    img.crossOrigin = 'anonymous';
+    if (!/^data:/i.test(cleanSrc)) {
+      img.crossOrigin = 'anonymous';
+    }
     img.onload = () => resolve(img.naturalWidth > 0 ? img : null);
     img.onerror = () => resolve(null);
-    img.src = src;
+    img.src = cleanSrc;
   });
 }
 
@@ -224,9 +235,10 @@ export async function downloadCertificateAsPdf(
   cert: CertificateRecord,
   _settings?: CertificateSettings,
   _customLogoOrBranding?: BrandingConfig | string,
-  _options?: {
+  options?: {
     certificateTitle?: CertificateTitleOption;
     fallbackVenue?: string;
+    candidateAvatar?: string;
   }
 ): Promise<void> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
@@ -246,8 +258,12 @@ export async function downloadCertificateAsPdf(
 
   const { candidateName, programName, positionLabel, gradeLabel } =
     formatExactCertificateFields(cert);
+  const avatarSrc = (options?.candidateAvatar || cert.studentAvatar || '').trim();
 
-  const hasTemplate = await checkCertificateTemplateAvailable();
+  const [hasTemplate, avatarImg] = await Promise.all([
+    checkCertificateTemplateAvailable(),
+    avatarSrc ? loadImageElement(avatarSrc) : Promise.resolve(null),
+  ]);
   const templateImg = hasTemplate
     ? await loadImageElement(EXACT_CERTIFICATE_TEMPLATE_URL)
     : null;
@@ -256,6 +272,96 @@ export async function downloadCertificateAsPdf(
   } else {
     drawResilientFallbackBackdrop(ctx, width, height);
   }
+
+  // Seamlessly mask out the printed "BEST AWARD" seal & ribbon
+  ctx.fillStyle = CERT_AWARD_SEAL_MASK.fillHex;
+  ctx.fillRect(
+    Math.round(width * (CERT_AWARD_SEAL_MASK.leftPct / 100)),
+    Math.round(height * (CERT_AWARD_SEAL_MASK.topPct / 100)),
+    Math.round(width * (CERT_AWARD_SEAL_MASK.widthPct / 100)),
+    Math.round(height * (CERT_AWARD_SEAL_MASK.heightPct / 100))
+  );
+
+  // Draw Candidate Portrait Medallion in place of the removed "BEST AWARD" seal
+  const medCx = width * (CERT_CANDIDATE_PHOTO_LAYOUT.centerXPct / 100);
+  const medCy = height * (CERT_CANDIDATE_PHOTO_LAYOUT.centerYPct / 100);
+  const medDiameter = width * (CERT_CANDIDATE_PHOTO_LAYOUT.diameterWidthPct / 100);
+  const outerRadius = medDiameter / 2;
+  const goldThick = medDiameter * CERT_CANDIDATE_PHOTO_LAYOUT.outerRingThicknessRatio;
+  const spacerThick = medDiameter * CERT_CANDIDATE_PHOTO_LAYOUT.spacerRingThicknessRatio;
+  const innerRadius = outerRadius - goldThick - spacerThick;
+
+  // Soft outer ambient elevation shadow + metallic gold ring
+  ctx.save();
+  ctx.shadowColor = 'rgba(10, 34, 64, 0.24)';
+  ctx.shadowBlur = Math.round(medDiameter * 0.08);
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = Math.round(medDiameter * 0.025);
+  const goldGrad = ctx.createLinearGradient(
+    medCx - outerRadius,
+    medCy - outerRadius,
+    medCx + outerRadius,
+    medCy + outerRadius
+  );
+  goldGrad.addColorStop(0, '#B45309');
+  goldGrad.addColorStop(0.32, '#D4A72C');
+  goldGrad.addColorStop(0.58, '#F59E0B');
+  goldGrad.addColorStop(1, '#92400E');
+  ctx.beginPath();
+  ctx.arc(medCx, medCy, outerRadius, 0, Math.PI * 2);
+  ctx.fillStyle = goldGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // White inner spacer ring
+  ctx.beginPath();
+  ctx.arc(medCx, medCy, outerRadius - goldThick, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+
+  // Candidate photo (portrait-biased cover crop) or refined navy-to-teal initials medallion
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(medCx, medCy, innerRadius, 0, Math.PI * 2);
+  ctx.clip();
+  if (avatarImg) {
+    const { sx, sy, sSize } = computePortraitCoverCrop(avatarImg.naturalWidth, avatarImg.naturalHeight);
+    ctx.drawImage(
+      avatarImg,
+      sx,
+      sy,
+      sSize,
+      sSize,
+      medCx - innerRadius,
+      medCy - innerRadius,
+      innerRadius * 2,
+      innerRadius * 2
+    );
+  } else {
+    const monoGrad = ctx.createLinearGradient(
+      medCx - innerRadius,
+      medCy - innerRadius,
+      medCx + innerRadius,
+      medCy + innerRadius
+    );
+    monoGrad.addColorStop(0, '#0A2240');
+    monoGrad.addColorStop(1, '#0A7C7E');
+    ctx.fillStyle = monoGrad;
+    ctx.fillRect(medCx - innerRadius, medCy - innerRadius, innerRadius * 2, innerRadius * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(innerRadius * 0.72)}px "Playfair Display", Georgia, serif`;
+    ctx.fillText(getCandidateInitials(candidateName), medCx, medCy + innerRadius * 0.04);
+  }
+  ctx.restore();
+
+  // Subtle deep navy hairline framing the portrait edge
+  ctx.beginPath();
+  ctx.arc(medCx, medCy, innerRadius, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(3, Math.round(medDiameter * 0.008));
+  ctx.strokeStyle = 'rgba(10, 34, 64, 0.35)';
+  ctx.stroke();
 
   // 1. Candidate Name on centered top dotted line (`...` only)
   ctx.textAlign = 'center';
@@ -329,6 +435,7 @@ export async function downloadCertificateAsPdf(
 
 export interface CertificatePreviewModalProps {
   certificate: CertificateRecord | null;
+  candidateAvatar?: string;
   settings?: CertificateSettings;
   branding?: BrandingConfig;
   logoUrl?: string;
@@ -338,6 +445,7 @@ export interface CertificatePreviewModalProps {
 
 export function CertificatePreviewModal({
   certificate,
+  candidateAvatar,
   settings,
   branding,
   logoUrl,
@@ -347,6 +455,7 @@ export function CertificatePreviewModal({
   const [downloading, setDownloading] = useState(false);
   const [templateAvailable, setTemplateAvailable] = useState(true);
   const [failedTemplateSrc, setFailedTemplateSrc] = useState<string | null>(null);
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null);
   const viewportWrapRef = useRef<HTMLDivElement | null>(null);
   const [previewScale, setPreviewScale] = useState(1);
 
@@ -382,6 +491,9 @@ export function CertificatePreviewModal({
   const { candidateName, programName, positionLabel, gradeLabel } =
     formatExactCertificateFields(certificate);
   const templateMissing = !templateAvailable || failedTemplateSrc === EXACT_CERTIFICATE_TEMPLATE_URL;
+  const resolvedAvatarUrl = (candidateAvatar || certificate.studentAvatar || '').trim();
+  const showPhotoImg = Boolean(resolvedAvatarUrl) && failedAvatarSrc !== resolvedAvatarUrl;
+  const candidateInitials = getCandidateInitials(candidateName);
 
   const candidateFontPx = computePreviewFieldFontSizePx(candidateName, 26, 15, 22, 0.55);
   const programFontPx = computePreviewFieldFontSizePx(programName, 14.5, 10.5, 30, 0.22);
@@ -393,6 +505,7 @@ export function CertificatePreviewModal({
     try {
       await downloadCertificateAsPdf(certificate, settings, logoUrl || branding, {
         fallbackVenue,
+        candidateAvatar: resolvedAvatarUrl || undefined,
       });
     } finally {
       setDownloading(false);
@@ -487,6 +600,52 @@ export function CertificatePreviewModal({
                 className="absolute inset-0 bg-[#FFF7ED] p-5 border-4 border-[#581C2D]"
               />
             )}
+
+            {/* Seamless white mask removing the printed "BEST AWARD" seal & ribbon */}
+            <div
+              aria-hidden="true"
+              data-testid="cert-award-seal-mask"
+              style={{
+                left: `${CERT_AWARD_SEAL_MASK.leftPct}%`,
+                top: `${CERT_AWARD_SEAL_MASK.topPct}%`,
+                width: `${CERT_AWARD_SEAL_MASK.widthPct}%`,
+                height: `${CERT_AWARD_SEAL_MASK.heightPct}%`,
+                backgroundColor: CERT_AWARD_SEAL_MASK.fillHex,
+              }}
+              className="absolute z-[5] pointer-events-none"
+            />
+
+            {/* Dynamic Candidate Portrait Medallion in place of the removed "BEST AWARD" badge */}
+            <div
+              style={{
+                left: `${CERT_CANDIDATE_PHOTO_LAYOUT.centerXPct}%`,
+                top: `${CERT_CANDIDATE_PHOTO_LAYOUT.centerYPct}%`,
+                width: `${CERT_CANDIDATE_PHOTO_LAYOUT.diameterWidthPct}%`,
+                transform: 'translate(-50%, -50%)',
+              }}
+              className="absolute z-[15] aspect-square rounded-full p-[4px] bg-gradient-to-br from-[#B45309] via-[#D4A72C] to-[#92400E] shadow-[0_6px_18px_rgba(10,34,64,0.24)] pointer-events-none"
+            >
+              <div className="w-full h-full rounded-full bg-white p-[2.5px]">
+                <div className="w-full h-full rounded-full overflow-hidden border border-[#0A2240]/35 bg-gradient-to-br from-[#0A2240] to-[#0A7C7E] flex items-center justify-center">
+                  {showPhotoImg ? (
+                    <img
+                      src={resolvedAvatarUrl}
+                      alt={`${candidateName} Portrait`}
+                      data-testid="cert-candidate-photo"
+                      onError={() => setFailedAvatarSrc(resolvedAvatarUrl)}
+                      className="w-full h-full object-cover object-[50%_20%]"
+                    />
+                  ) : (
+                    <span
+                      data-testid="cert-candidate-initials"
+                      className="font-cert-display font-bold text-white text-3xl tracking-wide select-none"
+                    >
+                      {candidateInitials}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
 
             {/* Dynamic Overlays positioned strictly on the 4 printed dotted lines */}
             <div className="relative z-10 w-full h-full">

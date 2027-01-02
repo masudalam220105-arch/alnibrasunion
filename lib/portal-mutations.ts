@@ -265,6 +265,14 @@ export function applyPortalMutation(
         }
       }
     }
+    if (Array.isArray(state.certificates)) {
+      for (const c of state.certificates) {
+        if (c.studentUid === targetUser.uid) {
+          c.studentAvatar = targetUser.avatarUrl;
+          c.studentName = targetUser.fullName;
+        }
+      }
+    }
     if (Array.isArray(state.studentPoints)) {
       state.studentPoints = recomputeStudentPointSummaries(state.users, state.studentResults || [], now);
     }
@@ -361,6 +369,13 @@ export function applyPortalMutation(
       for (const r of state.studentResults) {
         if (r.studentUid === actor.uid) {
           r.studentAvatar = avatarUrl;
+        }
+      }
+    }
+    if (Array.isArray(state.certificates)) {
+      for (const c of state.certificates) {
+        if (c.studentUid === actor.uid) {
+          c.studentAvatar = avatarUrl;
         }
       }
     }
@@ -1611,7 +1626,7 @@ export function applyPortalMutation(
         120
       );
       const studentAvatar = isCustomCandidate
-        ? p.studentAvatar || '/images/avatar_admin_portrait.jpg'
+        ? (p.studentAvatar || '').trim()
         : matchedStudent?.avatarUrl || p.studentAvatar || '/images/avatar_admin_portrait.jpg';
       const studentDepartment = isCustomCandidate
         ? sanitizeText(String(p.studentDepartment || 'Guest / Custom Entry'), 120)
@@ -1683,6 +1698,7 @@ export function applyPortalMutation(
           studentUid,
           studentId,
           studentName,
+          studentAvatar,
           studentDepartment,
           position: calc.position,
           grade: calc.grade,

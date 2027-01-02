@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   Award,
   Calendar,
+  Camera,
   CheckCircle2,
   Download,
   Edit3,
@@ -34,9 +35,11 @@ import {
   filterProgramResults,
   getIndiaDateISO,
 } from '@/lib/portal-logic';
+import { resolveCertificateCandidateAvatar } from '@/lib/certificate-layout';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import CertificatePreviewModal, { downloadCertificateAsPdf } from './CertificateModalAndPdf';
 import SelectWithCustom from './SelectWithCustom';
+import { SafeImage } from './SafeImage';
 
 export interface ProgramResultsViewProps {
   currentUser: UserProfile;
@@ -87,6 +90,7 @@ export function ProgramResultsView({
   const [studentSearch, setStudentSearch] = useState('');
   const [customCandidateName, setCustomCandidateName] = useState('');
   const [customCandidateDept, setCustomCandidateDept] = useState('');
+  const [customCandidateAvatar, setCustomCandidateAvatar] = useState('');
   const rowCounterRef = useRef(0);
 
   // Certificate preview modal state
@@ -239,6 +243,7 @@ export function ProgramResultsView({
         id: `sr_${Date.now()}_${seq}_${prev.length}`,
         studentUid: '',
         studentId: cleanDept || 'Custom Candidate',
+        studentAvatar: customCandidateAvatar || undefined,
         studentDepartment: cleanDept || 'DHBC – 11th Batch',
         name: cleanName,
         position: calc.position,
@@ -254,6 +259,29 @@ export function ProgramResultsView({
     ]);
     setCustomCandidateName('');
     setCustomCandidateDept('');
+    setCustomCandidateAvatar('');
+  };
+
+  const handleCandidatePhotoFile = (
+    file: File | undefined,
+    onLoaded: (dataUrl: string) => void
+  ) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (JPG, PNG, or WEBP).', 'error');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      showToast('Photo must be smaller than 4 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onLoaded(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const updateParticipant = (idx: number, patch: Partial<ProgramParticipant>) => {
@@ -373,14 +401,29 @@ export function ProgramResultsView({
           c.studentUid === p.studentUid
       );
     if (existing) {
+      const resolvedAvatar = resolveCertificateCandidateAvatar(
+        { ...existing, studentAvatar: existing.studentAvatar || p.studentAvatar },
+        state
+      );
       return {
         ...existing,
+        studentAvatar: resolvedAvatar || undefined,
         award: existing.award || p.award,
         programVenue: existing.programVenue || prog.programVenue || prog.venue,
       };
     }
 
     const calc = calculateResultPoints(p.position, p.grade);
+    const resolvedAvatar = resolveCertificateCandidateAvatar(
+      {
+        id: p.certificateId || `cert_${prog.id}_${p.id}`,
+        resultId: p.id,
+        programId: prog.id,
+        studentUid: p.studentUid || '',
+        studentAvatar: p.studentAvatar,
+      },
+      state
+    );
     return {
       id: p.certificateId || `cert_${prog.id}_${p.id}`,
       certificateNumber: `ALN-CERT-2026-${p.id.slice(-4).toUpperCase()}`,
@@ -394,6 +437,7 @@ export function ProgramResultsView({
       studentUid: p.studentUid || '',
       studentId: p.studentId || 'AN-2026',
       studentName: p.name,
+      studentAvatar: resolvedAvatar || undefined,
       studentDepartment: p.studentDepartment || 'AL-NIBRAS Scholar',
       position: calc.position,
       grade: calc.grade,
@@ -719,7 +763,10 @@ export function ProgramResultsView({
                                           cert,
                                           state.certificateSettings,
                                           state.branding,
-                                          { fallbackVenue: res.programVenue || res.venue }
+                                          {
+                                            fallbackVenue: res.programVenue || res.venue,
+                                            candidateAvatar: cert.studentAvatar,
+                                          }
                                         )
                                       }
                                       data-testid={`download-cert-${p.id}`}
@@ -991,6 +1038,33 @@ export function ProgramResultsView({
                         data-testid="custom-candidate-dept-input"
                         className="sm:w-48 px-3 py-1.5 text-xs rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] text-[#0A2240] dark:text-white focus:outline-none focus:border-[#0A7C7E]"
                       />
+                      <label
+                        title="Optional candidate photo for certificate"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#F8FAFC] dark:bg-[#061325] hover:border-[#0A7C7E] text-xs font-semibold text-[#0A2240] dark:text-white shrink-0 cursor-pointer"
+                      >
+                        {customCandidateAvatar ? (
+                          <img
+                            src={customCandidateAvatar}
+                            alt="Custom candidate preview"
+                            className="w-4 h-4 rounded-full object-cover"
+                          />
+                        ) : (
+                          <Camera className="w-3.5 h-3.5 text-[#0A7C7E]" />
+                        )}
+                        <span>{customCandidateAvatar ? 'Photo Set' : 'Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          data-testid="custom-candidate-photo-input"
+                          className="sr-only"
+                          onChange={(e) => {
+                            handleCandidatePhotoFile(e.target.files?.[0], (url) =>
+                              setCustomCandidateAvatar(url)
+                            );
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
                       <button
                         type="button"
                         onClick={handleAddCustomCandidate}
@@ -1022,9 +1096,48 @@ export function ProgramResultsView({
                         >
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                             <div className="sm:col-span-3 flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-full bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
-                                {p.name.charAt(0)}
-                              </div>
+                              {isCustom ? (
+                                <label
+                                  title="Upload or change candidate photo for certificate"
+                                  className="relative w-9 h-9 rounded-full overflow-hidden border border-[#0A7C7E]/50 bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0 cursor-pointer group"
+                                >
+                                  {p.studentAvatar ? (
+                                    <SafeImage
+                                      src={p.studentAvatar}
+                                      alt={p.name}
+                                      className="w-full h-full object-cover object-top"
+                                    />
+                                  ) : (
+                                    <span>{p.name.charAt(0)}</span>
+                                  )}
+                                  <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                    <Camera className="w-3.5 h-3.5 text-white" />
+                                  </span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="sr-only"
+                                    onChange={(e) => {
+                                      handleCandidatePhotoFile(e.target.files?.[0], (url) =>
+                                        updateParticipant(idx, { studentAvatar: url })
+                                      );
+                                      e.target.value = '';
+                                    }}
+                                  />
+                                </label>
+                              ) : (
+                                <div className="w-9 h-9 rounded-full overflow-hidden border border-[#E2E8F0] dark:border-[#1E3A5F] bg-[#0A2240] text-[#14B8A6] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                                  {p.studentAvatar ? (
+                                    <SafeImage
+                                      src={p.studentAvatar}
+                                      alt={p.name}
+                                      className="w-full h-full object-cover object-top"
+                                    />
+                                  ) : (
+                                    <span>{p.name.charAt(0)}</span>
+                                  )}
+                                </div>
+                              )}
                               <div className="min-w-0 flex-1">
                                 {isCustom ? (
                                   <input
@@ -1182,6 +1295,11 @@ export function ProgramResultsView({
       {/* Official Certificate Preview & PDF Modal */}
       <CertificatePreviewModal
         certificate={previewCertificate}
+        candidateAvatar={
+          previewCertificate
+            ? resolveCertificateCandidateAvatar(previewCertificate, state)
+            : undefined
+        }
         settings={state.certificateSettings}
         branding={state.branding}
         fallbackVenue={

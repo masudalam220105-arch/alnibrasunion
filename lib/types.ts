@@ -475,6 +475,7 @@ export interface CertificateRecord {
   studentUid: string;
   studentId: string;
   studentName: string;
+  studentAvatar?: string;
   studentDepartment: string;
   position: ResultPosition;
   grade: ResultGrade;

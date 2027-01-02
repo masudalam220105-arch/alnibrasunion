@@ -4448,5 +4448,123 @@ test('Multi-entry candidate selection, custom candidate, award persistence & upd
   assert.equal(countUnreadNotifications(annUpdate.state!.notifications, stu1.uid), 1);
 });
 
+test('Certificate BEST AWARD seal removal mask & candidate photo medallion resolution and sync', async () => {
+  const {
+    CERT_AWARD_SEAL_MASK,
+    CERT_CANDIDATE_PHOTO_LAYOUT,
+    computePortraitCoverCrop,
+    getCandidateInitials,
+    resolveCertificateCandidateAvatar,
+  } = await import('./certificate-layout');
+  const { getInitialPortalState } = await import('./seed-data');
+  const { applyPortalMutation } = await import('./portal-mutations');
+
+  // 1. White cover mask covers the full BEST AWARD seal + soft shadow + ribbon
+  //    without clipping left/right SIGNATURE lines or Grade dotted line
+  assert.ok(CERT_AWARD_SEAL_MASK.leftPct <= 43.8);
+  assert.ok(CERT_AWARD_SEAL_MASK.leftPct + CERT_AWARD_SEAL_MASK.widthPct >= 56.15);
+  assert.ok(CERT_AWARD_SEAL_MASK.topPct <= 73.65);
+  assert.ok(CERT_AWARD_SEAL_MASK.topPct + CERT_AWARD_SEAL_MASK.heightPct >= 92.75);
+  assert.ok(CERT_AWARD_SEAL_MASK.leftPct > 38.85);
+  assert.ok(CERT_AWARD_SEAL_MASK.leftPct + CERT_AWARD_SEAL_MASK.widthPct < 61.1);
+  assert.ok(CERT_AWARD_SEAL_MASK.topPct > 71.3);
+  assert.equal(CERT_AWARD_SEAL_MASK.fillHex, '#FFFFFF');
+
+  // 2. Circular portrait sits cleanly centered inside the mask area
+  assert.equal(CERT_CANDIDATE_PHOTO_LAYOUT.centerXPct, 50.0);
+  assert.ok(CERT_CANDIDATE_PHOTO_LAYOUT.centerYPct >= 81 && CERT_CANDIDATE_PHOTO_LAYOUT.centerYPct <= 85);
+
+  // 3. Portrait-biased square cover crop keeps faces centered
+  const tallCrop = computePortraitCoverCrop(600, 1000);
+  assert.equal(tallCrop.sSize, 600);
+  assert.equal(tallCrop.sx, 0);
+  assert.equal(tallCrop.sy, 80); // 20% of 400 excess height
+
+  const wideCrop = computePortraitCoverCrop(1200, 800);
+  assert.equal(wideCrop.sSize, 800);
+  assert.equal(wideCrop.sx, 200);
+  assert.equal(wideCrop.sy, 0);
+
+  // 4. Initials helper
+  assert.equal(getCandidateInitials('Rizwan Reza'), 'RR');
+  assert.equal(getCandidateInitials('Zayd'), 'ZA');
+  assert.equal(getCandidateInitials(''), 'AN');
+
+  // 5. SAVE_PROGRAM_RESULT & UPDATE_AVATAR keep certificate studentAvatar in sync
+  const seed = getInitialPortalState();
+  const admin = seed.users[0];
+  const stu: UserProfile = {
+    ...sampleStudent,
+    uid: 'stu_cert_photo_1',
+    username: 'certphoto1',
+    avatarUrl: '/images/slide_student_debate.jpg',
+  };
+  seed.users = [...seed.users, stu];
+
+  const pub = applyPortalMutation(
+    seed,
+    {
+      action: 'SAVE_PROGRAM_RESULT',
+      programName: 'Portrait Cert Cup',
+      programDate: '2026-11-01',
+      category: 'Academic',
+      status: 'published',
+      participants: [
+        {
+          id: 'sr_cert_photo_1',
+          studentUid: stu.uid,
+          studentId: stu.studentId,
+          name: stu.fullName,
+          position: '1st Place',
+          grade: 'A',
+        },
+        {
+          id: 'sr_cert_photo_custom',
+          studentUid: '',
+          studentId: 'Guest',
+          name: 'Tariq Guest',
+          studentAvatar: 'data:image/png;base64,iVBORw0KGgo=',
+          isCustomCandidate: true,
+          position: '2nd Place',
+          grade: 'B',
+        },
+      ],
+    },
+    admin
+  );
+  assert.equal(pub.ok, true);
+  const cert = pub.state!.certificates!.find((c) => c.resultId === 'sr_cert_photo_1')!;
+  assert.equal(cert.studentAvatar, '/images/slide_student_debate.jpg');
+
+  // Custom candidate resolves avatar from programResults.participants
+  assert.equal(
+    resolveCertificateCandidateAvatar(
+      {
+        id: 'cert_custom',
+        resultId: 'sr_cert_photo_custom',
+        programId: cert.programId,
+        studentUid: '',
+        studentAvatar: '',
+      },
+      pub.state!
+    ),
+    'data:image/png;base64,iVBORw0KGgo='
+  );
+
+  // Student updating avatar syncs to certificate automatically
+  const updated = applyPortalMutation(
+    pub.state!,
+    { action: 'UPDATE_AVATAR', avatarUrl: '/images/gallery_convocation.jpg' },
+    stu
+  );
+  assert.equal(updated.ok, true);
+  const syncedCert = updated.state!.certificates!.find((c) => c.resultId === 'sr_cert_photo_1')!;
+  assert.equal(syncedCert.studentAvatar, '/images/gallery_convocation.jpg');
+  assert.equal(
+    resolveCertificateCandidateAvatar(syncedCert, updated.state!),
+    '/images/gallery_convocation.jpg'
+  );
+});
+
 
 

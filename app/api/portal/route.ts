@@ -775,6 +775,14 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
         }
       }
     }
+    if (Array.isArray(state.certificates)) {
+      for (const c of state.certificates) {
+        if (c.studentUid === targetUser.uid) {
+          c.studentAvatar = targetUser.avatarUrl;
+          c.studentName = targetUser.fullName;
+        }
+      }
+    }
     if (Array.isArray(state.studentPoints)) {
       state.studentPoints = recomputeStudentPointSummaries(state.users, state.studentResults || [], now);
     }
@@ -916,6 +924,13 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
       for (const r of state.studentResults) {
         if (r.studentUid === actor.uid) {
           r.studentAvatar = avatarUrl;
+        }
+      }
+    }
+    if (Array.isArray(state.certificates)) {
+      for (const c of state.certificates) {
+        if (c.studentUid === actor.uid) {
+          c.studentAvatar = avatarUrl;
         }
       }
     }
@@ -2342,7 +2357,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
         120
       );
       const studentAvatar = isCustomCandidate
-        ? p.studentAvatar || '/images/avatar_admin_portrait.jpg'
+        ? (p.studentAvatar || '').trim()
         : matchedStudent?.avatarUrl || p.studentAvatar || '/images/avatar_admin_portrait.jpg';
       const studentDepartment = isCustomCandidate
         ? sanitizeText(String(p.studentDepartment || 'Guest / Custom Entry'), 120)
@@ -2426,6 +2441,7 @@ async function handlePortalPost(req: NextRequest, store: PersistedServerStore) {
           studentUid,
           studentId,
           studentName,
+          studentAvatar,
           studentDepartment,
           position: calc.position,
           grade: calc.grade,

@@ -65,6 +65,7 @@ import PhotoLightboxModal from './PhotoLightboxModal';
 import PortalHeaderSearch from './PortalHeaderSearch';
 import { FloatingThemeToggle } from './ThemeToggle';
 import type { FinancialSubTab } from './UnionFinancialManagement';
+import { resolveCertificateCandidateAvatar } from '@/lib/certificate-layout';
 import { downloadCertificateAsPdf } from './CertificateModalAndPdf';
 import { SelectWithCustom } from './SelectWithCustom';
 
@@ -2777,7 +2778,10 @@ export function AdminPanel({
                             cert,
                             state.certificateSettings,
                             state.branding,
-                            { fallbackVenue: matchedProg?.programVenue || matchedProg?.venue }
+                            {
+                              fallbackVenue: matchedProg?.programVenue || matchedProg?.venue,
+                              candidateAvatar: resolveCertificateCandidateAvatar(cert, state),
+                            }
                           );
                         }}
                         className="flex-1 py-2 px-3 rounded-lg bg-[#0A7C7E] hover:bg-[#0A2240] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
@@ -3278,6 +3282,11 @@ export function AdminPanel({
       {/* Certificate Preview Modal */}
       <CertificatePreviewModal
         certificate={previewCertificate}
+        candidateAvatar={
+          previewCertificate
+            ? resolveCertificateCandidateAvatar(previewCertificate, state)
+            : undefined
+        }
         settings={state.certificateSettings}
         branding={state.branding}
         fallbackVenue={

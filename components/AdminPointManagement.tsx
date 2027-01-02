@@ -25,6 +25,7 @@ import {
   getIndiaDateISO,
   recomputeStudentPointSummaries,
 } from '@/lib/portal-logic';
+import { resolveCertificateCandidateAvatar } from '@/lib/certificate-layout';
 import CertificatePreviewModal, { downloadCertificateAsPdf } from './CertificateModalAndPdf';
 import SelectWithCustom from './SelectWithCustom';
 
@@ -543,7 +544,10 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
                                       cert,
                                       state.certificateSettings,
                                       state.branding,
-                                      { fallbackVenue: matchedProg?.programVenue || matchedProg?.venue }
+                                      {
+                                        fallbackVenue: matchedProg?.programVenue || matchedProg?.venue,
+                                        candidateAvatar: resolveCertificateCandidateAvatar(cert, state),
+                                      }
                                     );
                                   }}
                                   className="px-2.5 py-1 rounded bg-[#0A7C7E] text-white text-xs font-bold cursor-pointer"
@@ -604,6 +608,9 @@ export function AdminPointManagement({ state }: AdminPointManagementProps) {
 
       <CertificatePreviewModal
         certificate={previewCert}
+        candidateAvatar={
+          previewCert ? resolveCertificateCandidateAvatar(previewCert, state) : undefined
+        }
         settings={state.certificateSettings}
         branding={state.branding}
         fallbackVenue={
